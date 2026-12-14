@@ -554,7 +554,7 @@
 
 
     /* Connected button groups (M3 Expressive): 2dp gap, outer corners fully round, inner corners small, selected = fully round,
-       pressed = small. Used by Visió general / Millors mesos and by Llista + Calendari + chevron on phones. */
+       pressed = small. Used by Visió general / Millors mesos and by Llista | Calendari on phones. */
     .std-group.gb-connected > .gb + .gb { margin-left: 2px; }
     .gb-connected > .gb { border-radius: var(--md-sys-shape-corner-small); }
     .gb-connected > .gb:first-child { border-radius: var(--app-btn-r40) var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) var(--app-btn-r40); }
@@ -562,9 +562,8 @@
     .gb-connected > .gb.gb-toggle[aria-pressed="true"] { border-radius: var(--app-btn-r40); }
     .std-group.gb-connected > .gb.gb-toggle.pressed { border-radius: var(--md-sys-shape-corner-small); }
     #hist-cal-toggle-row { gap: 2px; }
-    #hist-cal-group .gb-toggle { border-radius: var(--app-btn-r40) var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) var(--app-btn-r40); }
-    #hist-cal-group .gb-toggle[aria-pressed="true"] { border-radius: var(--app-btn-r40); }
-    #hist-cal-group .gb-toggle.pressed, #hist-cal-group .gb-toggle[aria-pressed="true"].pressed { border-radius: var(--md-sys-shape-corner-small); }
+    /* S3: Llista | Calendari is a plain connected group (shapes from the .gb-connected rules above); equal-looking halves */
+    #hist-cal-group .gb-toggle { min-width: 132px; justify-content: center; }
 
     /* FABs (M3): elevation 3 at rest, 4 on hover, back to 3 while pressed (the ripple shows the press). No lift or scale (item 24). */
     .md3-fab {
@@ -889,6 +888,7 @@
       background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); white-space: nowrap; }
     .qpa-empty { padding: var(--app-space-24) var(--app-space-16); border-radius: var(--md-sys-shape-corner-extra-large); text-align: center;
       background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
+    .qpa-empty b:last-child { margin-bottom: 0; }
     .qpa-empty b { display: block; font: var(--md-sys-typescale-title-medium); color: rgb(var(--md-sys-color-on-surface)); margin-bottom: var(--app-space-4); }
     /* cookie avatar (filled 9-sided cookie) */
     .qpa-av { position: relative; flex-shrink: 0; display: grid; place-items: center; line-height: 1; width: var(--av, 46px); height: var(--av, 46px); font-size: calc(var(--av, 46px) * 0.52); }
@@ -1345,8 +1345,6 @@
     .nt-more:hover { background: rgb(var(--md-sys-color-on-surface-variant) / 0.08); }
     .nt-more .material-symbols-outlined { font-size: 20px; transition: transform var(--md-sys-motion-duration-medium4) var(--app-motion-spring-gentle); }
     .nt-more.open .material-symbols-outlined { transform: rotate(180deg); }
-    .nt-empty { display: flex; align-items: center; gap: 12px; margin-top: 12px; font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .nt-empty .material-symbols-outlined { font-size: 20px; }
 
     /* Quantity + date row: M3 outlined fields (56dp, body-large text, label on the border) */
     .qd-row { display: flex; flex-wrap: wrap; gap: var(--app-field-stack-gap) var(--app-space-12); margin-top: var(--app-space-16); align-items: flex-start; }
@@ -1987,9 +1985,13 @@
     }
     .cal-ftb-on .cal { padding-bottom: 96px; } /* keep the last month cards clear of the toolbar */
     @media (prefers-reduced-motion: reduce) { .cal-ftb, .cal-ftb.show, .ftb-ind, .ftb-b, .ftb-ic { transition: none !important; } }
-    .cal-view-group-d { display: none; }
-    @media (min-width: 640px) { .cal-view-group-d { display: flex; } }
-    /* View switches (Llista/Calendari, Visió general/Millors mesos, Calendari split button) = M3 filled toggle:
+    /* S3: Visió general / Millors mesos on phones = full width under the search, two equal halves (flex-basis auto, so the
+       shared press-grow in initStdGroup still works on top of the measured widths) */
+    @media (max-width: 639.98px) {
+      .cal-view-group-d { display: flex; width: 100%; }
+      .cal-view-group-d > .gb { flex: 1 1 auto; justify-content: center; }
+    }
+    /* View switches (Llista/Calendari, Visió general/Millors mesos) = M3 filled toggle:
        unselected surface-container, selected primary. Role map for "selected": view switch = primary; mode toggle
        (Editar plànol) = outlined → inverse-surface; menu/picker choice = tertiary-container; filter chip = secondary-container. */
     .cal-view-group .gb-toggle:not([aria-pressed="true"]),
@@ -1997,49 +1999,6 @@
     .cal-view-group .gb-toggle[aria-pressed="true"] {
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); border-color: rgb(var(--md-sys-color-primary));
     }
-    .cal-view-btn .gb-short { display: none; }
-    @media (max-width: 400px) { .cal-view-btn .gb-full { display: none; } .cal-view-btn .gb-short { display: inline; } }
-    /* Phone Calendari split button (item 32, reshaped item 37 to match the real M3 Expressive split-button
-       component): left half opens Calendari (always Visió general, same as a plain tap always did); the
-       chevron opens a small menu (reusing .pp-menu/.pp-mi below) to jump straight to either view.
-       Two separate shapes with a small gap between them — not one clipped pill with a hairline divider —
-       each fully rounded on its outer corner and tighter on the corner facing the gap. Only the half
-       actually being pressed closes its own corners (not a shared pill radius), and each half hosts its
-       own ripple inside its own shape (via .gb/the shared ripple engine), so the fill never bleeds across
-       the gap into its neighbour. */
-    .cal-split { position: relative; display: inline-flex; gap: 2px; }
-    /* Each half is also a .gb (added in the markup) for the shared ripple/hover-state-layer system — but the
-       shape/press-morph below is this control's own (a plain .gb.pressed would snap both corners to the same
-       small radius; here only the two corners this button owns change, and asymmetrically at rest). */
-    .cal-split-main, .cal-split-chevron { appearance: none; -webkit-appearance: none; background: rgb(var(--md-sys-color-surface-container)); margin: 0;
-      border: 1px solid transparent; box-sizing: border-box; height: 40px; position: relative; overflow: hidden;
-      display: inline-flex; align-items: center; cursor: pointer;
-      font: var(--md-sys-typescale-label-large); font-weight: 600; color: rgb(var(--md-sys-color-on-surface-variant)); white-space: nowrap;
-      transition: border-radius .5s cubic-bezier(0.3, 1.25, 0.5, 1), background-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-                  border-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard); }
-    .cal-split-main.pressed, .cal-split-chevron.pressed { border-radius: var(--md-sys-shape-corner-extra-small);
-      transition: border-radius .3s cubic-bezier(0.2, 0, 0, 1), background-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard),
-                  border-color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-standard); }
-    .cal-split-main { padding: 0 14px 0 16px; gap: 8px; border-radius: var(--md-sys-shape-corner-small); }
-    .cal-split-main .material-symbols-outlined { font-size: 20px; }
-    .cal-split-chevron { width: 36px; justify-content: center; border-radius: var(--md-sys-shape-corner-small) var(--app-btn-r40) var(--app-btn-r40) var(--md-sys-shape-corner-small); }
-    .cal-split-chevron .material-symbols-outlined { font-size: 20px; transition: transform var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
-    .cal-split-chevron[aria-expanded="true"] .material-symbols-outlined { transform: rotate(180deg); }
-    .cal-split-main:focus-visible, .cal-split-chevron:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    /* Selected fill: tokenized green (primary), matching the Llista/Calendari toggle below — replaces the
-       old inverse-surface fill on both controls (item 37). */
-    .cal-split.active .cal-split-main, .cal-split.active .cal-split-chevron {
-      background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); border-color: rgb(var(--md-sys-color-primary)); }
-    /* Selected shape (item 38): while Calendari is the open page, the main half becomes a squircle
-       (corner-medium, all four corners) — the same rest shape Llista gets via .gb-toggle[aria-pressed="true"]
-       — instead of staying in the split button's asymmetric pill corners. Only the main half changes; the
-       chevron keeps its own split-button shape so the two still read as one control. Higher specificity than
-       .cal-split-main.pressed on its own, so an explicit pressed-while-active override is needed below to
-       still show a press morph (corner-small, matching a pressed *selected* .gb-toggle elsewhere) rather
-       than getting stuck at the resting squircle while held. */
-    .cal-split.active .cal-split-main { border-radius: var(--app-btn-r40); }
-    .cal-split.active .cal-split-main.pressed { border-radius: var(--md-sys-shape-corner-small); }
-    .cal-view-menu { left: 0; right: auto; width: max-content; min-width: 190px; }
     .cal-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .cal-swatch { width: 12px; height: 12px; border-radius: var(--md-sys-shape-corner-extra-small); flex-shrink: 0; }
     .cal-swatch-n { background: rgb(var(--md-sys-color-surface-container-high)); }
@@ -2378,6 +2337,80 @@
     .fc[aria-pressed="true"] .fc-ck { opacity: 1; transform: none; }
     /* Historial: under the filters (last in the row below 1100px); from 1100px in the pane, wrapping, no arrows */
     .hf > .cf { order: 10; }
+    /* S4 (2026-12-14): below 1100px the two date fields become one "Dates" chip, first in the chip row; it opens the date range
+       picker (#drp). From 1100px the filters pane keeps the fields and the chip is hidden (with the row, if it holds nothing else). */
+    @media (max-width: 1099.98px) { .hf > .hf-date { display: none !important; } }
+    @media (min-width: 1100px) { .hf-dchip, .hf .cf.cf-lead-only { display: none !important; } }
+    .hf-dchip { flex: 0 0 auto; display: inline-flex; align-items: center; height: 32px; box-sizing: border-box; overflow: hidden;
+      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--md-sys-shape-corner-small); color: rgb(var(--md-sys-color-on-surface-variant));
+      transition: background-color var(--md-sys-motion-duration-short4) linear, border-color var(--md-sys-motion-duration-short4) linear, color var(--md-sys-motion-duration-short4) linear; }
+    .hf-dchip.on { background: rgb(var(--md-sys-color-secondary-container)); border-color: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
+    .hf-dchip:has(:focus-visible) { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
+    .hf-dchip button { position: relative; height: 100%; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; align-items: center;
+      font: var(--md-sys-typescale-label-large); white-space: nowrap; outline: none; }
+    .hf-dchip button::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--md-sys-motion-duration-short4) linear; }
+    @media (hover: hover) { .hf-dchip button:hover::before { opacity: 0.08; } }
+    .hf-dchip button:active::before { opacity: 0.1; }
+    .hf-dchip .material-symbols-outlined { font-size: 18px; }
+    .hf-dchip-b { gap: var(--app-space-8); padding: 0 var(--app-space-8) !important; }
+    .hf-dchip.on .hf-dchip-b { padding-right: var(--app-space-4) !important; }
+    .hf-dchip-ic { color: rgb(var(--md-sys-color-primary)); }
+    .hf-dchip.on .hf-dchip-ic { color: inherit; }
+    .hf-dchip-dd { margin-left: calc(-1 * var(--app-space-4)); }
+    .hf-dchip.on .hf-dchip-dd { display: none; }
+    .hf-dchip-x { width: 32px; justify-content: center; }
+    .hf-dchip-x[hidden] { display: none !important; }
+
+    /* Date range picker: surface-container-high, range band secondary-container, ends primary, today outlined in primary.
+       Phones: full screen, slides up. From 640px: 360px dialog (extra-large corners, level 3) over a 32% scrim. */
+    .drp { position: fixed; inset: 0; z-index: 55; display: flex; visibility: hidden; transition: visibility 0s linear var(--md-sys-motion-duration-short4); }
+    .drp.open { visibility: visible; transition: none; }
+    .drp-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; background: rgb(var(--md-sys-color-surface-container-high)); color: rgb(var(--md-sys-color-on-surface));
+      padding-top: env(safe-area-inset-top, 0px); opacity: 0; transform: translateY(32px);
+      transition: opacity var(--md-sys-motion-duration-short4) linear, transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-accelerate); }
+    .drp.open .drp-panel { opacity: 1; transform: none;
+      transition: opacity var(--md-sys-motion-duration-medium1) linear, transform var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate); }
+    @media (min-width: 640px) {
+      .drp { align-items: center; justify-content: center; padding: var(--app-space-24); background: rgb(var(--md-sys-color-scrim) / 0);
+        transition: visibility 0s linear var(--md-sys-motion-duration-short4), background-color var(--md-sys-motion-duration-short4) linear; }
+      .drp.open { background: rgb(var(--md-sys-color-scrim) / 0.32); transition: background-color var(--md-sys-motion-duration-medium2) linear; }
+      .drp-panel { flex: 0 1 360px; height: min(640px, 100%); padding-top: 0; border-radius: var(--md-sys-shape-corner-extra-large); overflow: hidden; box-shadow: var(--md-sys-elevation-level3); }
+    }
+    .drp-top { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 var(--app-space-12) 0 var(--app-space-4); flex-shrink: 0; }
+    .drp-x { position: relative; width: 48px; height: 48px; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center;
+      border-radius: var(--md-sys-shape-corner-full); }
+    .drp-x::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
+    @media (hover: hover) { .drp-x:hover::before { opacity: 0.08; } }
+    .drp-x:active::before { opacity: 0.1; }
+    .drp-x .material-symbols-outlined { font-size: 24px; }
+    .drp-save { height: 40px; padding: 0 var(--app-space-16); border: 0; cursor: pointer; border-radius: var(--app-btn-r40);
+      background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); font: var(--md-sys-typescale-label-large); font-weight: 700;
+      transition: border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle), box-shadow var(--md-sys-motion-duration-short4) linear, background-color var(--md-sys-motion-duration-short4) linear; }
+    @media (hover: hover) { .drp-save:hover:not(:disabled) { box-shadow: var(--md-sys-elevation-level1); } }
+    .drp-save:active:not(:disabled) { border-radius: var(--md-sys-shape-corner-small); }
+    .drp-save:disabled { cursor: default; background: rgb(var(--md-sys-color-on-surface) / 0.12); color: rgb(var(--md-sys-color-on-surface) / 0.38); }
+    .drp-x:focus-visible, .drp-save:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
+    .drp-head { padding: 0 var(--app-space-24) var(--app-space-16); flex-shrink: 0; }
+    .drp-sup { font: var(--md-sys-typescale-label-large); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .drp-hl { font: var(--md-sys-typescale-headline-medium); margin-top: var(--app-space-4); }
+    .drp-ph { color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .drp-wd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: var(--app-space-12) var(--app-space-12) var(--app-space-4); flex-shrink: 0;
+      border-top: 1px solid rgb(var(--md-sys-color-outline-variant)); text-align: center; font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface)); }
+    .drp-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--app-space-12) var(--app-space-24); }
+    .drp-m { font: var(--md-sys-typescale-title-small); color: rgb(var(--md-sys-color-on-surface-variant)); padding: var(--app-space-20) var(--app-space-12) var(--app-space-8); }
+    .drp-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--app-space-4); }
+    .drp-d { position: relative; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center;
+      font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); outline: none; }
+    .drp-d > span { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center;
+      transition: background-color var(--md-sys-motion-duration-short4) linear, color var(--md-sys-motion-duration-short4) linear; }
+    @media (hover: hover) { .drp-d:hover > span { background: rgb(var(--md-sys-color-on-surface) / 0.08); } }
+    .drp-d:focus-visible > span { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 1px; }
+    .drp-d.td > span { box-shadow: inset 0 0 0 1px rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-primary)); }
+    .drp-d.in { color: rgb(var(--md-sys-color-on-secondary-container)); }
+    .drp-d.in::before { content: ''; position: absolute; inset: 2px 0; background: rgb(var(--md-sys-color-secondary-container)); }
+    .drp-d.s::before { left: 50%; }
+    .drp-d.e::before { right: 50%; }
+    .drp-d.s > span, .drp-d.e > span { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); box-shadow: none; }
     @media (min-width: 1100px) {
       .hf > .cf { order: 0; }
       .hf .cs-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
@@ -2754,34 +2787,17 @@
         </div>
       </section>
 
-      <!-- Historial/Calendari toggle: phones only (item 27). Desktop keeps them as separate rail items,
-           so this row is hidden ≥640px and replaces the bottom nav's old 5th tab with a view switch
-           lived inside Historial/Calendari instead. -->
+      <!-- Historial/Calendari toggle: phones only (item 27). Desktop keeps them as separate rail items, so this row is
+           hidden ≥640px. S3 (2026-12-14): one connected button group "Llista | Calendari"; the Visió general / Millors mesos
+           choice lives inside the Calendari page (#cal-view-group-d), the same control on every screen size. -->
       <div id="hist-cal-toggle-row" class="w-full flex items-center justify-center px-1 sm:hidden" hidden>
-        <div id="hist-cal-group" class="std-group" role="group" aria-label="Mostra la llista o el calendari">
+        <div id="hist-cal-group" class="std-group gb-connected" role="group" aria-label="Mostra la llista o el calendari">
           <button type="button" id="hct-list" class="gb gb-toggle" onclick="switchView('history', { defer: true })" aria-pressed="true">
             <span class="material-symbols-outlined" aria-hidden="true">history</span>Llista
           </button>
-        </div>
-        <!-- Calendari as a split button (item 32, replacing item 31's second segmented group): the left half
-             opens Calendari (always on Visió general, same as tapping it ever did); the chevron opens a small
-             M3 menu (reusing .pp-menu/.pp-mi, the plant-picker dropdown's own look) to jump straight into
-             either view without a second always-visible control competing with Llista/Calendari for space. -->
-        <div id="cal-split" class="cal-split">
-          <button type="button" id="hct-cal" class="gb cal-split-main" onclick="switchView('calendar', { defer: true })" aria-pressed="false">
+          <button type="button" id="hct-cal" class="gb gb-toggle" onclick="switchView('calendar', { defer: true })" aria-pressed="false">
             <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>Calendari
           </button>
-          <button type="button" id="cal-split-chevron" class="gb cal-split-chevron" aria-haspopup="menu" aria-expanded="false" aria-controls="cal-view-menu" aria-label="Triar la visió del calendari" onclick="calViewMenuToggle()">
-            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-          </button>
-          <div class="pp-menu cal-view-menu" id="cal-view-menu" role="menu" aria-label="Visió del calendari">
-            <button type="button" class="pp-mi" role="menuitemradio" id="cvmm-heat" onclick="calPickViewMode('heatmap')">
-              <span class="pp-l">Visió general</span><span class="material-symbols-outlined pp-ck" id="cvmm-heat-ck" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="pp-mi" role="menuitemradio" id="cvmm-best" onclick="calPickViewMode('best')">
-              <span class="pp-l">Millors mesos</span><span class="material-symbols-outlined pp-ck" id="cvmm-best-ck" aria-hidden="true"></span>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -2815,7 +2831,7 @@
             <div class="cf" id="hf-cats" hidden>
               <div class="cs">
                 <button type="button" class="cs-arr cs-l" tabindex="-1" aria-hidden="true" onclick="csScroll(this, -1)"><span class="material-symbols-outlined">chevron_left</span></button>
-                <div class="cs-row" id="hf-cat-row" role="group" aria-label="Filtra per categoria"></div>
+                <div class="cs-row" id="hf-cat-row" role="group" aria-label="Filtra per data i categoria"><span class="hf-dchip cs-lead" id="hf-dchip"><button type="button" class="hf-dchip-b" id="hf-dchip-b" aria-haspopup="dialog" aria-controls="drp" aria-label="Filtra per data de plantació" onclick="drpOpen()"><span class="material-symbols-outlined hf-dchip-ic" aria-hidden="true">calendar_today</span><span id="hf-dchip-t">Dates</span><span class="material-symbols-outlined hf-dchip-dd" aria-hidden="true">arrow_drop_down</span></button><button type="button" class="hf-dchip-x" id="hf-dchip-x" onclick="hfDatesClear()" aria-label="Treure les dates" hidden><span class="material-symbols-outlined" aria-hidden="true">close</span></button></span></div>
                 <button type="button" class="cs-arr cs-r" tabindex="-1" aria-hidden="true" onclick="csScroll(this, 1)"><span class="material-symbols-outlined">chevron_right</span></button>
               </div>
             </div>
@@ -2849,15 +2865,14 @@
                   <button type="button" class="sf-clear" id="cal-search-clear" onclick="calClearSearch()" aria-label="Esborrar la cerca" hidden><span class="material-symbols-outlined">close</span></button>
                 </div>
               </div>
-              <!-- Desktop/tablet instance of the same toggle as cal-view-group-m (item 31); always visible here
-                   (no separate show/hide logic needed — it's already inside #view-calendar, and hidden <640px
-                   by .cal-view-group-d since phones use the mobile instance next to Llista/Calendari instead). -->
+              <!-- Visió general / Millors mesos (item 31). Shown on every screen size since S3 (2026-12-14): next to the
+                   search on tablets and desktop, full width under it on phones. -->
               <div id="cal-view-group-d" class="std-group gb-connected cal-view-group cal-view-group-d" role="group" aria-label="Mostra la visió general o els millors mesos">
                 <button type="button" id="cvd-heat" class="gb gb-toggle cal-view-btn" onclick="calSetViewMode('heatmap')" aria-pressed="true">
-                  <span class="gb-full">Visió general</span><span class="gb-short">General</span>
+                  Visió general
                 </button>
                 <button type="button" id="cvd-best" class="gb gb-toggle gb-pair cal-view-btn" onclick="calSetViewMode('best')" aria-pressed="false">
-                  <span class="gb-full">Millors mesos</span><span class="gb-short">Top Mes</span>
+                  Millors mesos
                 </button>
               </div>
             </div>
@@ -3023,6 +3038,19 @@
 
 
   <div id="snackbar-host"></div>
+  <!-- S4 (2026-12-14): Historial date range picker (M3 modal date range picker): full screen on phones, a dialog from 640px.
+       Opened by the "Dates" chip; writes the same two date inputs the ≥1100px filters pane shows. -->
+  <div id="drp" class="drp" role="dialog" aria-modal="true" aria-labelledby="drp-sup" inert onclick="if (event.target === this) drpClose()">
+    <div class="drp-panel">
+      <div class="drp-top">
+        <button type="button" class="drp-x" id="drp-x" onclick="drpClose()" aria-label="Tancar sense desar"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+        <button type="button" class="drp-save" id="drp-save" onclick="drpSave()">Desar</button>
+      </div>
+      <div class="drp-head"><div class="drp-sup" id="drp-sup">Data de plantació</div><div class="drp-hl" id="drp-hl"></div></div>
+      <div class="drp-wd" aria-hidden="true"><span>dl</span><span>dt</span><span>dc</span><span>dj</span><span>dv</span><span>ds</span><span>dg</span></div>
+      <div class="drp-body" id="drp-body" onclick="drpTap(event)"></div>
+    </div>
+  </div>
   <!-- Floating toolbar (Calendari › Millors mesos): Planter / Llavors. Phones: bottom centre above the nav bar; larger screens: bottom right -->
   <div id="cal-ftb" class="cal-ftb" role="radiogroup" aria-label="Mostra Planter o Llavors" inert>
     <span class="ftb-ind" aria-hidden="true"></span>
@@ -3244,19 +3272,7 @@
       // Desktop Visió general / Millors mesos toggle (item 31) already markup-matches a .std-group of .gb
       // buttons but was never wired up to the shared press system — item 33 follow-up.
       initStdGroup(document.getElementById('cal-view-group-d'));
-      // The split button's two halves (item 32, reshaped item 37) are two separate shapes, not a .std-group —
-      // initStdGroup's width give-and-take doesn't apply (neither half grows/shrinks the other). Each one just
-      // closes its own corners while held, independently, matching the real M3 split-button press behaviour.
-      initSplitPress(document.getElementById('hct-cal'));
-      initSplitPress(document.getElementById('cal-split-chevron'));
     });
-    function initSplitPress(b) {
-      if (!b) return;
-      const down = () => b.classList.add('pressed');
-      const up = () => b.classList.remove('pressed');
-      b.addEventListener('pointerdown', down);
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, up));
-    }
 
     function triggerImport() {
       const importInput = document.getElementById('import-file');
@@ -3423,14 +3439,14 @@
       if (state === 'early') return '<span class="qpa-chip early">Plantació avançada</span>';
       return '<span class="qpa-chip none">Poques dades</span>';
     }
-    const qpaBest = r => r.best ? `Millor: ${Math.round(r.best.v)}% · ${qpaMonthL(r.best.m)}` : 'Encara sense mes de referència';
+    const qpaBest = r => r.best ? `Millor: ${Math.round(r.best.v)}% · ${qpaMonthL(r.best.m)}` : 'Poques dades';
     function qpaRender() {
       const now = new Date(), { curM, card1, card2, nextUp, ll } = qpaCompute(now);
       const body = document.getElementById('qpa-body'); if (!body) return;
       const n1 = card1.length, n2 = card2.length, plur = (n, a, b) => `${n} ${n === 1 ? a : b}`;
       // Card 1
       let c1;
-      if (!n1) c1 = `<div class="qpa-empty"><b>Encara no has plantat res ${qpaIn(curM)}</b>Quan tinguis plantacions d'aquest mes amb quantitat plantada, apareixeran aquí.</div>`;
+      if (!n1) c1 = `<div class="qpa-empty"><b>Encara no has plantat res ${qpaIn(curM)}</b></div>`;
       else {
         const hero = card1[0];
         c1 = `<div class="qpa-hero"><div class="qpa-hero-top"><span class="qpa-av" aria-hidden="true"><span>${hero.emoji}</span></span><div><div class="qpa-hero-nm">${escHtml(hero.name)}</div><div class="qpa-hero-bs">${qpaBest(hero)}</div></div></div>
@@ -3445,7 +3461,7 @@
           <div class="nm">${escHtml(r.name)}</div><div class="bs">${Math.round(r.s)}% d'èxit</div><div class="bs">${r.best ? `Millor: ${Math.round(r.best.v)}% · ${qpaMonthL(r.best.m)}` : 'Poques dades'}</div></div>`).join('') + '</div>';
       else c2 = nextUp
         ? `<div class="qpa-empty"><b>Cap planta nova per ara</b>Pròxima planta: ${nextUp.emoji} ${escHtml(nextUp.name)}, d'aquí a ${nextUp.days} ${nextUp.days === 1 ? 'dia' : 'dies'}.</div>`
-        : `<div class="qpa-empty"><b>Cap planta nova a la vista</b>No hi ha més plantacions al teu historial per a les properes setmanes.</div>`;
+        : `<div class="qpa-empty"><b>Cap planta nova a la vista</b></div>`;
       // Card 3: llavors (no percentages)
       const nL = ll.now.length + ll.soon.length;
       const llTile = (r, soon) => `<div class="qpa-llt${soon ? ' soon' : ''}"><div class="top"><span class="qpa-av" aria-hidden="true"><span>${r.emoji}</span></span><span class="tag">${soon ? `en ${r.days} ${r.days === 1 ? 'dia' : 'dies'}` : 'Ara'}</span></div>
@@ -3454,10 +3470,10 @@
       let c3 = '';
       if (ll.now.length) c3 += `<div class="qpa-lh">Aquest mes</div><div class="qpa-cd ll">${ll.now.map(r => llTile(r, false)).join('')}</div>`;
       if (ll.soon.length) c3 += `<div class="qpa-lh">Properes 3 setmanes</div><div class="qpa-cd ll">${ll.soon.map(r => llTile(r, true)).join('')}</div>`;
-      if (!nL) c3 = `<div class="qpa-empty"><b>Cap llavor per sembrar ara</b>Quan hagis sembrat llavors ${qpaIn(curM)} (o en aquestes dates d'altres anys), apareixeran aquí.</div>`;
-      body.innerHTML = `<section class="qpa-card enter-rise" style="--i:0" aria-labelledby="qpa-h1"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h1">Per plantar ${qpaIn(curM)}</h3><div class="qpa-sub">Ordenades per l'èxit que han tingut en aquest mes</div></div>${n1 ? `<span class="qpa-count">${plur(n1, 'planta', 'plantes')}</span>` : ''}</div>${c1}</section>
-        <section class="qpa-card enter-rise" style="--i:1" aria-labelledby="qpa-h2"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h2">Properes 3 setmanes</h3><div class="qpa-sub">Fins al ${endL} · plantes que encara no toquen aquest mes</div></div>${n2 ? `<span class="qpa-count">${plur(n2, 'planta', 'plantes')}</span>` : ''}</div>${c2}</section>
-        <section class="qpa-card enter-rise" style="--i:2" aria-labelledby="qpa-h3"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h3">Llavors per sembrar</h3><div class="qpa-sub">Sense percentatges: les llavors no tenen quantitat. Ordenades pels cops que les has sembrat</div></div>${nL ? `<span class="qpa-count">${plur(nL, 'planta', 'plantes')}</span>` : ''}</div>${c3}</section>`;
+      if (!nL) c3 = `<div class="qpa-empty"><b>Cap llavor per sembrar ara</b></div>`;
+      body.innerHTML = `<section class="qpa-card enter-rise" style="--i:0" aria-labelledby="qpa-h1"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h1">Per plantar ${qpaIn(curM)}</h3><div class="qpa-sub">Per èxit</div></div>${n1 ? `<span class="qpa-count">${plur(n1, 'planta', 'plantes')}</span>` : ''}</div>${c1}</section>
+        <section class="qpa-card enter-rise" style="--i:1" aria-labelledby="qpa-h2"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h2">Properes 3 setmanes</h3><div class="qpa-sub">Fins al ${endL}</div></div>${n2 ? `<span class="qpa-count">${plur(n2, 'planta', 'plantes')}</span>` : ''}</div>${c2}</section>
+        <section class="qpa-card enter-rise" style="--i:2" aria-labelledby="qpa-h3"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h3">Llavors per sembrar</h3><div class="qpa-sub">Per cops sembrades</div></div>${nL ? `<span class="qpa-count">${plur(nL, 'planta', 'plantes')}</span>` : ''}</div>${c3}</section>`;
     }
 
     window.addEventListener('popstate', () => {
@@ -3576,24 +3592,24 @@
       // A ticked planting that a filter hides stays ticked (and is still saved)
       const body = document.getElementById('cha-body');
       if (!all.length) {
-        body.innerHTML = `<div class="qpa-empty"><b>Encara no hi ha res plantat</b>Planta alguna cosa al Plànol i podràs anotar-ne les collites aquí.</div>`;
+        body.innerHTML = `<div class="qpa-empty"><b>Encara no hi ha res plantat</b>Planta des del Plànol</div>`;
       } else if (!shown.length) {
-        body.innerHTML = `<div class="qpa-empty"><b>Cap planta coincideix</b>Prova amb un altre nom o unes altres categories.</div>`;
+        body.innerHTML = `<div class="qpa-empty"><b>Cap planta coincideix</b></div>`;
       } else {
         const sec = (id, title, sub, list, collapsible) => {
           if (!list.length) return '';
           const open = !collapsible || chaGrowOpen || !!q;
           const head = collapsible
             ? `<button type="button" class="cha-sh cha-sh-btn" onclick="chaToggleGrow()" aria-expanded="${open}" aria-controls="cha-l-${id}">
-                 <span class="cha-sh-t"><span class="qpa-h">${title}</span><span class="qpa-sub">${sub}</span></span>
+                 <span class="cha-sh-t"><span class="qpa-h">${title}</span>${sub ? `<span class="qpa-sub">${sub}</span>` : ''}</span>
                  <span class="qpa-count">${list.length}</span><span class="material-symbols-outlined cha-chev" aria-hidden="true">expand_more</span></button>`
-            : `<div class="cha-sh"><span class="cha-sh-t"><span class="qpa-h">${title}</span><span class="qpa-sub">${sub}</span></span><span class="qpa-count">${list.length}</span></div>`;
+            : `<div class="cha-sh"><span class="cha-sh-t"><span class="qpa-h">${title}</span>${sub ? `<span class="qpa-sub">${sub}</span>` : ''}</span><span class="qpa-count">${list.length}</span></div>`;
           return `<section class="qpa-card cha-sec${open ? ' open' : ''}" id="cha-s-${id}" aria-label="${title}">${head}
             <div class="cha-l" id="cha-l-${id}"${open ? '' : ' hidden'}>${list.map(chaRowHtml).join('')}</div></section>`;
         };
-        body.innerHTML = sec('pick', 'En collita', 'Ja n’has collit · la més recent primer', shown.filter(r => r.sec === 'pick'))
-          + sec('ready', 'Ja toca', 'Segons el temps que solen trigar', shown.filter(r => r.sec === 'ready'))
-          + sec('grow', 'Creixent', 'Encara no és el moment', shown.filter(r => r.sec === 'grow'), true);
+        body.innerHTML = sec('pick', 'En collita', '', shown.filter(r => r.sec === 'pick'))
+          + sec('ready', 'Ja toca', '', shown.filter(r => r.sec === 'ready'))
+          + sec('grow', 'Creixent', '', shown.filter(r => r.sec === 'grow'), true);
         body.querySelectorAll('.cha-units').forEach(g => initStdGroup(g));
       }
       chaSavePaint();
@@ -3602,7 +3618,7 @@
       const st = chaSel.get(r.k), on = !!st, idx = chaRows.indexOf(r);
       let field = '';
       if (on) {
-        if (r.ll) field = `<p class="cha-ll">Llavors · sense quantitat</p>`;
+        if (r.ll) field = `<p class="cha-ll">Sense quantitat</p>`;
         else if (r.type === 'unica') field = `
           <div class="cha-step" role="group" aria-label="Plantes collides">
             <button type="button" class="cha-rb" aria-label="Una menys" ${st.n <= 1 ? 'aria-disabled="true"' : ''} onpointerdown="stepHold(event, () => chaStep(${idx}, -1))" onclick="if (event.detail === 0) chaStep(${idx}, -1)"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button>
@@ -3962,7 +3978,9 @@
     function catChipsPaint(sectionId, rowId, avail, sel, which) {
       const sec = document.getElementById(sectionId), row = document.getElementById(rowId);
       [...sel].forEach(id => { if (!avail.includes(id)) sel.delete(id); });
-      sec.hidden = !avail.length;
+      const lead = row.querySelector(':scope > .cs-lead'); // S4: the Historial "Dates" chip stays first, whatever the categories
+      sec.hidden = !avail.length && !lead;
+      sec.classList.toggle('cf-lead-only', !avail.length);
       const sig = avail.join(',');
       if (row.dataset.sig !== sig) {
         const had = row.contains(document.activeElement) ? document.activeElement.dataset.cat : null, left = row.scrollLeft;
@@ -3971,10 +3989,11 @@
           return `<button type="button" class="fc" data-cat="${id}" aria-pressed="false" onclick="catChipToggle('${which}', '${id}')">
             <span class="fc-ic" aria-hidden="true"><span class="material-symbols-outlined fc-i">${c.icon}</span><span class="material-symbols-outlined fc-ck">check</span></span>${c.label}</button>`;
         }).join('');
+        if (lead) row.prepend(lead);
         row.dataset.sig = sig; row.scrollLeft = left;
         if (had) { const b = row.querySelector(`[data-cat="${had}"]`); if (b) b.focus({ preventScroll: true }); }
       }
-      row.querySelectorAll('.fc').forEach(b => b.setAttribute('aria-pressed', sel.has(b.dataset.cat)));
+      row.querySelectorAll('.fc[data-cat]').forEach(b => b.setAttribute('aria-pressed', sel.has(b.dataset.cat)));
       csUpdate(row.closest('.cs'));
     }
 
@@ -4222,15 +4241,11 @@
       // Historial/Calendari toggle (phones only): shown whenever either view is active, reflects which one
       const hctRow = document.getElementById('hist-cal-toggle-row');
       if (hctRow) hctRow.hidden = !(view === 'history' || view === 'calendar');
-      const hctList = document.getElementById('hct-list'), hctCal = document.getElementById('hct-cal'), calSplit = document.getElementById('cal-split');
+      const hctList = document.getElementById('hct-list'), hctCal = document.getElementById('hct-cal');
       if (hctList && hctCal) {
         hctList.setAttribute('aria-pressed', view === 'history' ? 'true' : 'false');
         hctCal.setAttribute('aria-pressed', view === 'calendar' ? 'true' : 'false');
       }
-      // The Calendari split button (item 32) fills like a selected toggle while Calendari is the active page;
-      // its view-picker menu shouldn't stay open behind whatever page is showing instead.
-      if (calSplit) calSplit.classList.toggle('active', view === 'calendar');
-      if (view !== 'calendar' && typeof calViewMenuClose === 'function') calViewMenuClose();
 
       // Contextual rail FABs: "Què plantar ara" on Plànol, CSV export on Historial, "Afegir planta" on Planter
       [['rail-fab-planol', 'grid'], ['rail-fab-export', 'history'], ['rail-fab-plant', 'plants']].forEach(([id, v]) => {
@@ -5196,7 +5211,7 @@
       if (units && !$('hv-amt').hidden && !units.dataset.ready) { units.dataset.ready = '1'; initStdGroup(units); }
       // Live result under the big control
       let sup;
-      if (p.ll) sup = 'Llavors · sense quantitat';
+      if (p.ll) sup = 'Sense quantitat';
       else if (p.counted) {
         const what = p.lost ? (st.n === 1 ? 'planta perduda' : 'plantes perdudes') : (st.n === 1 ? 'planta collida' : 'plantes collides');
         sup = `${what} · <b>${p.after > 0 ? (p.after === 1 ? 'en quedarà 1' : `en quedaran ${p.after}`) : 'no en quedarà cap'}</b>`;
@@ -5527,7 +5542,7 @@
     // a note's bin stays pending until Desar, as before.
     function notesListHtml(crop, idx, newIdx) {
       const notes = crop.notes || [], hvs = hvList(crop);
-      if (!notes.length && !hvs.length) return `<div class="nt-empty"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Encara no hi ha notes per a aquest cultiu.</div>`;
+      if (!notes.length && !hvs.length) return ''; // C1 (2026-12-14): no empty-state line
       const items = [...notes.map((n, i) => ({ n: i, date: n.date || '', o: i })), ...hvs.map((h, i) => ({ h, date: h.date || '', o: i }))]
         .sort((a, b) => b.date.localeCompare(a.date) || (('h' in a) - ('h' in b)) || b.o - a.o);
       const visible = ntShowAll[idx] ? items : items.slice(0, NT_SHOW);
@@ -5807,7 +5822,7 @@
       if (!crops.length && llavors.size) { host.innerHTML = ''; playSummaryEntrance(); return; } // only llavors planted: the Llavors card says it
       if (!crops.length) {
         host.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
-          <h3>Encara no has plantat res</h3><p>Fes clic a una cel·la del plànol per començar a plantar.</p>
+          <h3>Encara no has plantat res</h3>
           <button type="button" class="hx-btn" onclick="switchView('grid')"><span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Anar al Plànol</button></div>`;
         playSummaryEntrance();
         return;
@@ -6054,7 +6069,7 @@
           html: `<div class="rt-chips">${[...llavors].sort((a, b) => a[0].localeCompare(b[0], 'ca')).map(([n, e]) => `<span class="rt-chip"><span aria-hidden="true">${escHtml(e)}</span>${escHtml(n)}</span>`).join('')}</div>` }] : []),
         { icon: 'grass', label: 'Tipus de cultiu', value: cropTypes, num: true },
         { cls: 't', icon: 'kid_star', label: 'Categoria més popular', value: top ? top.label : '—',
-          sub: top ? `${top.q} ${top.q === 1 ? 'unitat' : 'unitats'} · ${topPct}% de l'hort` : (cropTypes ? 'Assigna categories al Planter' : '') },
+          sub: top ? `${top.q} ${top.q === 1 ? 'unitat' : 'unitats'} · ${topPct}% de l'hort` : '' },
         { cls: 't', icon: 'hourglass_bottom', label: 'Cultiu més antic', value: oldestCrop ? escHtml(oldestCrop.plantName) : '—', sub: oldestCrop ? formatDateCa(oldestCrop.plantDate) : 'Sense data' },
         { icon: 'hourglass_top', label: 'Cultiu més recent', value: latestCrop ? escHtml(latestCrop.plantName) : '—', sub: latestCrop ? formatDateCa(latestCrop.plantDate) : 'Sense data' }
       ];
@@ -6097,6 +6112,7 @@
       renderHistoryTable();
     }
     function hfSync() {
+      hfDchipPaint();
       const q = document.getElementById('history-search').value;
       document.getElementById('hf-search-clear').hidden = !q;
       let active = !!q.trim();
@@ -6113,6 +6129,104 @@
       document.getElementById('hf-clear-bar-w').hidden = !(active && currentView === 'history');
       return active;
     }
+
+    // ===== S4 (2026-12-14): Historial "Dates" chip + M3 date range picker (phones and tablets; from 1100px the filters pane keeps
+    // the two date fields). The picker writes the same two inputs, so filtering, "Netejar filtres" and saved data are unchanged. =====
+    let drpIsOpen = false, drpS = '', drpE = '', drpSkipPop = false;
+    function hfDateTxt(iso, withYear) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+      return m ? `${+m[3]} ${CA_MONTHS[+m[2] - 1]}${withYear ? ' ' + m[1] : ''}` : '';
+    }
+    function hfRangeTxt(a, b) {
+      if (a && b) return a.slice(0, 4) === b.slice(0, 4) ? `${hfDateTxt(a)} – ${hfDateTxt(b, true)}` : `${hfDateTxt(a, true)} – ${hfDateTxt(b, true)}`;
+      if (a) return `Des del ${hfDateTxt(a, true)}`;
+      return b ? `Fins al ${hfDateTxt(b, true)}` : '';
+    }
+    function hfDchipPaint() {
+      const w = document.getElementById('hf-dchip'); if (!w) return;
+      const a = document.getElementById('history-date-start').value, b = document.getElementById('history-date-end').value, on = !!(a || b);
+      const t = on ? hfRangeTxt(a, b) : 'Dates';
+      w.classList.toggle('on', on);
+      document.getElementById('hf-dchip-t').textContent = t;
+      document.getElementById('hf-dchip-x').hidden = !on;
+      document.getElementById('hf-dchip-b').setAttribute('aria-label', on ? `Data de plantació: ${t}` : 'Filtra per data de plantació');
+    }
+    function hfDatesClear() {
+      document.getElementById('history-date-start').value = '';
+      document.getElementById('history-date-end').value = '';
+      histAnimate();
+      document.getElementById('hf-dchip-b').focus({ preventScroll: true });
+    }
+    // Months from the earliest planting's year (or the chosen start's) to the end of this year
+    function drpBuild() {
+      const today = isoLocalDate(new Date()), yNow = +today.slice(0, 4);
+      let y0 = yNow;
+      (appData.history || []).forEach(h => { const y = +String(h.plantDate || '').slice(0, 4); if (y > 1900 && y < y0) y0 = y; });
+      if (drpS) y0 = Math.min(y0, +drpS.slice(0, 4));
+      const y1 = Math.max(yNow, drpE ? +drpE.slice(0, 4) : yNow);
+      const de = mo => /^[aeiou]/.test(mo) ? `d'${mo}` : `de ${mo}`;
+      let h = '';
+      for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m++) {
+        const off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), mm = String(m + 1).padStart(2, '0'), mo = MONTHS_FULL[m].toLowerCase();
+        h += `<div class="drp-m" data-m="${y}-${mm}">${mo} ${y}</div><div class="drp-g">${'<span></span>'.repeat(off)}`;
+        for (let d = 1; d <= n; d++) {
+          const k = `${y}-${mm}-${String(d).padStart(2, '0')}`;
+          h += `<button type="button" class="drp-d${k === today ? ' td' : ''}" data-d="${k}" aria-label="${d} ${de(mo)} de ${y}" aria-pressed="false"><span>${d}</span></button>`;
+        }
+        h += '</div>';
+      }
+      document.getElementById('drp-body').innerHTML = h;
+    }
+    function drpPaint() {
+      const s = drpS, e = drpE;
+      document.querySelectorAll('#drp-body .drp-d').forEach(b => {
+        const k = b.dataset.d, isS = k === s, isE = !!e && k === e, inR = !!(s && e) && k >= s && k <= e;
+        b.classList.toggle('s', isS); b.classList.toggle('e', isE); b.classList.toggle('in', inR && s !== e);
+        b.setAttribute('aria-pressed', String(isS || inR));
+      });
+      document.getElementById('drp-hl').innerHTML = !s ? '<span class="drp-ph">Data inicial – Data final</span>'
+        : e ? escHtml(hfRangeTxt(s, e)) : `${escHtml(hfDateTxt(s, true))} – <span class="drp-ph">Data final</span>`;
+      document.getElementById('drp-save').disabled = !s;
+    }
+    // First tap = start; second tap = end (a day before the start moves the start instead); a tap after a full range starts again
+    function drpTap(ev) {
+      const b = ev.target.closest('.drp-d'); if (!b) return;
+      const k = b.dataset.d;
+      if (!drpS || drpE) { drpS = k; drpE = ''; } else if (k < drpS) drpS = k; else drpE = k;
+      drpPaint();
+    }
+    function drpOpen() {
+      const el = document.getElementById('drp'); if (!el || drpIsOpen) return;
+      drpS = document.getElementById('history-date-start').value; drpE = document.getElementById('history-date-end').value;
+      if (!drpS) drpE = ''; // an end date alone (set in the ≥1100px pane) can't be shown as a range: start fresh
+      drpBuild(); drpPaint();
+      drpIsOpen = true; el.inert = false; el.classList.add('open');
+      document.documentElement.classList.add('hn-lock');
+      try { history.pushState({ drp: 1 }, ''); } catch (e) {}
+      const body = document.getElementById('drp-body'), m = body.querySelector(`[data-m="${(drpS || isoLocalDate(new Date())).slice(0, 7)}"]`);
+      body.scrollTop = m ? m.offsetTop - 8 : 0;
+      setTimeout(() => { if (drpIsOpen) document.getElementById('drp-x').focus({ preventScroll: true }); }, 30);
+    }
+    function drpClose(opts) {
+      if (!drpIsOpen) return;
+      const el = document.getElementById('drp');
+      drpIsOpen = false; el.classList.remove('open'); el.inert = true;
+      document.documentElement.classList.remove('hn-lock');
+      if (!(opts && opts.fromPop) && history.state && history.state.drp) { drpSkipPop = true; history.back(); }
+      const b = document.getElementById('hf-dchip-b'); if (b) b.focus({ preventScroll: true });
+    }
+    function drpSave() {
+      if (!drpS) return;
+      document.getElementById('history-date-start').value = drpS;
+      document.getElementById('history-date-end').value = drpE || drpS;
+      drpClose();
+      histAnimate();
+    }
+    window.addEventListener('popstate', () => {
+      if (drpSkipPop) { drpSkipPop = false; return; }
+      if (drpIsOpen) drpClose({ fromPop: true });
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drpIsOpen && !e.defaultPrevented) { e.preventDefault(); drpClose(); } });
 
     function successChip(pct) {
       const band = pct >= 80 ? ['sx-hi', 'trending_up'] : pct >= 50 ? ['sx-mid', 'trending_flat'] : ['sx-lo', 'trending_down'];
@@ -6220,11 +6334,11 @@
       if (!histAll().length) {
         histSingleName = null;
         html = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>
-          <h3>Encara no has collit res</h3><p>Quan cullis una planta al Plànol, apareixerà aquí.</p></div>`;
+          <h3>Encara no has collit res</h3></div>`;
       } else if (!filtered.length) {
         histSingleName = null;
         html = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-          <h3>Cap collita coincideix amb els filtres</h3><p>Prova amb un altre nom, unes altres dates o altres categories.</p>
+          <h3>Cap collita coincideix amb els filtres</h3>
           ${active ? `<button type="button" class="hx-btn" onclick="clearHistoryFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button>` : ''}</div>`;
       } else {
         histAgg = historyGroups(filtered.filter(h => !isLl(h)));
@@ -6797,7 +6911,7 @@
       } else {
         sxEl.classList.add('sx-mid');
         iconEl.textContent = 'trending_flat';
-        textEl.textContent = 'Encara no hi ha prou dades d’èxit';
+        textEl.textContent = 'Poques dades encara';
       }
       const wasHidden = box.hidden;
       box.hidden = false;
@@ -6970,9 +7084,6 @@
       const cvdHeat = document.getElementById('cvd-heat'), cvdBest = document.getElementById('cvd-best');
       if (cvdHeat) cvdHeat.setAttribute('aria-pressed', String(heat));
       if (cvdBest) cvdBest.setAttribute('aria-pressed', String(!heat));
-      const mmHeat = document.getElementById('cvmm-heat'), mmBest = document.getElementById('cvmm-best');
-      if (mmHeat) { mmHeat.setAttribute('aria-selected', String(heat)); const ck = document.getElementById('cvmm-heat-ck'); if (ck) ck.textContent = heat ? 'check' : ''; }
-      if (mmBest) { mmBest.setAttribute('aria-selected', String(!heat)); const ck = document.getElementById('cvmm-best-ck'); if (ck) ck.textContent = !heat ? 'check' : ''; }
     }
     // Floating toolbar: visible only on Calendari › Millors mesos. The primary pill is moved to the selected button's FINAL box
     // (measured with transitions off, then the old state is restored and the new one applied with transitions on), so it slides while the icons grow.
@@ -7044,32 +7155,6 @@
       calBuilt = false; calTileEls = null; calBestCardEls = null; // the grid changes shape entirely, so it's rebuilt from scratch
       calLayout(() => { calRender(); });
     }
-    // ===== Calendari split-button menu (item 32: phones only) =====
-    function calViewMenuToggle() {
-      if (document.getElementById('cal-view-menu').classList.contains('open')) calViewMenuClose(); else calViewMenuOpen();
-    }
-    function calViewMenuOpen() {
-      document.getElementById('cal-view-menu').classList.add('open');
-      document.getElementById('cal-split-chevron').setAttribute('aria-expanded', 'true');
-      setTimeout(() => document.addEventListener('click', calViewMenuOutside), 0);
-      document.addEventListener('keydown', calViewMenuKeydown);
-    }
-    function calViewMenuClose() {
-      const menu = document.getElementById('cal-view-menu');
-      if (!menu || !menu.classList.contains('open')) return;
-      menu.classList.remove('open');
-      document.getElementById('cal-split-chevron').setAttribute('aria-expanded', 'false');
-      document.removeEventListener('click', calViewMenuOutside);
-      document.removeEventListener('keydown', calViewMenuKeydown);
-    }
-    function calViewMenuOutside(e) { if (!document.getElementById('cal-split').contains(e.target)) calViewMenuClose(); }
-    function calViewMenuKeydown(e) { if (e.key === 'Escape') { e.preventDefault(); calViewMenuClose(); document.getElementById('cal-split-chevron').focus(); } }
-    function calPickViewMode(mode) {
-      calViewMenuClose();
-      if (currentView !== 'calendar') switchView('calendar');
-      calSetViewMode(mode);
-    }
-
     // Empty-state card: rises in like the Resum cards, only when it wasn't already on screen
     function calShowEmpty(empty) {
       const was = empty.hidden;
@@ -7092,9 +7177,9 @@
         calShowEmpty(empty);
         empty.innerHTML = calIsLl()
           ? `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">grain</span>
-          <h3>Encara no has collit llavors</h3><p>Quan cullis una planta de llavors al Plànol, els mesos en què les has sembrat apareixeran aquí.</p></div>`
+          <h3>Encara no has collit llavors</h3></div>`
           : `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-          <h3>Encara no hi ha historial</h3><p>Quan cullis una planta al Plànol, el calendari es començarà a omplir.</p></div>`;
+          <h3>Encara no hi ha historial</h3></div>`;
         return;
       }
       const filtered = calFilteredHistory();
@@ -7103,7 +7188,7 @@
         gridWrap.hidden = true;
         calShowEmpty(empty);
         empty.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-          <h3>Cap planta coincideix amb els filtres</h3><p>Prova amb un altre nom o unes altres categories.</p>
+          <h3>Cap planta coincideix amb els filtres</h3>
           <button type="button" class="hx-btn" onclick="calClearFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button></div>`;
         return;
       }
@@ -7213,7 +7298,7 @@
         ? rows.map(r => `<div class="cm-row">
             <span class="cm-av" aria-hidden="true">${r.emoji}</span>
             <div class="cm-text"><span class="cm-name">${escHtml(r.name)}</span>
-              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana (3 últims anys)` : 'Sense dades recents'}</span></div>
+              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana` : 'Sense dades recents'}</span></div>
             ${r.succ !== null ? successChip(r.succ) : ''}
           </div>`).join('')
         : `<p class="cm-empty">Cap planta plantada aquest mes${filtered ? ' amb aquest filtre' : ''}.</p>`;
@@ -7299,7 +7384,7 @@
       const host = document.getElementById('pl-results');
       if (!n) {
         host.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
-          <h3>El planter és buit</h3><p>Afegeix la primera planta amb el botó «Afegir planta».</p></div>`;
+          <h3>El planter és buit</h3></div>`;
       } else if (!shown.length) {
         const qq = escHtml(qRaw.trim()), chips = plCats.size > 0;
         // "Afegir «…»" only when no plant at all has that name (with chips on, the plant may exist in another category)
@@ -7307,9 +7392,8 @@
             <span class="material-symbols-outlined" aria-hidden="true">add</span><span>Afegir «${qq}»</span></button>` : '';
         const clr = chips ? `<button type="button" class="hx-btn" onclick="plClearFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button>` : '';
         const title = chips ? 'Cap planta coincideix amb els filtres' : `Cap planta coincideix amb «${qq}»`;
-        const sub = !chips ? 'Prova amb un altre nom, o afegeix-la al planter.' : add ? 'Prova amb altres categories, o afegeix-la al planter.' : 'Prova amb altres categories o un altre nom.';
         host.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-          <h3>${title}</h3><p>${sub}</p>${add || clr ? `<div class="pl-empty-acts">${clr}${add}</div>` : ''}</div>`;
+          <h3>${title}</h3>${add || clr ? `<div class="pl-empty-acts">${clr}${add}</div>` : ''}</div>`;
       } else {
         host.innerHTML = `<ul class="pl-list">${shown.map(p => {
           const key = p.name; now.add(key);
