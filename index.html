@@ -886,10 +886,11 @@
     .qpa-sub { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); margin-top: var(--app-space-4); }
     .qpa-count { flex-shrink: 0; font: var(--md-sys-typescale-label-medium); font-weight: 700; padding: 5px 10px; border-radius: var(--md-sys-shape-corner-full);
       background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); white-space: nowrap; }
-    .qpa-empty { padding: var(--app-space-24) var(--app-space-16); border-radius: var(--md-sys-shape-corner-extra-large); text-align: center;
-      background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
+    /* C2: an empty section of Què plantar ara is its title + one grey line (no box inside the card) */
+    .qpa-empty { padding: 0 var(--app-space-4); color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
+    .qpa-empty b { display: block; font: var(--md-sys-typescale-body-large); font-weight: 400; margin-bottom: var(--app-space-4); }
     .qpa-empty b:last-child { margin-bottom: 0; }
-    .qpa-empty b { display: block; font: var(--md-sys-typescale-title-medium); color: rgb(var(--md-sys-color-on-surface)); margin-bottom: var(--app-space-4); }
+    .qpa-hd:has(+ .qpa-empty) { margin-bottom: var(--app-space-8); }
     /* cookie avatar (filled 9-sided cookie) */
     .qpa-av { position: relative; flex-shrink: 0; display: grid; place-items: center; line-height: 1; width: var(--av, 46px); height: var(--av, 46px); font-size: calc(var(--av, 46px) * 0.52); }
     .qpa-av::before { content: ''; position: absolute; inset: 0; background: var(--av-bg, rgb(var(--md-sys-color-secondary-container)));
@@ -1534,7 +1535,8 @@
        ("Categoria més popular" on one line + 16px padding) + 12 gap. Phones in portrait stay stacked.
        Below: crop cards grouped by category (icon + title), no progress bars, colour emoji on the cookie shape. */
     .rs-page { container-type: inline-size; }
-    .rs-body { display: flex; flex-direction: column; gap: var(--app-space-16); }
+    /* C4 (2026-12-14): the whole Resum column stops at 1120px and is centred, so rows and tiles don't stretch on very wide screens */
+    .rs-body { display: flex; flex-direction: column; gap: var(--app-space-16); max-width: 1120px; margin-inline: auto; }
     @container (min-width: 600px) { .rs-body { gap: var(--app-space-24); } }
     .rs-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--app-space-12); }
     .rs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-space-12); }
@@ -1546,32 +1548,58 @@
       font-size: clamp(56px, 16cqi, 72px); }
     @container (min-width: 600px) { .hero-number { font-size: clamp(48px, 7.5cqi, 88px); } }
     .rs-hero-l { margin-top: 4px; font: var(--md-sys-typescale-label-large); opacity: 0.8; }
+    .rs-ll { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+    .rs-ll[hidden] { display: none; }
+    .rs-ll-sep { align-self: stretch; height: 12px; margin: var(--app-space-16) 0 var(--app-space-12); background-color: rgb(var(--md-sys-color-on-primary-container) / 0.3);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M0 6 Q8 1 16 6 T32 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 32px 12px;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M0 6 Q8 1 16 6 T32 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 32px 12px; }
+    .rs-ll-h { display: flex; align-items: center; gap: 6px; margin-bottom: var(--app-space-8); font: var(--md-sys-typescale-label-large); opacity: 0.85; }
+    .rs-ll-h .material-symbols-outlined { font-size: 20px; }
+    .rs-ll-chips { justify-content: center; }
+    .rs-ll-chips .rt-chip { background: rgb(var(--md-sys-color-on-primary-container) / 0.12); }
     .rt { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
       padding: var(--app-space-12) var(--app-space-16); border-radius: var(--md-sys-shape-corner-large-increased);
       background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
     .rt-h { display: flex; align-items: center; gap: 6px; font: var(--md-sys-typescale-label-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .rt-h .material-symbols-outlined { font-size: 20px; color: rgb(var(--md-sys-color-primary)); }
-    .rt-v { font: var(--md-sys-typescale-title-large); overflow-wrap: anywhere; }
-    .rt-v.num { font: var(--md-sys-typescale-headline-medium); font-variant-numeric: tabular-nums; }
+    .rt-v { font: var(--md-sys-typescale-headline-medium); line-height: 1.15; overflow-wrap: anywhere; }
+    .rt-v.num { font-family: 'Faculty Glyphic', serif; font-weight: 400; font-size: 44px; line-height: 0.95; font-variant-numeric: tabular-nums; }
+    /* Resum refresh (C3): "Tipus de cultiu" = icon on top, the number big, its label under it; the other tiles keep icon + title on top */
+    .rt-i { font-size: 20px; }
+    .rt-l { margin-top: 4px; font: var(--md-sys-typescale-label-large); }
+    .rt.full { grid-column: 1 / -1; }
     .rt-s { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
     /* Tinted stat tiles: checkerboard of secondary / tertiary containers next to the primary hero */
     #summary-stats > .rt { color: rgb(var(--md-sys-color-on-secondary-container)); background: rgb(var(--md-sys-color-secondary-container)); }
     #summary-stats > .rt.t { color: rgb(var(--md-sys-color-on-tertiary-container)); background: rgb(var(--md-sys-color-tertiary-container)); }
-    #summary-stats > .rt.ll { grid-column: 1 / -1; color: rgb(var(--md-sys-color-on-harvest-container)); background: rgb(var(--md-sys-color-harvest-container)); }
     .rt-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
     .rt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: var(--md-sys-shape-corner-full);
-      background: rgb(var(--md-sys-color-on-harvest-container) / 0.12); font: var(--md-sys-typescale-label-large); }
-    #summary-stats > .rt .rt-h, #summary-stats > .rt .rt-s { color: inherit; }
+      font: var(--md-sys-typescale-label-large); }
+    #summary-stats > .rt .rt-h, #summary-stats > .rt .rt-s, #summary-stats > .rt .rt-l { color: inherit; }
+    #summary-stats > .rt .rt-l { opacity: .85; }
     #summary-stats > .rt .rt-h .material-symbols-outlined { color: inherit; }
     #summary-stats > .rt .rt-s { opacity: .8; }
     .rg-all { display: flex; flex-direction: column; gap: var(--app-space-24); }
     .rg-h { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--app-space-12); font: var(--md-sys-typescale-title-large); color: rgb(var(--md-sys-color-on-surface)); }
     .rg-h .material-symbols-outlined { font-size: 24px; color: rgb(var(--md-sys-color-primary)); }
-    .rg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--app-space-12); }
-    @container (min-width: 600px) { .rg-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
-    .rc { display: flex; flex-direction: column; gap: var(--app-space-12); padding: var(--app-space-16); border-radius: var(--md-sys-shape-corner-large-increased);
+    /* C4 (2026-12-14): plants of a category form one grouped list (2px apart, only the outer corners rounded), like Planter and Historial.
+       From a 600px-wide page each plant is one row: plant · wavy progress · units. */
+    .rg-grid { display: flex; flex-direction: column; gap: 2px; }
+    .rc { display: flex; flex-direction: column; gap: var(--app-space-12); padding: var(--app-space-16); border-radius: var(--md-sys-shape-corner-extra-small);
       background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); } /* same as the stat cards (item 24) */
+    .rc:first-child { border-top-left-radius: var(--md-sys-shape-corner-large-increased); border-top-right-radius: var(--md-sys-shape-corner-large-increased); }
+    .rc:last-child { border-bottom-left-radius: var(--md-sys-shape-corner-large-increased); border-bottom-right-radius: var(--md-sys-shape-corner-large-increased); }
     .rc-top { display: flex; align-items: center; gap: var(--app-space-16); }
+    .rc-pl { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--app-space-16); }
+    @container (min-width: 600px) {
+      .rc { display: grid; grid-template-columns: minmax(200px, 1.1fr) minmax(0, 2fr) 92px; align-items: center; gap: var(--app-space-20); padding: 12px var(--app-space-20); }
+      .rc-top { display: contents; }
+      .rc-pl { grid-area: 1 / 1; gap: 14px; }
+      .rc-h { grid-area: 1 / 2; }
+      .rc-q { grid-area: 1 / 3; display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }
+      .rc-q .rc-num { font-size: 30px; }
+      .rc-q .rc-u { margin-top: 0; }
+    }
     .rc-av { position: relative; width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; font-size: 28px; line-height: 1; }
     /* Outlined (item: cookie avatars switched from filled to outlined so the emoji itself carries the contrast) */
     .rc-av::before { content: ''; position: absolute; inset: 0; background: rgb(var(--md-sys-color-outline));
@@ -1581,16 +1609,18 @@
     .rc-n { font: var(--md-sys-typescale-title-medium); overflow-wrap: anywhere; }
     .rc-s { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .rc-q { flex-shrink: 0; text-align: right; }
-    .rc-num { display: block; font: var(--md-sys-typescale-display-small); line-height: 1; font-variant-numeric: tabular-nums; }
+    .rc-num { display: block; font: var(--md-sys-typescale-display-small); line-height: 1; }
     .rc-u { display: block; margin-top: 2px; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
 
     /* Harvest line on a plant card (item 42): one segment per week to the expected harvest, filled = weeks gone by, half = this week */
-    .rc-wk { display: flex; gap: 4px; }
-    .rc-wk i { flex: 1; height: 14px; border-radius: 7px; background: rgb(var(--md-sys-color-on-surface) / 0.16); }
-    .rc-wk i.on { background: rgb(var(--md-sys-color-on-surface) / 0.9); }
-    .rc-wk i.cur { background: rgb(var(--md-sys-color-on-surface) / 0.45); }
-    .rc-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 8px; font: var(--md-sys-typescale-body-medium); }
-    .rc-cap b { font-weight: 800; }
+    /* E1 (2026-12-14): M3 Expressive wavy progress — elapsed part wavy in primary, the rest a flat track, a stop dot at the end.
+       Paths are drawn by wvPaint() at the svg's real width; the wave drifts slowly while Resum is open. */
+    .rc-wv { display: block; width: 100%; height: 16px; overflow: visible; }
+    .rc-wv .wv-l { fill: none; stroke: rgb(var(--md-sys-color-primary)); stroke-width: 4; stroke-linecap: round; }
+    .rc-wv .wv-t { fill: none; stroke: rgb(var(--md-sys-color-secondary-container)); stroke-width: 4; stroke-linecap: round; }
+    .rc-wv .wv-d { fill: rgb(var(--md-sys-color-primary)); }
+    .rc-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px; font: var(--md-sys-typescale-body-medium); }
+    .rc-cap b { font-weight: 800; color: rgb(var(--md-sys-color-primary)); }
     .rc-cap .of { color: rgb(var(--md-sys-color-on-surface-variant)); white-space: nowrap; }
     /* Garden share graph (item 42): every planted plant, horizontal bars, most to least */
     #summary-divider2[hidden], #summary-share[hidden] { display: none; }
@@ -1626,12 +1656,14 @@
     .nc-ring circle { fill: none; stroke-width: 4; }
     .nc-ring .tr { stroke: rgb(var(--nc-fg) / 0.16); }
     .nc.ll .nc-ring .tr { stroke-dasharray: 1.5 5.2; stroke-linecap: round; stroke: rgb(var(--nc-fg) / 0.45); } /* llavors: dotted track */
-    .nc-ring .pr { stroke: rgb(var(--nc-ring)); stroke-linecap: round; }
+    .nc-ring { overflow: visible; }
+    .nc-ring .tr { stroke-width: 3; }
+    .nc-ring .pr { fill: none; stroke: rgb(var(--nc-ring)); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
     .nc-av { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; line-height: 1; }
     .nc-av > span { position: relative; }
-    .nc-n { display: flex; align-items: baseline; gap: 5px; margin-top: 2px; }
-    .nc-n b { font-family: 'Faculty Glyphic', serif; font-weight: 400; font-size: 56px; line-height: .9; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .nc-n i { font-style: normal; font: var(--md-sys-typescale-label-large); opacity: .85; }
+    /* Resum refresh: the number and its unit ("11 dies", "Ja toca") are one phrase, same font and size */
+    .nc-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--app-space-8); margin-top: 4px; }
+    .nc-n b, .nc-n i { font-family: 'Faculty Glyphic', serif; font-style: normal; font-weight: 400; font-size: 36px; line-height: 1.05; } /* proportional digits: tabular ones space "11" apart in this font */
     .nc-name { font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; }
     .nc-sub { font: var(--md-sys-typescale-body-small); opacity: .85; }
     .nc-lb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: auto; padding-top: 4px; font: var(--md-sys-typescale-label-small); opacity: .9; }
@@ -1756,12 +1788,15 @@
     .hx-np:active { border-radius: var(--md-sys-shape-corner-extra-small); }
     .hx-np .material-symbols-outlined { font-size: 18px; }
 
-    /* Èxit chip: <50% error-container, 50–79% neutral (outlined), ≥80% primary-container */
-    .sx { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px 0 6px; border-radius: var(--md-sys-shape-corner-small);
+    /* Èxit chip (C5, 2026-12-14): no arrows, filled by band: <50% error-container, 50–79% tertiary-container (lime), ≥80% primary-container;
+       .sx-none = "not enough data", neutral */
+    .sx { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: var(--md-sys-shape-corner-small);
       font: var(--md-sys-typescale-label-large); font-variant-numeric: tabular-nums; white-space: nowrap; border: 1px solid transparent; }
     .sx .material-symbols-outlined { font-size: 18px; }
     .sx-hi { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .sx-mid { border-color: rgb(var(--md-sys-color-outline)); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .sx-mid { background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); }
+    .sx-none { background: rgb(var(--md-sys-color-surface-container-highest)); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .sx-open { padding-left: 6px; }
     .sx-lo { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
     /* Item 43: open planting (still in a bed, already harvested) */
     .sx-open { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
@@ -1826,18 +1861,30 @@
     .hl { list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 2px; }
     /* Every card uses the same 4 columns (avatar · text · chip column · 24px chevron slot), so the Èxit chips line up
        whether or not the card expands. The chip column stacks chip · notes pill · bin (bin space kept, bottom). */
-    .hl-item { position: relative; display: grid; grid-template-columns: 40px 1fr auto 24px; column-gap: 16px; align-items: stretch; padding: 12px 12px 12px 16px;
+    .hl-item { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'av nm ch' 'av mt mt'; column-gap: 16px; row-gap: 4px; align-items: center; padding: 12px 12px 12px 16px;
       background: rgb(var(--md-sys-color-surface-container)); border-radius: var(--md-sys-shape-corner-extra-small); }
     .hl > li:first-child .hl-item { border-top-left-radius: var(--md-sys-shape-corner-large-increased); border-top-right-radius: var(--md-sys-shape-corner-large-increased); }
     .hl > li:last-child .hl-item { border-bottom-left-radius: var(--md-sys-shape-corner-large-increased); border-bottom-right-radius: var(--md-sys-shape-corner-large-increased); }
     .hl-av { width: 40px; height: 40px; font-size: 22px; }
-    .hl-text { min-width: 0; display: flex; flex-direction: column; }
-    .hl-name { font: var(--md-sys-typescale-title-medium); color: rgb(var(--md-sys-color-on-surface)); overflow-wrap: anywhere; }
+    .hl-av { grid-area: av; }
+    .hl-name { grid-area: nm; min-width: 0; font: var(--md-sys-typescale-title-medium); color: rgb(var(--md-sys-color-on-surface)); overflow-wrap: anywhere; }
     .hl-sup { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); font-variant-numeric: tabular-nums; }
     .hl-v { font-weight: 500; color: rgb(var(--md-sys-color-on-surface)); } /* value in a two-tone supporting line */
     .hl-av { align-self: start; }
-    .hl-end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--app-space-8); }
-    .hl-end .hx-del { margin-top: auto; }
+    /* C7: top-right cluster (chip · pills · chevron) and the second line (supporting text left, units right) */
+    .hl-top { grid-area: ch; display: flex; align-items: center; justify-content: flex-end; gap: var(--app-space-8); }
+    .hl-meta { grid-area: mt; display: flex; justify-content: space-between; align-items: baseline; gap: var(--app-space-8); min-width: 0; }
+    .hl-meta .hl-sup { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hl-q { flex-shrink: 0; margin-left: auto; font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hl-q .hl-v { font: var(--md-sys-typescale-title-small); }
+    .hl-x { grid-area: auto; grid-column: 2 / -1; }
+    .hl-x .hl-sup { white-space: normal; }
+    /* The bin takes no room until the row is tapped (touch) or hovered (mouse); the 40px button overlaps the card's padding, so the card keeps its height */
+    .hl-top .hx-del { width: 0; margin: -6px 0 -6px -8px; overflow: hidden;
+      transition: width var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle), margin var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle), opacity var(--md-sys-motion-duration-short4) linear, transform var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle), background-color var(--md-sys-motion-duration-short4) linear, border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
+    .hl-top .hx-del::after { display: none; }
+    .hr-row.show-del .hl-top .hx-del, .hl-top .hx-del:focus-visible { width: 40px; margin-left: 0; }
+    @media (hover: hover) { .hr-row:hover .hl-top .hx-del { width: 40px; margin-left: 0; } }
     /* Plants with several harvests: expandable card (same behaviour as the plant editor's cards; several can be open) */
     .hl > li > .hl-item { transition: border-radius var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle), margin var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
     .hl-item.hg-exp { display: block; padding: 0; }
@@ -1846,15 +1893,17 @@
     .hl > li:last-child > .hl-item.hg-open { margin-bottom: 0; }
     /* Header = the whole card while collapsed: a full-size toggle button sits under the content, so hovering anywhere
        (chip and notes included) shows the state layer; the notes pill sits above the toggle and keeps its own action. */
-    .hg-head { display: grid; grid-template-columns: 40px 1fr auto 24px; column-gap: 16px; align-items: stretch; padding: 12px 12px 12px 16px;
+    .hg-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'av nm ch' 'av mt mt'; column-gap: 16px; row-gap: 4px; align-items: center; padding: 12px 12px 12px 16px;
       position: relative; border-radius: inherit; }
+    .hg-head > .hl-top, .hg-head > .hl-meta { pointer-events: none; } /* the toggle underneath takes the tap */
+    .hg-head > .hl-top .hx-np { pointer-events: auto; }
     .hg-open .hg-head { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .hg-toggle { position: absolute; inset: 0; z-index: 0; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; border-radius: inherit; }
     .hg-toggle:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
     .hg-head::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--md-sys-color-on-surface)); opacity: 0; pointer-events: none;
       transition: opacity var(--md-sys-motion-duration-medium1) linear; }
     .hg-head:hover::before { opacity: 0.08; }
-    .hg-chev { align-self: center; color: rgb(var(--md-sys-color-on-surface-variant)); pointer-events: none; }
+    .hg-chev { margin-right: -4px; color: rgb(var(--md-sys-color-on-surface-variant)); pointer-events: none; }
     .hg-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--md-sys-motion-duration-long1) var(--md-sys-motion-easing-emphasized-decelerate); }
     .hg-open .hg-body { grid-template-rows: 1fr; }
     .hg-body > div { min-height: 0; overflow: hidden; }
@@ -1862,15 +1911,27 @@
     .hg-open .hg-list { opacity: 1; transition: opacity var(--md-sys-motion-duration-medium2) linear 100ms; }
     /* One harvest inside an open card: text · chip column (chip, notes pill, bin). The 36px right padding puts the chips
        in the same column as the header chips (12 + 24 chevron slot + 16 gap − 16 list padding). */
-    .he { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: stretch; padding: 12px 36px 12px 0;
+    .he { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'mt ch' 'x x'; column-gap: 16px; row-gap: 4px; align-items: center; padding: 12px 0;
       border-top: 1px solid rgb(var(--md-sys-color-outline-variant)); }
-    .he-text { min-width: 0; display: flex; flex-direction: column; }
+    .he-mt { grid-area: mt; min-width: 0; }
+    .he > .hl-meta { grid-area: x; }
     .he-when { font: var(--md-sys-typescale-title-small); color: rgb(var(--md-sys-color-on-surface)); }
 
     /* Empty state */
-    .hx-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 24px;
-      background: rgb(var(--md-sys-color-surface-container-low)); border-radius: var(--md-sys-shape-corner-large-increased); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .hx-empty > .material-symbols-outlined { font-size: 40px; color: rgb(var(--md-sys-color-primary)); }
+    /* C2 (2026-12-14): one empty-state pattern everywhere — no box; the icon sits in a 96px 9-sided cookie (the avatar shape):
+       primary-container for "nothing yet", surface-container-highest (.es-n) for "no results". */
+    .hx-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--app-space-12); padding: 40px var(--app-space-24) 48px;
+      color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .es-av { position: relative; width: 96px; height: 96px; display: grid; place-items: center; flex-shrink: 0; }
+    .es-av::before { content: ''; position: absolute; inset: 0; background: rgb(var(--md-sys-color-primary-container));
+      -webkit-mask: var(--cookie-mask) center / contain no-repeat; mask: var(--cookie-mask) center / contain no-repeat; }
+    .es-av .material-symbols-outlined { position: relative; font-size: 44px; color: rgb(var(--md-sys-color-on-primary-container)); }
+    .es-av.es-n::before { background: rgb(var(--md-sys-color-surface-container-highest)); }
+    .es-av.es-n .material-symbols-outlined { color: rgb(var(--md-sys-color-on-surface-variant)); }
+    /* On the green layers (Collita d'avui) a green cookie disappears: use the surface colour there; the all-empty card of Què plantar ara is surface, so it keeps the green */
+    .qpa .es-av:not(.es-n)::before { background: rgb(var(--md-sys-color-surface)); }
+    .qpa .qpa-hero-empty .es-av::before { background: rgb(var(--md-sys-color-primary-container)); }
+    .qpa-hero-empty { grid-column: 1 / -1; background: rgb(var(--md-sys-color-surface)); border-radius: var(--md-sys-shape-corner-extra-large); padding: 48px var(--app-space-24) 56px; }
     .hx-empty h3 { margin: 4px 0 0; font: var(--md-sys-typescale-title-large); color: rgb(var(--md-sys-color-on-surface)); }
     .hx-empty p { margin: 0; font: var(--md-sys-typescale-body-medium); }
     .hx-empty .hx-btn { margin-top: 12px; }
@@ -2111,7 +2172,7 @@
     @media (min-width: 640px) { .pl-bar > .sf { flex: 0 1 400px; } }
     .pl-count { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); font-variant-numeric: tabular-nums; }
     .pl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-    .pl-item { position: relative; width: 100%; display: grid; grid-template-columns: 40px 1fr 24px; align-items: center; column-gap: 16px; min-height: 72px;
+    .pl-item { position: relative; width: 100%; display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 16px; min-height: 72px;
       padding: 8px 16px; border: 0; cursor: pointer; text-align: left; font: inherit; color: rgb(var(--md-sys-color-on-surface));
       background: rgb(var(--md-sys-color-surface-container)); border-radius: var(--md-sys-shape-corner-extra-small); }
     .pl-list > li:first-child .pl-item { border-top-left-radius: var(--md-sys-shape-corner-large-increased); border-top-right-radius: var(--md-sys-shape-corner-large-increased); }
@@ -2130,18 +2191,19 @@
     .pl-text { min-width: 0; display: flex; flex-direction: column; }
     .pl-name { font: var(--md-sys-typescale-title-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pl-use { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .pl-ic { font-size: 20px; color: rgb(var(--md-sys-color-on-surface-variant)); }
+    /* C4/C6 (2026-12-14): no pencil on the rows — the whole row opens the editor */
+    /* C4: desktop = compact filled tiles (every plant keeps a visible container), denser than the old cards */
     @media (min-width: 840px) {
-      .pl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-      .pl-item, .pl-list > li:first-child .pl-item, .pl-list > li:last-child .pl-item { border-radius: var(--md-sys-shape-corner-large-increased); }
-      .pl-item { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; padding: 24px 16px 20px; text-align: center; }
+      .pl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+      .pl-item, .pl-list > li:first-child .pl-item, .pl-list > li:last-child .pl-item { border-radius: var(--md-sys-shape-corner-large); }
+      .pl-item { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 16px 8px 14px; text-align: center; }
       .pl-item:focus-visible { outline-offset: 2px; }
-      .pl-item .pl-av { width: 72px; height: 72px; font-size: 36px; }
+      .pl-item .pl-av { width: 64px; height: 64px; font-size: 32px; }
+      .pl-item .pl-use { font: var(--md-sys-typescale-body-small); }
       .pl-item .pl-av::before { border-radius: 0; background: rgb(var(--md-sys-color-outline));
         -webkit-mask: var(--cookie-mask-ring) center / contain no-repeat; mask: var(--cookie-mask-ring) center / contain no-repeat; }
       .pl-text { width: 100%; align-items: center; }
       .pl-name { white-space: normal; overflow-wrap: anywhere; }
-      .pl-ic { display: none; }
     }
     /* Near-duplicates: one card per group at the top of the page */
     .pl-dups { display: flex; flex-direction: column; margin-top: -16px; } /* cancels the page gap; each card brings its own space, so collapsing leaves no jump */
@@ -2762,6 +2824,12 @@
               <div id="summary-hero" class="rs-hero">
                 <span class="hero-number" id="summary-hero-number">0</span>
                 <span class="rs-hero-l" id="summary-hero-label">unitats plantades</span>
+                <!-- Resum refresh (2026-12-14): sown seeds are a section of this card, under a wavy separator -->
+                <div class="rs-ll" id="summary-ll" hidden>
+                  <div class="rs-ll-sep" aria-hidden="true"></div>
+                  <div class="rs-ll-h"><span class="material-symbols-outlined" aria-hidden="true">grain</span>Llavors</div>
+                  <div class="rt-chips rs-ll-chips" id="summary-ll-chips"></div>
+                </div>
               </div>
               <div id="summary-stats" class="rs-tiles"><!-- Injected by JS --></div>
             </div>
@@ -2900,7 +2968,7 @@
             <div class="ci-chips">
               <span class="ci-chip ci-chip-p"><span class="material-symbols-outlined" aria-hidden="true">eco</span><span id="ci-planted"></span></span>
               <span class="ci-chip ci-chip-h"><span class="material-symbols-outlined" aria-hidden="true">nutrition</span><span id="ci-harvested"></span></span>
-              <span class="sx" id="ci-success"><span class="material-symbols-outlined" aria-hidden="true" id="ci-success-icon"></span><span id="ci-success-text"></span></span>
+              <span class="sx" id="ci-success"><span id="ci-success-text"></span></span>
             </div>
           </div>
 
@@ -3471,6 +3539,10 @@
       if (ll.now.length) c3 += `<div class="qpa-lh">Aquest mes</div><div class="qpa-cd ll">${ll.now.map(r => llTile(r, false)).join('')}</div>`;
       if (ll.soon.length) c3 += `<div class="qpa-lh">Properes 3 setmanes</div><div class="qpa-cd ll">${ll.soon.map(r => llTile(r, true)).join('')}</div>`;
       if (!nL) c3 = `<div class="qpa-empty"><b>Cap llavor per sembrar ara</b></div>`;
+      if (!n1 && !n2 && !nextUp && !nL) { // C2: nothing in any section → one empty state instead of three empty cards
+        body.innerHTML = `<div class="hx-empty qpa-hero-empty enter-rise" style="--i:0"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">eco</span></span><h3>Encara no hi ha recomanacions</h3></div>`;
+        return;
+      }
       body.innerHTML = `<section class="qpa-card enter-rise" style="--i:0" aria-labelledby="qpa-h1"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h1">Per plantar ${qpaIn(curM)}</h3><div class="qpa-sub">Per èxit</div></div>${n1 ? `<span class="qpa-count">${plur(n1, 'planta', 'plantes')}</span>` : ''}</div>${c1}</section>
         <section class="qpa-card enter-rise" style="--i:1" aria-labelledby="qpa-h2"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h2">Properes 3 setmanes</h3><div class="qpa-sub">Fins al ${endL}</div></div>${n2 ? `<span class="qpa-count">${plur(n2, 'planta', 'plantes')}</span>` : ''}</div>${c2}</section>
         <section class="qpa-card enter-rise" style="--i:2" aria-labelledby="qpa-h3"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h3">Llavors per sembrar</h3><div class="qpa-sub">Per cops sembrades</div></div>${nL ? `<span class="qpa-count">${plur(nL, 'planta', 'plantes')}</span>` : ''}</div>${c3}</section>`;
@@ -3592,9 +3664,9 @@
       // A ticked planting that a filter hides stays ticked (and is still saved)
       const body = document.getElementById('cha-body');
       if (!all.length) {
-        body.innerHTML = `<div class="qpa-empty"><b>Encara no hi ha res plantat</b>Planta des del Plànol</div>`;
+        body.innerHTML = `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span></span><h3>Encara no hi ha res plantat</h3><p>Planta des del Plànol</p></div>`;
       } else if (!shown.length) {
-        body.innerHTML = `<div class="qpa-empty"><b>Cap planta coincideix</b></div>`;
+        body.innerHTML = `<div class="hx-empty"><span class="es-av es-n"><span class="material-symbols-outlined" aria-hidden="true">search_off</span></span><h3>Cap planta coincideix</h3></div>`;
       } else {
         const sec = (id, title, sub, list, collapsible) => {
           if (!list.length) return '';
@@ -5816,12 +5888,13 @@
       CATS.forEach(c => { const q = crops.filter(x => x.cat === c.id).reduce((a, x) => a + x.qty, 0); if (q > 0 && (!top || q > top.q)) top = { ...c, q }; });
       renderSummaryStats(crops.length, top, top ? pct(top.q) : 0, oldestCrop, latestCrop, llavors);
       const ncAll = ncCompute(new Date()); renderHarvestStrip(ncAll);
+      requestAnimationFrame(wvStart); // after the cards below are in the page
       renderShare(crops, total, emojis, pct);
       countUp(document.getElementById('summary-hero-number'), total);
 
       if (!crops.length && llavors.size) { host.innerHTML = ''; playSummaryEntrance(); return; } // only llavors planted: the Llavors card says it
       if (!crops.length) {
-        host.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>
+        host.innerHTML = `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span></span>
           <h3>Encara no has plantat res</h3>
           <button type="button" class="hx-btn" onclick="switchView('grid')"><span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Anar al Plànol</button></div>`;
         playSummaryEntrance();
@@ -5830,9 +5903,9 @@
       const card = c => {
         const nc = ncAll.find(x => !x.ll && x.name === nmTrim(c.name));
         return `<div class="rc"><div class="rc-top">
-          <span class="rc-av" aria-hidden="true"><span>${escHtml(emojis[c.name])}</span></span>
+          <div class="rc-pl"><span class="rc-av" aria-hidden="true"><span>${escHtml(emojis[c.name])}</span></span>
           <div class="rc-t"><span class="rc-n">${escHtml(c.name)}</span>
-            <span class="rc-s">${plantingDatesLabel(dates[c.name] ? [...dates[c.name]].sort() : [])}</span></div>
+            <span class="rc-s">${plantingDatesLabel(dates[c.name] ? [...dates[c.name]].sort() : [])}</span></div></div>
           <div class="rc-q"><span class="rc-num">${c.qty}</span><span class="rc-u">${c.qty === 1 ? 'unitat' : 'unitats'}</span></div></div>
           ${rcHarvest(nc)}</div>`;
       };
@@ -5926,12 +5999,12 @@
         const ready = t.days <= 0, near = !ready && t.days <= 14;
         const date = `${t.d} ${NC_MON[t.m]}${t.y !== curY ? ' ' + t.y : ''}`;
         const col = t.n === 1 ? 'collita' : 'collites';
-        const sub = ready ? `${t.days === 0 ? 'avui' : 'fa ' + (-t.days) + (t.days === -1 ? ' dia' : ' dies')} · ${t.n} ${col}` : `${date} · ${t.n} ${col}`;
+        const sub = ready ? (t.days === 0 ? 'avui' : 'fa ' + (-t.days) + (t.days === -1 ? ' dia' : ' dies')) : date; // option A: just the date
         const big = ready ? 'Ja' : t.days, unit = ready ? 'toca' : (t.days === 1 ? 'dia' : 'dies');
-        const first = t.ll ? (t.several ? `${t.rank}a sembra` : '') : (t.several ? `${t.rank}a plantació · ${t.qty} ${t.qty === 1 ? 'unitat' : 'unitats'}` : `${t.qty} ${t.qty === 1 ? 'unitat' : 'unitats'}`);
+        const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : ''; // only when there are several plantings
         const aria = `${t.name}${t.ll ? ' (llavor)' : ''}: ${ready ? 'ja toca collir' : 'collita prevista el ' + date + ', d’aquí a ' + t.days + (t.days === 1 ? ' dia' : ' dies')}`;
         return `<div class="nc${ready ? ' ready' : near ? ' near' : ''}${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}">
-          <div class="nc-top"><svg class="nc-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="${R}"/><circle class="pr" cx="26" cy="26" r="${R}" stroke-dasharray="${(C * t.prog).toFixed(1)} ${C.toFixed(1)}"/></svg>
+          <div class="nc-top"><svg class="nc-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22.5"/><path class="pr wv-r" data-p="${Math.max(0, Math.min(1, t.prog)).toFixed(3)}"/></svg>
             <span class="nc-av" aria-hidden="true"><span>${escHtml(t.emoji)}</span></span></div>
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
@@ -5948,11 +6021,11 @@
     function ncPickTile(t) {
       const R = 24, C = 2 * Math.PI * R, col = t.picks === 1 ? 'collita' : 'collites';
       const big = t.since === 0 ? 'Avui' : t.since, unit = t.since === 0 ? '' : (t.since === 1 ? 'dia' : 'dies');
-      const sub = `${t.since === 0 ? 'collit avui' : 'des de l’última'} · ${t.picks} ${col}`;
-      const first = t.ll ? (t.several ? `${t.rank}a sembra` : '') : (t.several ? `${t.rank}a plantació · ${t.qty} ${t.qty === 1 ? 'unitat' : 'unitats'}` : `${t.qty} ${t.qty === 1 ? 'unitat' : 'unitats'}`);
+      const sub = t.since === 0 ? 'collit avui' : 'des de l’última'; // option A: no counts
+      const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : '';
       const aria = `${t.name}: en collita, ${t.picks} ${col}, ${t.since === 0 ? 'l’última avui' : `l’última fa ${t.since} ${t.since === 1 ? 'dia' : 'dies'}`}`;
       return `<div class="nc ready picking${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}">
-          <div class="nc-top"><svg class="nc-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="${R}"/><circle class="pr" cx="26" cy="26" r="${R}" stroke-dasharray="${C.toFixed(1)} ${C.toFixed(1)}"/></svg>
+          <div class="nc-top"><svg class="nc-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22.5"/><path class="pr wv-r" data-p="1"/></svg>
             <span class="nc-av" aria-hidden="true"><span>${escHtml(t.emoji)}</span></span></div>
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
@@ -5960,23 +6033,51 @@
           <div class="nc-lb"><span class="nc-ll nc-pick"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>En collita</span>${first ? `<span>${first}</span>` : ''}</div>
         </div>`;
     }
-    // Harvest line of a plant card: one segment per week (grouped in 2, 3… weeks when the wait is over 16 weeks)
+    // Harvest line of a plant card: wavy progress from planting to the expected harvest (E1)
     function rcHarvest(nc) {
       if (!nc) return ''; // no past harvest to estimate from: nothing shown
       if (nc.picking) { // item 43: being picked — full line, "En collita · última fa N dies"
         const last = nc.since === 0 ? 'avui' : `fa ${nc.since} ${nc.since === 1 ? 'dia' : 'dies'}`;
-        return `<div><div class="rc-wk" aria-hidden="true"><i class="on"></i></div><div class="rc-cap"><span><b>En collita</b> · ${nc.picks} ${nc.picks === 1 ? 'collita' : 'collites'} · última ${last}</span>${nc.several ? `<span class="of">${nc.rank}a plantació de ${nc.count}</span>` : ''}</div></div>`;
+        return `<div class="rc-h"><svg class="rc-wv" aria-hidden="true"><path class="wv-l" data-p="${1}"/><path class="wv-t"/><circle class="wv-d" r="2" cy="8"/></svg><div class="rc-cap"><span><b>En collita</b> · ${nc.picks} ${nc.picks === 1 ? 'collita' : 'collites'} · última ${last}</span>${nc.several ? `<span class="of">${nc.rank}a plantació de ${nc.count}</span>` : ''}</div></div>`;
       }
-      const W = Math.max(1, Math.round(nc.gap / 7)), u = Math.ceil(W / 16), S = Math.ceil(W / u);
-      const wd = nc.elapsed / 7, ready = nc.days <= 0;
-      const done = ready ? S : Math.min(S, Math.floor(wd / u)), cur = !ready && done < S ? done : -1;
-      const segs = Array.from({ length: S }, (_, k) => `<i class="${k < done ? 'on' : k === cur ? 'cur' : ''}"></i>`).join('');
+      const ready = nc.days <= 0, prog = ready ? 1 : Math.max(0, Math.min(1, nc.elapsed / Math.max(1, nc.gap)));
       const left = Math.ceil(nc.days / 7);
       const txt = ready ? `<b>Ja toca</b> · ${nc.days === 0 ? 'avui' : 'fa ' + (-nc.days) + (nc.days === -1 ? ' dia' : ' dies')}`
         : nc.days < 7 ? `<b>${nc.days}</b> ${nc.days === 1 ? 'dia' : 'dies'} per collir` : `<b>${left}</b> ${left === 1 ? 'setmana' : 'setmanes'} per collir`;
-      return `<div><div class="rc-wk" aria-hidden="true">${segs}</div><div class="rc-cap"><span>${txt}</span>${nc.several ? `<span class="of">${nc.rank}a plantació de ${nc.count}</span>` : ''}</div></div>`;
+      return `<div class="rc-h"><svg class="rc-wv" aria-hidden="true"><path class="wv-l" data-p="${prog.toFixed(3)}"/><path class="wv-t"/><circle class="wv-d" r="2" cy="8"/></svg><div class="rc-cap"><span>${txt}</span>${nc.several ? `<span class="of">${nc.rank}a plantació de ${nc.count}</span>` : ''}</div></div>`;
     }
 
+
+    // ===== E1 (2026-12-14): wavy progress on Resum. Linear (.rc-wv) and circular (.nc-ring .wv-r) paths are redrawn each frame with a
+    // slowly drifting phase while Resum is the open page and the tab is visible; the loop stops otherwise and restarts on render. =====
+    let wvRaf = 0;
+    function wvPaint(ph) {
+      document.querySelectorAll('#view-summary .rc-wv').forEach(svg => {
+        const W = svg.clientWidth; if (!W) return;
+        const l = svg.querySelector('.wv-l'), tr = svg.querySelector('.wv-t'), dot = svg.querySelector('.wv-d');
+        const p = +l.dataset.p || 0, x1 = Math.max(4, Math.min(W - 2, 2 + p * (W - 4)));
+        svg.setAttribute('viewBox', `0 0 ${W} 16`);
+        let d = ''; for (let x = 2; x <= x1; x += 2) d += `${x === 2 ? 'M' : 'L'}${x} ${(8 + 3 * Math.sin(x / 22 * 2 * Math.PI - ph)).toFixed(2)}`;
+        l.setAttribute('d', d);
+        const xs = x1 + 8; tr.setAttribute('d', xs < W - 8 ? `M${xs} 8L${W - 8} 8` : '');
+        dot.setAttribute('cx', W - 2); dot.style.display = p >= 1 ? 'none' : '';
+      });
+      document.querySelectorAll('#view-summary .nc-ring .wv-r').forEach(el => {
+        const end = (+el.dataset.p || 0) * 360; let d = '';
+        for (let a = 0; a <= end; a += 3) { const t = a * Math.PI / 180, r = 22.5 + 1.6 * Math.sin(10 * t + ph); d += `${a ? 'L' : 'M'}${(26 + r * Math.cos(t)).toFixed(2)} ${(26 + r * Math.sin(t)).toFixed(2)}`; }
+        el.setAttribute('d', end >= 360 ? d + 'Z' : d);
+      });
+    }
+    function wvStart() {
+      if (wvRaf) return;
+      const t0 = performance.now();
+      const step = t => {
+        if (currentView !== 'summary' || document.hidden) { wvRaf = 0; return; }
+        wvPaint((t - t0) / 1000 * 1.6); wvRaf = requestAnimationFrame(step);
+      };
+      wvPaint(0); wvRaf = requestAnimationFrame(step);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && currentView === 'summary') wvStart(); });
 
     // Garden share graph: every plant currently in the garden (units only), most to least; bar length relative to the biggest
     function renderShare(crops, total, emojis, pct) {
@@ -6064,19 +6165,22 @@
     function renderSummaryStats(cropTypes, top, topPct, oldestCrop, latestCrop, llavors) {
       const host = document.getElementById('summary-stats');
       if (!host) return;
-      const tiles = [
-        ...(llavors && llavors.size ? [{ cls: 'll', icon: 'grain', label: 'Llavors',
-          html: `<div class="rt-chips">${[...llavors].sort((a, b) => a[0].localeCompare(b[0], 'ca')).map(([n, e]) => `<span class="rt-chip"><span aria-hidden="true">${escHtml(e)}</span>${escHtml(n)}</span>`).join('')}</div>` }] : []),
-        { icon: 'grass', label: 'Tipus de cultiu', value: cropTypes, num: true },
-        { cls: 't', icon: 'kid_star', label: 'Categoria més popular', value: top ? top.label : '—',
-          sub: top ? `${top.q} ${top.q === 1 ? 'unitat' : 'unitats'} · ${topPct}% de l'hort` : '' },
-        { cls: 't', icon: 'hourglass_bottom', label: 'Cultiu més antic', value: oldestCrop ? escHtml(oldestCrop.plantName) : '—', sub: oldestCrop ? formatDateCa(oldestCrop.plantDate) : 'Sense data' },
-        { icon: 'hourglass_top', label: 'Cultiu més recent', value: latestCrop ? escHtml(latestCrop.plantName) : '—', sub: latestCrop ? formatDateCa(latestCrop.plantDate) : 'Sense data' }
-      ];
-      host.innerHTML = tiles.map(t => `<div class="rt${t.cls ? ' ' + t.cls : ''}">
-          <div class="rt-h"><span class="material-symbols-outlined" aria-hidden="true">${t.icon}</span>${t.label}</div>
-          ${t.html ? t.html : `<div><div class="rt-v${t.num ? ' num' : ''}">${t.value}</div>${t.sub ? `<div class="rt-s">${t.sub}</div>` : ''}</div>`}
-        </div>`).join('');
+      // Llavors: a section of the hero card (Resum refresh), hidden when nothing is sown
+      const ll = document.getElementById('summary-ll'), llc = document.getElementById('summary-ll-chips');
+      if (ll && llc) {
+        ll.hidden = !(llavors && llavors.size);
+        llc.innerHTML = llavors && llavors.size ? [...llavors].sort((a, b) => a[0].localeCompare(b[0], 'ca'))
+          .map(([n, e]) => `<span class="rt-chip"><span aria-hidden="true">${escHtml(e)}</span>${escHtml(n)}</span>`).join('') : '';
+      }
+      const ic = n => `<span class="material-symbols-outlined" aria-hidden="true">${n}</span>`;
+      const head = (icon, label, value, sub, cls) => ({ cls, html: `<div class="rt-h">${ic(icon)}${label}</div>
+          <div><div class="rt-v">${value}</div>${sub ? `<div class="rt-s">${sub}</div>` : ''}</div>` });
+      const tiles = [{ cls: '', html: `<span class="material-symbols-outlined rt-i" aria-hidden="true">grass</span>
+          <div><div class="rt-v num">${cropTypes}</div><div class="rt-l">Tipus de cultiu</div></div>` }];
+      if (top) tiles.push(head('kid_star', 'Categoria més popular', top.label, `${topPct}% de l'hort`, 't')); // hidden without categories (C3)
+      tiles.push(head('hourglass_bottom', 'Cultiu més antic', oldestCrop ? escHtml(oldestCrop.plantName) : '—', oldestCrop ? hnShortDate(oldestCrop.plantDate) : 'Sense data', 't'));
+      tiles.push(head('hourglass_top', 'Cultiu més recent', latestCrop ? escHtml(latestCrop.plantName) : '—', latestCrop ? hnShortDate(latestCrop.plantDate) : 'Sense data', tiles.length % 2 ? '' : 'full')); // an odd last tile spans the row
+      host.innerHTML = tiles.map(t => `<div class="rt${t.cls ? ' ' + t.cls : ''}">${t.html}</div>`).join('');
     }
 
     // ===== Historial: one merged view. Plants sorted by their most recent harvest; a plant with several harvests
@@ -6229,8 +6333,8 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && drpIsOpen && !e.defaultPrevented) { e.preventDefault(); drpClose(); } });
 
     function successChip(pct) {
-      const band = pct >= 80 ? ['sx-hi', 'trending_up'] : pct >= 50 ? ['sx-mid', 'trending_flat'] : ['sx-lo', 'trending_down'];
-      return `<span class="sx ${band[0]}"><span class="material-symbols-outlined" aria-hidden="true">${band[1]}</span>${pct}%</span>`;
+      const band = pct >= 80 ? 'sx-hi' : pct >= 50 ? 'sx-mid' : 'sx-lo'; // C5: no trend arrows, the tint says it
+      return `<span class="sx ${band}">${pct}%</span>`;
     }
     const hxQty = v => { const s = String(v ?? '').trim(); return s === '' ? '—' : escHtml(s); };
     const hxDate = iso => fmtDateCa(iso) || (iso ? escHtml(iso) : 'Sense data');
@@ -6250,17 +6354,8 @@
     }
     const hxWk = w => String(Math.round(w)); // whole weeks
     const hxWkText = w => w === null ? '' : `${hxWk(w)} ${hxWk(w) === '1' ? 'setmana' : 'setmanes'} de cultiu`;
-    // Phone-card line: one fact per row, two-tone (label in on-surface-variant, the number/date in on-surface via .hl-v)
-    const hxLn = (icon, html) => `<span class="hl-sup">${html}</span>`;
+    // Phone cards: values are two-tone (label in on-surface-variant, the number/date in on-surface via .hl-v)
     const hxV = t => `<b class="hl-v">${t}</b>`;
-    const hxWkHtml = w => w === null ? '' : `${hxV(hxWk(w))} ${hxWk(w) === '1' ? 'setmana' : 'setmanes'} de cultiu`;
-    function hxHarvLine(it) {
-      if (it.open) {
-        const left = hvLeft(it.src), pq = parseInt(it.plantQty, 10) || 1;
-        return hxLn('', `${hxV(left < pq ? `${left} de ${pq}` : pq)} ${pq === 1 ? 'unitat' : 'unitats'} al bancal`);
-      }
-      return hxLn('', `${hxV(`${hxQty(it.plantQty)} → ${hxQty(it.harvestQty)}`)} ${hxUnits(it.harvestQty)}`);
-    }
 
     // Item 43: the last harvest date of a record (several harvests), the "Collit …" text and the Èxit chip ("En curs" while open)
     const hxLast = it => hvPicks(it).map(h => h.date).sort().pop() || it.harvestDate || '';
@@ -6269,6 +6364,8 @@
       if (ds.length > 1) return `Collit ${V(`${hnShortDate(ds[0])} – ${hnShortDate(ds[ds.length - 1])}`)} (${ds.length} vegades)`;
       return it.harvestDate ? `Collit ${V(hnShortDate(it.harvestDate))}` : 'Sense collites';
     }
+    // C7 (2026-12-14): phone cards are two lines. Line 1: name · chip (+ harvests / notes pills, bin). Line 2: "Plantat … · N setm." and the units on the right.
+    const hxUq = t => `<span class="hl-q">${t} u.</span>`;
     const hxTot = it => { const t = hvTotalsText(hvList(it)); return t ? ` · ${t}` : ''; };
     const hxOpenChip = '<span class="sx sx-open"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>En curs</span>';
     const hxHvBtn = it => {
@@ -6333,11 +6430,11 @@
 
       if (!histAll().length) {
         histSingleName = null;
-        html = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>
+        html = `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span></span>
           <h3>Encara no has collit res</h3></div>`;
       } else if (!filtered.length) {
         histSingleName = null;
-        html = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+        html = `<div class="hx-empty"><span class="es-av es-n"><span class="material-symbols-outlined" aria-hidden="true">search_off</span></span>
           <h3>Cap collita coincideix amb els filtres</h3>
           ${active ? `<button type="button" class="hx-btn" onclick="clearHistoryFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button>` : ''}</div>`;
       } else {
@@ -6388,22 +6485,18 @@
                   <td class="e"><div class="ht-act">${hb}${notes || (hb ? '' : dash)}${del}</div></td>
                 </tr>`;
               entries += `<div class="he hr-row${canDel(it)}${ce.cls}"${ce.st} data-hid="${id}">
-                  <div class="he-text">
-                    ${hxLn('', hxV(`${em} ${pn}`))}
-                    ${hxLn('', `Plantat ${hxV(hnShortDate(it.plantDate))} · ${hxCollit(it, true)}`)}
-                    ${w === null ? '' : hxLn('', hxWkHtml(w))}</div>
-                  <div class="hl-end">${oc}${hb}${notes}${del}</div>
+                  <span class="hl-sup he-mt">${hxV(`${em} ${pn}`)} · Plantat ${hxV(hnShortDate(it.plantDate))}${w === null ? '' : ` · ${hxV(hxWk(w))} setm.`}</span>
+                  <div class="hl-top">${oc}${hb}${notes}${it.open ? '' : del}</div>
+                  <div class="hl-meta"><span class="hl-sup">${hxCollit(it, true)}</span></div>
                 </div>`;
             });
             items += `<li class="${e.cls.trim()}"${e.st} data-k="g${g.plantName}"><div class="hl-item hg-exp${open ? ' hg-open' : ''}" data-g="${gi}">
               <div class="hg-head">
                 <button type="button" class="hg-toggle" onclick="toggleHistGroup(${gi})" aria-expanded="${open}" aria-controls="hg-body-${gi}" aria-label="Collites de llavors"></button>
                 <span class="hl-av" aria-hidden="true">${lAv}</span>
-                <span class="hl-text"><span class="hl-name">Llavors</span>
-                  ${hxLn('', n < g.allCount ? `${hxV(n)} de ${g.allCount} collites` : `${hxV(n)} ${n === 1 ? 'collita' : 'collites'}`)}
-                  ${gw === null ? '' : hxLn('', `De mitjana, ${hxWkHtml(gw)}`)}</span>
-                <span class="hl-end">${gNotes}</span>
-                <span class="material-symbols-outlined hg-chev" aria-hidden="true">expand_more</span>
+                <span class="hl-name">Llavors</span>
+                <div class="hl-top">${gNotes}<span class="material-symbols-outlined hg-chev" aria-hidden="true">expand_more</span></div>
+                <div class="hl-meta"><span class="hl-sup" title="Setmanes de mitjana">${n < g.allCount ? `${hxV(n)} de ${g.allCount} collites` : `${hxV(n)} ${n === 1 ? 'collita' : 'collites'}`}${gw === null ? '' : ` · ${hxV(hxWk(gw))} setm.`}</span></div>
               </div>
               <div class="hg-body" id="hg-body-${gi}"${open ? '' : ' inert'}><div><div class="hg-list">${entries}</div></div></div>
             </div></li>`;
@@ -6422,14 +6515,14 @@
               <td class="c">${chip}</td>
               <td class="e"><div class="ht-act">${hb}${notes || (hb ? '' : dash)}${del}</div></td>
             </tr>`;
+            const left = it.open ? hvLeft(it.src) : 0, pq = parseInt(it.plantQty, 10) || 1;
+            const uq = it.open ? hxUq(hxV(left < pq ? `${left} de ${pq}` : pq)) : hxUq(hxV(`${hxQty(it.plantQty)} → ${hxQty(it.harvestQty)}`));
             items += `<li class="${e.cls.trim()}"${e.st} data-hid="${id}" data-k="e${id}"><div class="hl-item hr-row${canDel(it)}">
               <span class="hl-av" aria-hidden="true">${g.emoji}</span>
-              <div class="hl-text"><span class="hl-name">${name}</span>
-                ${hxLn('', `Plantat ${hxV(hnShortDate(it.plantDate))}`)}
-                ${hxHarvLine(it)}
-                ${hvList(it).length ? hxLn('', hxCollit(it, true) + hxTot(it)) : ''}
-                ${w === null ? '' : hxLn('', hxWkHtml(w))}</div>
-              <div class="hl-end">${chip}${hb}${notes}${del}</div></div></li>`;
+              <span class="hl-name">${name}</span>
+              <div class="hl-top">${chip}${hb}${notes}${it.open ? '' : del}</div>
+              <div class="hl-meta"><span class="hl-sup">Plantat ${hxV(hnShortDate(it.plantDate))}${w === null ? '' : ` · ${hxV(hxWk(w))} setm.`}</span>${uq}</div>
+              ${hvList(it).length ? `<div class="hl-meta hl-x"><span class="hl-sup">${hxCollit(it, true)}${hxTot(it)}</span></div>` : ''}</div></li>`;
             return;
           }
 
@@ -6459,25 +6552,21 @@
                 <td class="c">${c}</td>
                 <td class="e"><div class="ht-act">${hb}${notes || (hb ? '' : dash)}${del}</div></td>
               </tr>`;
+            const eLeft = it.open ? hvLeft(it.src) : 0, ePq = parseInt(it.plantQty, 10) || 1;
+            const eUq = it.open ? hxUq(hxV(eLeft < ePq ? `${eLeft} de ${ePq}` : ePq)) : hxUq(hxV(`${hxQty(it.plantQty)} → ${hxQty(it.harvestQty)}`));
             entries += `<div class="he hr-row${canDel(it)}${ce.cls}"${ce.st} data-hid="${id}">
-                <div class="he-text">
-                  ${hxLn('', `Plantat ${hxV(hnShortDate(it.plantDate))}`)}
-                  ${hxHarvLine(it)}
-                  ${hvList(it).length ? hxLn('', hxCollit(it, true) + hxTot(it)) : ''}
-                  ${w === null ? '' : hxLn('', hxWkHtml(w))}</div>
-                <div class="hl-end">${c}${hb}${notes}${del}</div>
+                <span class="hl-sup he-mt">Plantat ${hxV(hnShortDate(it.plantDate))}${w === null ? '' : ` · ${hxV(hxWk(w))} setm.`}</span>
+                <div class="hl-top">${c}${hb}${notes}${it.open ? '' : del}</div>
+                <div class="hl-meta"><span class="hl-sup">${hvList(it).length ? hxCollit(it, true) + hxTot(it) : ''}</span>${eUq}</div>
               </div>`;
           });
           items += `<li class="${e.cls.trim()}"${e.st} data-k="g${name}"><div class="hl-item hg-exp${open ? ' hg-open' : ''}" data-g="${gi}">
               <div class="hg-head">
                 <button type="button" class="hg-toggle" onclick="toggleHistGroup(${gi})" aria-expanded="${open}" aria-controls="hg-body-${gi}" aria-label="Collites de «${name}»"></button>
                 <span class="hl-av" aria-hidden="true">${g.emoji}</span>
-                <span class="hl-text"><span class="hl-name">${name}</span>
-                  ${hxLn('', g.harvestCount < g.allCount ? `${hxV(g.harvestCount)} de ${g.allCount} collites` : `${hxV(g.harvestCount)} collites`)}
-                  ${g.closed ? hxLn('', `${hxV(`${g.totalPlantQty} → ${g.totalHarvestQty}`)} ${hxUnits(g.totalHarvestQty)}`) : ''}
-                  ${gw === null ? '' : hxLn('', `De mitjana, ${hxWkHtml(gw)}`)}</span>
-                <span class="hl-end">${chip}${gNotes}</span>
-                <span class="material-symbols-outlined hg-chev" aria-hidden="true">expand_more</span>
+                <span class="hl-name">${name}</span>
+                <div class="hl-top">${chip}${gNotes}<span class="material-symbols-outlined hg-chev" aria-hidden="true">expand_more</span></div>
+                <div class="hl-meta"><span class="hl-sup" title="Setmanes de mitjana">${g.harvestCount < g.allCount ? `${hxV(g.harvestCount)} de ${g.allCount} collites` : `${hxV(g.harvestCount)} collites`}${gw === null ? '' : ` · ${hxV(hxWk(gw))} setm.`}</span>${g.closed ? hxUq(hxV(`${g.totalPlantQty} → ${g.totalHarvestQty}`)) : ''}</div>
               </div>
               <div class="hg-body" id="hg-body-${gi}"${open ? '' : ' inert'}><div><div class="hg-list">${entries}</div></div></div>
             </div></li>`;
@@ -6899,18 +6988,15 @@
       document.getElementById('ci-harvested').textContent = `Collit ${calRangeLabel(harvestedSet) || 'sense dades'}`;
       // Success chip reuses the exact .sx component (and the same colour-band thresholds as successChip()),
       // just with a longer label than that helper hardcodes, so it's built inline here instead of calling it.
-      const sxEl = document.getElementById('ci-success'), iconEl = document.getElementById('ci-success-icon'), textEl = document.getElementById('ci-success-text');
-      sxEl.classList.remove('sx-hi', 'sx-mid', 'sx-lo');
+      const sxEl = document.getElementById('ci-success'), textEl = document.getElementById('ci-success-text');
+      sxEl.classList.remove('sx-hi', 'sx-mid', 'sx-lo', 'sx-none');
       if (best) {
         const pct = Math.round(best.avg);
         const range = best.start === best.end ? MONTHS_FULL[best.start] : `${MONTHS_FULL[best.start]}–${MONTHS_FULL[best.end]}`;
-        const band = pct >= 80 ? ['sx-hi', 'trending_up'] : pct >= 50 ? ['sx-mid', 'trending_flat'] : ['sx-lo', 'trending_down'];
-        sxEl.classList.add(band[0]);
-        iconEl.textContent = band[1];
+        sxEl.classList.add(pct >= 80 ? 'sx-hi' : pct >= 50 ? 'sx-mid' : 'sx-lo');
         textEl.textContent = `${pct}% d'èxit · ${range}`;
       } else {
-        sxEl.classList.add('sx-mid');
-        iconEl.textContent = 'trending_flat';
+        sxEl.classList.add('sx-none');
         textEl.textContent = 'Poques dades encara';
       }
       const wasHidden = box.hidden;
@@ -7176,9 +7262,9 @@
         gridWrap.hidden = true;
         calShowEmpty(empty);
         empty.innerHTML = calIsLl()
-          ? `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">grain</span>
+          ? `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">grain</span></span>
           <h3>Encara no has collit llavors</h3></div>`
-          : `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+          : `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span></span>
           <h3>Encara no hi ha historial</h3></div>`;
         return;
       }
@@ -7187,7 +7273,7 @@
         calBuilt = false; calTileEls = null; calBestCardEls = null;
         gridWrap.hidden = true;
         calShowEmpty(empty);
-        empty.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+        empty.innerHTML = `<div class="hx-empty"><span class="es-av es-n"><span class="material-symbols-outlined" aria-hidden="true">search_off</span></span>
           <h3>Cap planta coincideix amb els filtres</h3>
           <button type="button" class="hx-btn" onclick="calClearFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button></div>`;
         return;
@@ -7383,7 +7469,7 @@
       let k = 0;
       const host = document.getElementById('pl-results');
       if (!n) {
-        host.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">local_florist</span>
+        host.innerHTML = `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">local_florist</span></span>
           <h3>El planter és buit</h3></div>`;
       } else if (!shown.length) {
         const qq = escHtml(qRaw.trim()), chips = plCats.size > 0;
@@ -7392,7 +7478,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">add</span><span>Afegir «${qq}»</span></button>` : '';
         const clr = chips ? `<button type="button" class="hx-btn" onclick="plClearFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button>` : '';
         const title = chips ? 'Cap planta coincideix amb els filtres' : `Cap planta coincideix amb «${qq}»`;
-        host.innerHTML = `<div class="hx-empty"><span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+        host.innerHTML = `<div class="hx-empty"><span class="es-av es-n"><span class="material-symbols-outlined" aria-hidden="true">search_off</span></span>
           <h3>${title}</h3>${add || clr ? `<div class="pl-empty-acts">${clr}${add}</div>` : ''}</div>`;
       } else {
         host.innerHTML = `<ul class="pl-list">${shown.map(p => {
@@ -7401,8 +7487,7 @@
           const idx = appData.plants.indexOf(p);
           return `<li data-k="${escHtml(key)}"${anim}><button type="button" class="pl-item" data-pl="${idx}" data-name="${escHtml(p.name)}" onclick="pdOpenEdit(+this.dataset.pl, this)">
             <span class="pl-av" aria-hidden="true"><span>${escHtml(p.emoji)}</span></span>
-            <span class="pl-text"><span class="pl-name">${escHtml(p.name)}</span><span class="pl-use">${catUseText(usage[p.name], true)}</span></span>
-            <span class="material-symbols-outlined pl-ic" aria-hidden="true">edit</span></button></li>`;
+            <span class="pl-text"><span class="pl-name">${escHtml(p.name)}</span><span class="pl-use">${catUseText(usage[p.name], true)}</span></span></button></li>`;
         }).join('')}</ul>`;
       }
       plPrevKeys = now;
