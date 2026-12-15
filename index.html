@@ -2382,18 +2382,18 @@
       .cs.can-l:hover .cs-l, .cs.can-r:hover .cs-r { opacity: 1; transform: none; pointer-events: auto; }
     }
     .fc { position: relative; flex: 0 0 auto; height: 32px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 0 8px; cursor: pointer;
-      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--md-sys-shape-corner-small); background: none;
+      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--md-sys-shape-corner-medium); background: none;
       color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-label-large); white-space: nowrap;
-      transition: background-color var(--md-sys-motion-duration-short4) linear, border-color var(--md-sys-motion-duration-short4) linear, color var(--md-sys-motion-duration-short4) linear; }
+      transition: border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle), background-color var(--md-sys-motion-duration-short4) linear, border-color var(--md-sys-motion-duration-short4) linear, color var(--md-sys-motion-duration-short4) linear; }
     .fc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none;
       transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .fc:hover::before { opacity: 0.08; }
     .fc:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    .fc[aria-pressed="true"] { background: rgb(var(--md-sys-color-secondary-container)); border-color: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
+    .fc[aria-pressed="true"] { border-radius: var(--md-sys-shape-corner-large); /* = half the 32px height: fully round, and the morph from 12px stays visible (9999px would snap) */ background: rgb(var(--md-sys-color-secondary-container)); border-color: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
     .fc-ic { position: relative; width: 18px; height: 18px; flex-shrink: 0; }
     .fc-ic > span { position: absolute; inset: 0; font-size: 18px; line-height: 18px;
       transition: opacity var(--md-sys-motion-duration-short4) linear, transform var(--md-sys-motion-duration-long1) var(--app-motion-spring-gentle); }
-    .fc-i { color: rgb(var(--md-sys-color-primary)); }
+    .fc-i { color: rgb(var(--md-sys-color-on-surface-variant)); } /* chips update (2026-12-15): unselected icon = on-surface-variant, not primary */
     .fc-ck { opacity: 0; transform: scale(0.4) rotate(-45deg); }
     .fc[aria-pressed="true"] .fc-i { opacity: 0; transform: scale(0.4); }
     .fc[aria-pressed="true"] .fc-ck { opacity: 1; transform: none; }
@@ -2404,9 +2404,9 @@
     @media (max-width: 1099.98px) { .hf > .hf-date { display: none !important; } }
     @media (min-width: 1100px) { .hf-dchip, .hf .cf.cf-lead-only { display: none !important; } }
     .hf-dchip { flex: 0 0 auto; display: inline-flex; align-items: center; height: 32px; box-sizing: border-box; overflow: hidden;
-      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--md-sys-shape-corner-small); color: rgb(var(--md-sys-color-on-surface-variant));
-      transition: background-color var(--md-sys-motion-duration-short4) linear, border-color var(--md-sys-motion-duration-short4) linear, color var(--md-sys-motion-duration-short4) linear; }
-    .hf-dchip.on { background: rgb(var(--md-sys-color-secondary-container)); border-color: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
+      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--md-sys-shape-corner-medium); color: rgb(var(--md-sys-color-on-surface-variant));
+      transition: border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle), background-color var(--md-sys-motion-duration-short4) linear, border-color var(--md-sys-motion-duration-short4) linear, color var(--md-sys-motion-duration-short4) linear; }
+    .hf-dchip.on { border-radius: var(--md-sys-shape-corner-large); background: rgb(var(--md-sys-color-secondary-container)); border-color: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
     .hf-dchip:has(:focus-visible) { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
     .hf-dchip button { position: relative; height: 100%; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; align-items: center;
       font: var(--md-sys-typescale-label-large); white-space: nowrap; outline: none; }
@@ -2416,7 +2416,7 @@
     .hf-dchip .material-symbols-outlined { font-size: 18px; }
     .hf-dchip-b { gap: var(--app-space-8); padding: 0 var(--app-space-8) !important; }
     .hf-dchip.on .hf-dchip-b { padding-right: var(--app-space-4) !important; }
-    .hf-dchip-ic { color: rgb(var(--md-sys-color-primary)); }
+    .hf-dchip-ic { color: rgb(var(--md-sys-color-on-surface-variant)); }
     .hf-dchip.on .hf-dchip-ic { color: inherit; }
     .hf-dchip-dd { margin-left: calc(-1 * var(--app-space-4)); }
     .hf-dchip.on .hf-dchip-dd { display: none; }
