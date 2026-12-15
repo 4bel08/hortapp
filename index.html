@@ -1541,18 +1541,18 @@
     .rs-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--app-space-12); }
     .rs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-space-12); }
     @container (min-width: 600px) { .rs-top { grid-template-columns: minmax(176px, 1fr) minmax(0, 2fr); align-items: stretch; } }
-    .rs-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      padding: var(--app-space-20) var(--app-space-24); border-radius: var(--md-sys-shape-corner-extra-large);
-      background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
+    /* E2 (2026-12-15): the hero is a "bun" (M3E shape): two stacked pill lobes, units on top, Llavors below; the waist replaces the separator.
+       Pure CSS (no clip-path), so it follows any width and any number of seed chips. */
+    .rs-hero { display: flex; flex-direction: column; align-items: stretch; text-align: center; color: rgb(var(--md-sys-color-on-primary-container)); }
+    .rs-hl { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 128px; position: relative;
+      padding: var(--app-space-20) 36px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary-container)); }
+    .rs-hl1:has(+ .rs-hl2:not([hidden])) { padding-bottom: 36px; z-index: 1; }
+    .rs-hl2 { margin-top: -30px; padding-top: 36px; }
     .hero-number { font-family: 'Faculty Glyphic', serif; font-weight: 400; line-height: 0.9; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
-      font-size: clamp(56px, 16cqi, 72px); }
-    @container (min-width: 600px) { .hero-number { font-size: clamp(48px, 7.5cqi, 88px); } }
+      font-size: clamp(52px, 15cqi, 64px); }
+    @container (min-width: 600px) { .hero-number { font-size: clamp(44px, 5.5cqi, 64px); } .rs-hl { padding-inline: 28px; } }
     .rs-hero-l { margin-top: 4px; font: var(--md-sys-typescale-label-large); opacity: 0.8; }
-    .rs-ll { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
     .rs-ll[hidden] { display: none; }
-    .rs-ll-sep { align-self: stretch; height: 12px; margin: var(--app-space-16) 0 var(--app-space-12); background-color: rgb(var(--md-sys-color-on-primary-container) / 0.3);
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M0 6 Q8 1 16 6 T32 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 32px 12px;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M0 6 Q8 1 16 6 T32 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 32px 12px; }
     .rs-ll-h { display: flex; align-items: center; gap: 6px; margin-bottom: var(--app-space-8); font: var(--md-sys-typescale-label-large); opacity: 0.85; }
     .rs-ll-h .material-symbols-outlined { font-size: 20px; }
     .rs-ll-chips { justify-content: center; }
@@ -2822,11 +2822,12 @@
             <div class="rs-top">
               <!-- Total: number + label only, centred -->
               <div id="summary-hero" class="rs-hero">
-                <span class="hero-number" id="summary-hero-number">0</span>
-                <span class="rs-hero-l" id="summary-hero-label">unitats plantades</span>
-                <!-- Resum refresh (2026-12-14): sown seeds are a section of this card, under a wavy separator -->
-                <div class="rs-ll" id="summary-ll" hidden>
-                  <div class="rs-ll-sep" aria-hidden="true"></div>
+                <div class="rs-hl rs-hl1">
+                  <span class="hero-number" id="summary-hero-number">0</span>
+                  <span class="rs-hero-l" id="summary-hero-label">unitats plantades</span>
+                </div>
+                <!-- Llavors: the second lobe of the bun, hidden when nothing is sown -->
+                <div class="rs-ll rs-hl rs-hl2" id="summary-ll" hidden>
                   <div class="rs-ll-h"><span class="material-symbols-outlined" aria-hidden="true">grain</span>Llavors</div>
                   <div class="rt-chips rs-ll-chips" id="summary-ll-chips"></div>
                 </div>
