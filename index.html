@@ -3786,6 +3786,10 @@
       if (w.hidden === (n > 0)) w.hidden = !n;
       document.getElementById('cha-save-l').textContent = n === 1 ? 'Desa 1 collita' : `Desa ${n} collites`;
     }
+    // Haptics, used sparingly: one pulse = you're holding / past a threshold, two = saved for good. Android only (no-op elsewhere);
+    // pulses under ~35 ms aren't felt on the phone.
+    const HAPTIC_HOLD = 35, HAPTIC_DONE = [35, 80, 35];
+    function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) { } }
     function chaSave() {
       if (!chaSel.size) return;
       const date = chaDate || isoLocalDate(new Date());
@@ -3815,6 +3819,7 @@
         if (rest.length) appData.cellSides[x.key] = rest; else delete appData.cellSides[x.key];
       });
       saveData();
+      if (done.length) buzz(HAPTIC_DONE);
       Object.keys(before).forEach(key => renderGridAfterEdit(key, before[key]));
       qpaClose({ focus: true });
       const n = done.length;
@@ -4912,6 +4917,7 @@
         drag = { list, ws, w, i, t: i, rects: ws.map(x => x.getBoundingClientRect()), y0: e.clientY, y: e.clientY, s0: sc.scrollTop, raf: 0, id: e.pointerId };
         try { h.setPointerCapture(e.pointerId); } catch (err) { }
         w.classList.add('pm-lifted'); list.classList.add('pm-dragging');
+        buzz(HAPTIC_HOLD);
         ws.forEach(x => { x.style.transition = x === w ? 'none' : 'transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard)'; });
         const tick = () => { if (!drag) return; autoScroll(); update(); drag.raf = requestAnimationFrame(tick); };
         drag.raf = requestAnimationFrame(tick);
@@ -5482,6 +5488,7 @@
       const add = c => { c.harvests = [...hvList(c), JSON.parse(JSON.stringify(entry))]; };
       const strip = c => { if (!c) return; c.harvests = hvList(c).filter(h => h.id !== entry.id); if (!c.harvests.length) delete c.harvests; };
       add(crop); if (orig !== crop) add(orig);
+      buzz(HAPTIC_DONE); // saved at once in both branches below
       const name = crop.plantName;
 
       if (!p.last) {
@@ -8263,7 +8270,7 @@
         if (armed !== s.armed) {
           s.armed = armed;
           s.c.bg.classList.toggle('sw-armed', armed);
-          if (armed && navigator.vibrate) navigator.vibrate(35); // shorter pulses aren't felt on the phone
+          if (armed) buzz(HAPTIC_HOLD);
         }
       });
       const end = e => {
