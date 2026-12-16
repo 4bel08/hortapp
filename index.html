@@ -8263,7 +8263,7 @@
         if (armed !== s.armed) {
           s.armed = armed;
           s.c.bg.classList.toggle('sw-armed', armed);
-          if (armed && navigator.vibrate) navigator.vibrate(12);
+          if (armed && navigator.vibrate) navigator.vibrate(35); // shorter pulses aren't felt on the phone
         }
       });
       const end = e => {
