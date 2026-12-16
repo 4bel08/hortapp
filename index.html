@@ -1942,6 +1942,20 @@
     .hr-out { animation: hr-out var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-accelerate) both; pointer-events: none; }
     @keyframes hr-out { to { opacity: 0; transform: translateX(24px); } }
 
+    /* Swipe left to delete (phone layout, touch): Historial cards / entries and the plant editor's timeline.
+       The red area grows into the gap (error-container), turns solid error past the threshold. JS: initSwipeDelete */
+    @media (max-width: 839.98px) {
+      #history-results .hl-item.hr-row.can-del, #history-results .he.can-del, #modal-crops-container .nt-item { touch-action: pan-y; }
+    }
+    .sw-bg { position: absolute; width: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; border-radius: var(--md-sys-shape-corner-large);
+      background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
+    .sw-bg .material-symbols-outlined { font-size: 24px; opacity: 0; transform: scale(0.4);
+      transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard), opacity var(--md-sys-motion-duration-medium1) linear; }
+    .sw-bg.sw-on .material-symbols-outlined { opacity: 1; transform: none; }
+    .sw-bg.sw-armed { background: rgb(var(--md-sys-color-error)); color: rgb(var(--md-sys-color-on-error)); }
+    .sw-bg.sw-armed .material-symbols-outlined { transform: scale(1.3); }
+    #history-results .hl-item.sw-drag { border-radius: var(--md-sys-shape-corner-large) !important; }
+
     /* Grouped notes (Agrupat): one subheading per harvest */
     .hn-gh { margin: 20px 0 12px; font: var(--md-sys-typescale-title-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .hn-gh:first-of-type { margin-top: 4px; }
@@ -5736,7 +5750,18 @@
       const crop = currentCropsWorkingCopy[cropIdx];
       if (!crop || !crop.notes) return;
       const li = btn && btn.closest('.nt-item');
-      const done = () => { crop.notes.splice(noteIdx, 1); notesRefresh(cropIdx); };
+      const note = crop.notes[noteIdx], session = pmSession;
+      const done = () => {
+        const at = crop.notes.indexOf(note); if (at < 0) return;
+        crop.notes.splice(at, 1); notesRefresh(currentCropsWorkingCopy.indexOf(crop));
+        pmUndoPending = true; // closing the editor drops this snackbar (the removal is only saved with "Desar")
+        showSnackbar("S'ha eliminat la nota", 'Desfer', () => {
+          pmUndoPending = false;
+          if (session !== pmSession || !pmIsOpen() || crop.notes.includes(note)) return;
+          crop.notes.splice(Math.min(at, crop.notes.length), 0, note);
+          notesRefresh(currentCropsWorkingCopy.indexOf(crop));
+        });
+      };
       if (li) { li.classList.add('out'); setTimeout(done, 280); } else done();
     }
 
@@ -6640,12 +6665,12 @@
     });
 
     // Delete with undo (approved behaviour change): the row slides out; "Desfer" puts the record back in the same place
-    function deleteHistoryItem(id) {
+    function deleteHistoryItem(id, swiped) { // swiped: the row has already left the screen
       const idx = appData.history.findIndex(h => String(h.id) === String(id));
       if (idx < 0) return;
       const removed = appData.history[idx];
-      document.querySelectorAll(`#history-results [data-hid="${CSS.escape(String(id))}"]`).forEach(el => el.classList.add('hr-out'));
-      setTimeout(() => {
+      if (!swiped) document.querySelectorAll(`#history-results [data-hid="${CSS.escape(String(id))}"]`).forEach(el => el.classList.add('hr-out'));
+      const run = () => {
         const at = appData.history.indexOf(removed);
         if (at < 0) return;
         appData.history.splice(at, 1);
@@ -6657,7 +6682,8 @@
           saveData();
           if (currentView === 'history') renderHistoryTable();
         });
-      }, 280);
+      };
+      if (swiped) run(); else setTimeout(run, 280);
     }
 
     // ===== Historial notes dialog (M3 basic dialog): plant header, read-only timeline newest first, one filled "Tancar".
@@ -8126,6 +8152,136 @@
         const host = rippleHost(e.target);
         if (host) startRipple(host)();
       });
+    })();
+
+    // ===== Swipe left to delete (phone layout, touch only). The bin on tap stays; this is a shortcut to the same delete.
+    // Deletes past 40% of the width or on a quick flick; anything less springs back. Vertical scroll wins (pan-y),
+    // and swipes starting at the screen edges are left to the system back gesture.
+    (function initSwipeDelete() {
+      const EDGE = 24, EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+      const SEL = '#history-results .hl-item.hr-row.can-del, #history-results .he.can-del, #modal-crops-container .nt-item';
+      const PHONE = window.matchMedia('(max-width: 839.98px)');
+      let s = null, busy = false, swiped = null; // swiped = { el, at } of the last swipe, to eat its click
+
+      // Cards move whole; entries and timeline notes move only their content (divider, dot and line stay put)
+      function setup(el) {
+        clearTimeout(el._swTimer); el._swClean && el._swClean();
+        const card = el.matches('.hl-item');
+        const host = card ? el.parentElement : el;
+        const movers = card ? [el] : [...el.querySelectorAll(el.matches('.he') ? ':scope > .he-mt, :scope > .hl-top, :scope > .hl-meta' : ':scope > .nt-when, :scope > .nt-txt')];
+        if (card) host.style.position = 'relative';
+        const hr = host.getBoundingClientRect(), r = el.getBoundingClientRect();
+        let left = r.left - hr.left, top = r.top - hr.top, w = r.width, h = r.height;
+        if (el.matches('.he')) { top += 4; h -= 8; }
+        else if (!card) { left = movers[0].getBoundingClientRect().left - hr.left - 4; w = hr.width - left; h -= parseFloat(getComputedStyle(el).paddingBottom) || 0; }
+        const offs = movers.map(m => m.getBoundingClientRect().left - hr.left - left);
+        const bg = document.createElement('div');
+        bg.className = 'sw-bg';
+        bg.setAttribute('aria-hidden', 'true');
+        bg.innerHTML = '<span class="material-symbols-outlined">delete</span>';
+        bg.style.cssText = `top:${top}px;height:${h}px;right:${hr.width - left - w}px`;
+        host.appendChild(bg);
+        el._swClean = () => {
+          bg.remove(); el.classList.remove('sw-drag');
+          movers.forEach(m => { m.style.translate = m.style.clipPath = m.style.transition = ''; });
+          el._swClean = null;
+        };
+        return { el, host, card, movers, offs, bg, w };
+      }
+      // x = how far the content has moved left; t = transition time in seconds (0 while following the finger)
+      function paint(c, x, t) {
+        const tr = p => t ? `${p} ${t}s ${EASE}` : `${p} 0s`;
+        c.movers.forEach((m, i) => {
+          m.style.transition = `${tr('translate')}, ${tr('clip-path')}, border-radius 0.25s ${EASE}`;
+          m.style.translate = `${-x}px 0`;
+          if (!c.card) m.style.clipPath = `inset(-4px -4px -4px ${Math.max(0, x - c.offs[i])}px)`;
+        });
+        c.bg.style.transition = `${tr('width')}, background-color 0.15s linear, color 0.15s linear`;
+        c.bg.style.width = `${Math.max(0, Math.min(c.w, x - 4))}px`;
+      }
+      function back(c) {
+        c.bg.classList.remove('sw-on', 'sw-armed'); c.el.classList.remove('sw-drag');
+        paint(c, 0, 0.35);
+        c.el._swTimer = setTimeout(() => c.el._swClean && c.el._swClean(), 380);
+      }
+      // What to delete is read now; the lists may re-render before the animation ends
+      function deleter(el) {
+        if (!el.matches('.nt-item')) {
+          const id = el.dataset.hid || el.parentElement.dataset.hid;
+          return () => deleteHistoryItem(id, true);
+        }
+        const idx = +el.parentElement.parentElement.id.replace('nt-list-', '');
+        const crop = currentCropsWorkingCopy[idx], session = pmSession;
+        const note = el.dataset.n !== undefined ? crop.notes[+el.dataset.n] : null, hid = el.dataset.h;
+        return () => {
+          if (session !== pmSession) return;
+          const i = currentCropsWorkingCopy.indexOf(crop); if (i < 0) return;
+          if (note) removeNoteFromCrop(i, crop.notes.indexOf(note), null); else hvCardDelete(i, hid, null);
+        };
+      }
+      // Slide out, close the gap, then delete (same delete + "Desfer" as the bin)
+      function remove(c) {
+        busy = true;
+        const del = deleter(c.el);
+        c.bg.classList.add('sw-on', 'sw-armed');
+        paint(c, c.w + 4, 0.2);
+        setTimeout(() => {
+          const cs = getComputedStyle(c.host);
+          c.host.style.overflow = 'hidden';
+          const anim = c.host.animate([
+            { height: `${c.host.offsetHeight}px`, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom, borderTopWidth: cs.borderTopWidth, opacity: 1 },
+            { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: c.card ? '-2px' : '0px', borderTopWidth: '0px', opacity: 0 }
+          ], { duration: 250, easing: EASE, fill: 'forwards' });
+          anim.onfinish = () => { busy = false; del(); };
+        }, 200);
+      }
+
+      document.addEventListener('pointerdown', e => {
+        swiped = null;
+        if (s || busy || e.pointerType !== 'touch' || !e.isPrimary || !PHONE.matches) return;
+        if (e.clientX < EDGE || e.clientX > window.innerWidth - EDGE) return;
+        const el = e.target.closest && e.target.closest(SEL);
+        if (el) s = { id: e.pointerId, el, x: e.clientX, y: e.clientY, c: null, dx: 0, pts: [], armed: false };
+      }, true);
+      document.addEventListener('pointermove', e => {
+        if (!s || e.pointerId !== s.id) return;
+        const dx = e.clientX - s.x, dy = e.clientY - s.y;
+        if (!s.c) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { s = null; return; }
+          if (dx > -10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+          s.el.classList.remove('show-del');
+          s.c = setup(s.el);
+          s.el.classList.add('sw-drag');
+          try { s.el.setPointerCapture(s.id); } catch (_) {}
+        }
+        s.dx = Math.max(-s.c.w - 4, Math.min(0, dx));
+        s.pts.push([e.timeStamp, e.clientX]);
+        while (s.pts.length > 2 && e.timeStamp - s.pts[0][0] > 100) s.pts.shift();
+        paint(s.c, -s.dx, 0);
+        s.c.bg.classList.add('sw-on');
+        const armed = -s.dx > s.c.w * 0.4;
+        if (armed !== s.armed) {
+          s.armed = armed;
+          s.c.bg.classList.toggle('sw-armed', armed);
+          if (armed && navigator.vibrate) navigator.vibrate(12);
+        }
+      });
+      const end = e => {
+        if (!s || e.pointerId !== s.id) return;
+        const g = s; s = null;
+        if (!g.c) return;
+        swiped = { el: g.el, at: performance.now() };
+        const a = g.pts[0], b = g.pts[g.pts.length - 1];
+        const v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // px per ms, negative = leftwards
+        const flick = v < -0.6 && -g.dx > 56 && e.timeStamp - b[0] < 80;
+        if (e.type === 'pointerup' && v <= 0.3 && (-g.dx > g.c.w * 0.4 || flick)) remove(g.c); else back(g.c);
+      };
+      document.addEventListener('pointerup', end);
+      document.addEventListener('pointercancel', end);
+      // The click that ends a swipe must not also reveal the bin or press a button
+      window.addEventListener('click', e => {
+        if (swiped && swiped.el.contains(e.target) && performance.now() - swiped.at < 400) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
     })();
   </script>
   <script>
