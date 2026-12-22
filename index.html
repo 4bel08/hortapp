@@ -749,9 +749,10 @@
     /* The layer: below the title bar (z 20) and the bottom nav (z 40), above the page. Phones: between the 64px bar and the bottom nav.
        Desktop: right of the rail (follows its width), below the bar; the bar's corner fillet draws over its top-left corner.
        Opens and closes with a circular clip-path from the FAB (see qpa* in the script). */
+    :root { --qpa-bg: color-mix(in srgb, rgb(var(--md-sys-color-tertiary-container)) 50%, rgb(var(--md-sys-color-secondary-container))); }
     .qpa { position: fixed; z-index: 15; top: 64px; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom));
       /* half tertiary-container, half secondary-container: a leaf green that is less yellow / strident than tertiary alone */
-      background: color-mix(in srgb, rgb(var(--md-sys-color-tertiary-container)) 50%, rgb(var(--md-sys-color-secondary-container))); color: rgb(var(--md-sys-color-on-tertiary-container)); }
+      background: var(--qpa-bg); color: rgb(var(--md-sys-color-on-tertiary-container)); }
     .qpa[hidden] { display: none; }
     @media (min-width: 640px) {
       .qpa { bottom: 0; left: 80px; transition: left 0.3s cubic-bezier(0.2, 0, 0, 1); }
@@ -800,6 +801,9 @@
     .cha-filters .of-field { border-color: rgb(var(--md-sys-color-on-tertiary-container) / 0.6); }
     .cha-filters .of-field:hover { border-color: rgb(var(--md-sys-color-on-tertiary-container)); }
     .cha-filters .of-label, .cha-filters .date-ic { color: rgb(var(--md-sys-color-on-tertiary-container)); }
+    .cha-filters .fc:not([aria-pressed="true"]) { border-color: rgb(var(--md-sys-color-on-tertiary-container) / 0.6); color: rgb(var(--md-sys-color-on-tertiary-container)); }
+    .cha-filters .fc:not([aria-pressed="true"]) .fc-i { color: inherit; }
+    .cha-filters .fc[aria-pressed="true"] { background: rgb(var(--md-sys-color-primary)); border-color: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
     .cha-filters .sf-box { background: rgb(var(--md-sys-color-surface)); }
     .cha-fl > .cha-date { flex: 1 1 200px; }
     .cha-fl > .cha-search { flex: 2 1 260px; }
@@ -823,7 +827,7 @@
       transition: background-color var(--md-sys-motion-duration-medium2) linear, border-radius var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
     .cha-it:first-child { border-top-left-radius: var(--md-sys-shape-corner-large-increased); border-top-right-radius: var(--md-sys-shape-corner-large-increased); }
     .cha-it:last-child { border-bottom-left-radius: var(--md-sys-shape-corner-large-increased); border-bottom-right-radius: var(--md-sys-shape-corner-large-increased); }
-    .cha-it.on { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container));
+    .cha-it.on { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); /* container tones are the layer's own tone and vanish on it */
       border-radius: var(--md-sys-shape-corner-extra-large); }
     .cha-it.on .qpa-av { --av-bg: rgb(var(--md-sys-color-surface)); }
     .cha-it .qpa-av::before { transition: background-color var(--md-sys-motion-duration-medium2) linear; }
@@ -844,7 +848,9 @@
       border: 2px solid rgb(var(--md-sys-color-on-surface-variant)); color: rgb(var(--md-sys-color-on-primary)); box-sizing: border-box;
       transition: background-color var(--md-sys-motion-duration-short4) linear, border-color var(--md-sys-motion-duration-short4) linear; }
     .cha-ck .material-symbols-outlined { font-size: 16px; opacity: 0; transform: scale(0.4); transition: opacity var(--md-sys-motion-duration-short4) linear, transform var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
-    .cha-it.on .cha-ck { background: rgb(var(--md-sys-color-primary)); border-color: rgb(var(--md-sys-color-primary)); }
+    .cha-it.on .cha-ck { background: rgb(var(--md-sys-color-on-primary)); border-color: rgb(var(--md-sys-color-on-primary)); color: rgb(var(--md-sys-color-primary)); }
+    .cha-it.on .cha-hd::before { background: currentColor; }
+    .cha-it.on :is(.cha-ckb, .sfd-k):focus-visible { outline-color: currentColor; }
     .cha-it.on .cha-ck .material-symbols-outlined { opacity: 1; transform: none; }
     .cha-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .cha-nm { font: var(--md-sys-typescale-title-medium); }
@@ -866,8 +872,8 @@
     .cha .sfd.w .sfd-i { font-size: 28px; } /* "manats" with room to spare on a 360px phone; same size as in Collir */
     .cha .sfd::after { border-color: rgb(var(--md-sys-color-primary)); }
     .cha .sfd-in { color: rgb(var(--md-sys-color-primary)); }
-    .cha .sfd-k:hover { background: rgb(var(--md-sys-color-on-primary-container) / 0.08); }
-    .cha .sfd-k[aria-pressed=true] { background: rgb(var(--md-sys-color-on-primary-container) / 0.12); }
+    .cha .sfd-k:hover { background: rgb(var(--md-sys-color-on-primary) / 0.08); }
+    .cha .sfd-k[aria-pressed=true] { background: rgb(var(--md-sys-color-on-primary) / 0.16); }
     .cha-ll { margin: 0; font: var(--md-sys-typescale-body-medium); }
     /* Wide: the controls sit to the right of the plant and fill the rest of the card; the keyboard button ends the row */
     @container (min-width: 640px) {
@@ -887,7 +893,9 @@
     .cha-save-btn { pointer-events: auto; height: 56px; padding: 0 var(--app-space-20) 0 var(--app-space-16); display: inline-flex; align-items: center; gap: var(--app-space-12);
       border: 0; cursor: pointer; position: relative; overflow: hidden; border-radius: var(--md-sys-shape-corner-large);
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); font: var(--md-sys-typescale-title-small-emphasized);
+      outline: 3px solid var(--qpa-bg); /* keeps it apart from an open card of the same green */
       box-shadow: var(--md-sys-elevation-level3); transition: box-shadow var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+    body:has(#cha-overlay:not([inert])) #qpa-fab-mobile:not(:focus-visible) { outline: 3px solid var(--qpa-bg); }
     .cha-save-btn::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .cha-save-btn:hover::before { opacity: 0.08; }
     .cha-save-btn:hover { box-shadow: var(--md-sys-elevation-level4); }
@@ -975,13 +983,11 @@
     .qpa-lh { font: var(--md-sys-typescale-label-large); font-weight: 700; color: inherit; margin: var(--app-space-16) var(--app-space-4) var(--app-space-8); }
     .qpa-hd + .qpa-lh { margin-top: 0; }
     .qpa-llt { border-radius: var(--md-sys-shape-corner-extra-large); padding: var(--app-space-12);
-      background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .qpa-llt.soon { background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); }
+      background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); }
     .qpa-llt .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--app-space-8); margin-bottom: var(--app-space-12); }
-    .qpa-llt .qpa-av { --av: 38px; --av-bg: rgb(var(--md-sys-color-surface)); }
+    .qpa-llt .qpa-av { --av: 38px; }
     .qpa-llt .tag { font: var(--md-sys-typescale-label-small); font-weight: 700; padding: 3px 9px; border-radius: var(--md-sys-shape-corner-full);
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); white-space: nowrap; }
-    .qpa-llt.soon .qpa-av { --av-bg: rgb(var(--md-sys-color-secondary-container)); }
     .qpa-llt.soon .tag { background: none; border: 1px solid rgb(var(--md-sys-color-outline)); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .qpa-llt .n { font: 800 clamp(44px, 15cqi, 64px)/0.85 'Roboto Flex', sans-serif; letter-spacing: -0.06em; }
     .qpa-llt .u { font: var(--md-sys-typescale-label-small); font-weight: 700; margin: 4px 0 var(--app-space-12); opacity: 0.85; }
