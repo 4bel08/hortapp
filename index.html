@@ -1009,23 +1009,23 @@
     .grid-scroll { scrollbar-width: none; }
     .grid-scroll::-webkit-scrollbar { display: none; }
     /* Plànol scrollbar, only with a mouse or trackpad: fades in while hovering a garden that is wider than the window.
-       It rests on the garden's bottom edge, over no bed, and sticks to the bottom of the window while that edge is off screen.
+       It sits just under the garden, in the gap that is already there (the negative margin keeps the layout still).
        A sibling of .grid-scroll, so the edge fades don't cut its ends. Markup and behaviour: initGardenBars. */
     .gsb { display: none; }
     @media (hover: hover) and (pointer: fine) {
-      .gsb.can { display: flex; align-items: center; position: sticky; bottom: 96px; z-index: 5; height: 20px; margin: -28px 24px 8px; flex-shrink: 0;
+      .gsb.can { display: flex; align-items: center; position: relative; z-index: 1; height: 20px; margin: 0 24px -20px; flex-shrink: 0;
         opacity: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none;
         transition: opacity var(--md-sys-motion-duration-medium2) linear var(--md-sys-motion-duration-short4); }
-      @media (max-width: 639.98px) { .gsb.can { margin-right: 88px; } } /* narrow windows: clear of the floating button */
-      @media (min-width: 640px) { .gsb.can { bottom: -24px; } } /* the scrolling page has 40px of bottom padding here: this leaves 16px */
       .grid-scroll:hover ~ .gsb, .gsb:hover, .gsb.drag { opacity: 1; pointer-events: auto; transition: opacity var(--md-sys-motion-duration-short3) linear; }
-      .gsb-track { flex: 1; min-width: 0; height: 8px; border-radius: var(--md-sys-shape-corner-full);
-        background: rgb(var(--md-sys-color-surface-container-highest)); box-shadow: var(--md-sys-elevation-level1);
+      .gsb-track { flex: 1; min-width: 0; height: 6px; border-radius: var(--md-sys-shape-corner-full);
+        background: rgb(var(--md-sys-color-surface-container-high));
         transition: height var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
-      .gsb-thumb { height: 100%; border-radius: inherit; background: rgb(var(--md-sys-color-primary)); }
-      .gsb:hover .gsb-track, .gsb.drag .gsb-track { height: 14px; }
+      .gsb-thumb { height: 100%; border-radius: inherit; background: rgb(var(--md-sys-color-outline) / 0.55);
+        transition: background-color var(--md-sys-motion-duration-short4) linear; }
+      .gsb:hover .gsb-track, .gsb.drag .gsb-track { height: 10px; }
+      .gsb:hover .gsb-thumb, .gsb.drag .gsb-thumb { background: rgb(var(--md-sys-color-outline)); }
     }
-    @media (prefers-reduced-motion: reduce) { .gsb.can, .gsb-track { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .gsb.can, .gsb-track, .gsb-thumb { transition: none !important; } }
     @keyframes grid-edge-fade {
       0%   { --fade-l: 0px;         --fade-r: var(--fade); }
       10%  { --fade-l: var(--fade); }
