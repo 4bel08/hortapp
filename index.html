@@ -2727,6 +2727,14 @@
     .sy-foot { justify-content: flex-end; align-items: center; gap: 8px; }
     .sy-foot-l { display: flex; gap: 8px; min-width: 0; }
     @media (max-width: 400px) { .sy-foot { padding-left: 16px; padding-right: 16px; } .sy-foot-l .material-symbols-outlined { display: none; } }
+    /* Phones: Sincronització and the import warning are full-screen dialogs, like the plant editor (same surface and 840px limit) */
+    @media (max-width: 839.98px) {
+      #sync-modal, #import-modal { padding: 0; place-items: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+      :is(#sync-modal, #import-modal) .hn-dlg { width: 100%; min-width: 0; height: 100%; max-height: none; border-radius: 0; box-shadow: none; background: rgb(var(--md-sys-color-surface));
+        padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; transform: translateY(48px); }
+      :is(#sync-modal, #import-modal).open .hn-dlg { transform: none; }
+      :is(#sync-modal, #import-modal) .hn-body { --pc-bg: var(--md-sys-color-surface); --field-fill: var(--md-sys-color-surface-container-high); }
+    }
     .sy-sec + .sy-sec { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgb(var(--md-sys-color-outline-variant)); }
     /* Dialog buttons: built like the cell dialog's buttons (Collir / Desar): 40dp, radius = half the height with the gentle spring
        morph to the pressed shape, hover = 8% state layer (no elevation shadow), press = ripple */
@@ -3337,7 +3345,7 @@
   <!-- Import confirmation: same chrome as the other .hn dialogs, opens on top of the sync dialog -->
   <div id="import-modal" class="hn" inert>
     <div class="hn-scrim" id="im-scrim"></div>
-    <section class="hn-dlg" role="alertdialog" aria-modal="true" aria-labelledby="im-title" aria-describedby="im-body" tabindex="-1">
+    <section class="hn-dlg" role="alertdialog" aria-modal="true" aria-labelledby="im-title" aria-describedby="im-text im-undo" tabindex="-1">
       <header class="hn-head">
         <span class="hn-avatar" aria-hidden="true"><span class="material-symbols-outlined">warning</span></span>
         <div class="hn-titles">
@@ -3347,7 +3355,8 @@
       </header>
       <div class="hn-body" id="im-body">
         <p class="sy-p" id="im-text"></p>
-        <p class="sy-p">No es pot desfer. Si vols conservar les dades actuals, cancel·la i exporta-les abans.</p>
+        <p class="sy-p" id="im-undo">No es pot desfer. Si vols conservar les dades actuals, exporta-les abans.</p>
+        <button type="button" class="pm-btn sy-btn sy-btn-tonal" id="im-export" onclick="exportData()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar les dades actuals</button>
       </div>
       <footer class="hn-foot sy-foot">
         <button type="button" class="pm-btn sy-btn pm-btn-outlined" id="im-cancel" onclick="closeImportDialog(false)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</button>
@@ -8362,7 +8371,8 @@
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeImportDialog(false); }
         else if (e.key === 'Tab') {
           e.preventDefault(); e.stopPropagation();
-          document.getElementById(document.activeElement.id === 'im-cancel' ? 'im-ok' : 'im-cancel').focus();
+          const f = [...m.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+          f[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + f.length) % f.length].focus();
         }
       }, true);
     })();
