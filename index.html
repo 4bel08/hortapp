@@ -1251,9 +1251,9 @@
     .pc-actions { position: relative; z-index: 2; transition: border-color var(--md-sys-motion-duration-short4) linear; }
     .pc-item.harvesting .pc-actions { border-top-color: transparent; }
     /* Collir ⇄ Cancel·la: same button; label slides; outlined on the orange while harvesting */
-    .pc-harvest { border: 1px solid transparent; transition: background-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard),
+    .pc-item .pc-harvest { border: 1px solid transparent; transition: background-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard),
       border-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short4) linear, var(--pm-morph) !important; }
-    .pc-item.harvesting .pc-harvest { background: transparent; border-color: rgb(var(--md-sys-color-on-harvest-container) / 0.5); box-shadow: none; }
+    .pc-item.harvesting .pc-harvest { background: transparent; border-color: rgb(var(--md-sys-color-outline)); box-shadow: none; }
     .pc-item.harvesting .pc-harvest::before { background: rgb(var(--md-sys-color-on-harvest-container)); }
     .hv-swap { display: grid; }
     .hv-swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px;
@@ -1461,7 +1461,7 @@
        label-large emphasized; filled/tonal lift to elevation 1 on hover, outlined doesn't. */
     .pm-btn, .pm-save-top, .pc-harvest, .nt-more { height: 40px; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; justify-content: center;
       border: 0; cursor: pointer; position: relative; font: var(--md-sys-typescale-label-large-emphasized); }
-    .pm-btn .material-symbols-outlined, .pc-harvest .material-symbols-outlined, .nt-more .material-symbols-outlined { font-size: 20px; }
+    .pm-btn .material-symbols-outlined, .pm-save-top .material-symbols-outlined, .pc-harvest .material-symbols-outlined, .nt-more .material-symbols-outlined { font-size: 20px; }
     .pm-btn-filled { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
     .pm-btn-filled:hover { background: color-mix(in srgb, rgb(var(--md-sys-color-on-primary)) 8%, rgb(var(--md-sys-color-primary))); }
     .pm-btn-tonal { background: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
@@ -3196,7 +3196,7 @@
         <div class="pm-titles">
           <h3 id="modal-title" class="pm-title">Editar secció</h3>
         </div>
-        <button type="button" onclick="saveCellCrops()" class="pm-save-top">Desar</button>
+        <button type="button" onclick="saveCellCrops()" class="pm-save-top"><span class="material-symbols-outlined" aria-hidden="true">check</span>Desar</button>
         <button type="button" onclick="closeModal()" class="pm-icon-btn pm-close-end" aria-label="Tancar sense desar"><span class="material-symbols-outlined">close</span></button>
       </div>
 
@@ -3211,8 +3211,8 @@
       </div>
 
       <div class="pm-foot">
-        <button type="button" onclick="saveCellCrops()" class="m3-btn pm-btn pm-btn-filled">Desar</button>
-        <button type="button" onclick="closeModal()" class="m3-btn pm-btn pm-btn-outlined">Cancel·lar</button>
+        <button type="button" onclick="saveCellCrops()" class="m3-btn pm-btn pm-btn-filled"><span class="material-symbols-outlined" aria-hidden="true">check</span>Desar</button>
+        <button type="button" onclick="closeModal()" class="m3-btn pm-btn pm-btn-outlined"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</button>
       </div>
     </section>
   </div>
@@ -3225,13 +3225,13 @@
         <button type="button" class="pm-icon-btn pd-x" onclick="pdClose()" aria-label="Tancar sense desar"><span class="material-symbols-outlined">close</span></button>
         <h3 class="pd-title" id="pd-title"></h3>
         <button type="button" class="x-pill pd-del pd-del-ic" onclick="pdDelete()" aria-label="Eliminar la planta" hidden><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
-        <button type="button" class="pm-btn pm-btn-filled x-pill pd-save-top pd-ok" onclick="pdSubmit()">Desar</button>
+        <button type="button" class="pm-btn pm-btn-filled x-pill pd-save-top pd-ok" onclick="pdSubmit()"><span class="material-symbols-outlined" aria-hidden="true">check</span><span class="pd-ok-l">Desar</span></button>
       </div>
       <div class="pd-body" id="pd-body"></div>
       <div class="pd-foot">
         <button type="button" class="pm-btn x-pill pd-del pd-del-lb" onclick="pdDelete()" hidden><span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar la planta</button>
-        <button type="button" class="pm-btn pm-btn-outlined x-pill" onclick="pdClose()">Cancel·lar</button>
-        <button type="button" class="pm-btn pm-btn-filled x-pill pd-ok" onclick="pdSubmit()">Desar</button>
+        <button type="button" class="pm-btn pm-btn-outlined x-pill" onclick="pdClose()"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</button>
+        <button type="button" class="pm-btn pm-btn-filled x-pill pd-ok" onclick="pdSubmit()"><span class="material-symbols-outlined" aria-hidden="true">check</span><span class="pd-ok-l">Desar</span></button>
       </div>
     </section>
   </div>
@@ -7911,7 +7911,7 @@
     }
     function pdSetOk(label, disabled) {
       document.querySelectorAll('#plant-cat-modal .pd-ok').forEach(b => {
-        b.textContent = label;
+        b.querySelector('.pd-ok-l').textContent = label; // keeps the icon
         if (disabled) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       });
     }
