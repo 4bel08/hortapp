@@ -2798,7 +2798,7 @@
     .sy-card-new .sy-p { color: inherit; }
     .sy-card-join { background: rgb(var(--md-sys-color-surface-container-highest)); --field-fill: var(--md-sys-color-surface-container-lowest); }
     /* Import warning: the whole dialog is error-container, so it can't be taken for an ordinary page */
-    #import-modal .hn-dlg { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
+    :is(#import-modal, #discard-modal) .hn-dlg { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
     .im-body { --pc-bg: var(--md-sys-color-error-container); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 32px 24px 16px; }
     .im-body::before, .im-body::after { content: ''; flex: 1 0 0; } /* centred while it fits, scrolls from the top when it doesn't */
     .im-body > * { flex-shrink: 0; }
@@ -2812,12 +2812,17 @@
     .im-file .material-symbols-outlined { font-size: 20px; }
     .im-p { margin: 0; max-width: 44ch; font: var(--md-sys-typescale-body-large); text-wrap: pretty; }
     .im-nb { white-space: nowrap; }
-    #import-modal .im-line { background: none; color: inherit; border: 1px solid currentColor; }
+    :is(#import-modal, #discard-modal) .im-line { background: none; color: inherit; border: 1px solid currentColor; }
     #im-export { margin-top: 8px; }
     .im-ok { background: rgb(var(--md-sys-color-error)); color: rgb(var(--md-sys-color-on-error)); }
     .im-ok:hover { box-shadow: var(--md-sys-elevation-level1); }
-    #import-modal button:focus-visible { outline-color: currentColor; }
-    #import-modal .im-ok:focus-visible { outline-color: rgb(var(--md-sys-color-on-error-container)); }
+    :is(#import-modal, #discard-modal) button:focus-visible { outline-color: currentColor; }
+    :is(#import-modal, #discard-modal) .im-ok:focus-visible { outline-color: rgb(var(--md-sys-color-on-error-container)); }
+    /* Discard question (Back with unsaved changes): the same warning colours, but small, over the editor it asks about */
+    #discard-modal .hn-dlg { width: min(400px, 100%); }
+    .dc-body { padding: 24px 24px 8px; }
+    .dc-title { margin: 0 0 12px; font: var(--md-sys-typescale-headline-small); }
+    #discard-modal .hn-foot { flex-wrap: wrap; }
     @media (max-height: 480px) { .im-av { width: 72px; height: 72px; } .im-av .material-symbols-outlined { font-size: 36px; } .im-body { padding-top: 16px; } .im-title { font: var(--md-sys-typescale-headline-medium); } }
     @media (prefers-reduced-motion: reduce) { .hn.open .im-av { animation: none; } }
     /* Dialog buttons: built like the cell dialog's buttons (Collir / Desar): 40dp, radius = half the height with the gentle spring
@@ -3440,6 +3445,21 @@
     </section>
   </div>
 
+  <!-- Discard question: Back with unsaved changes in the plant editor, the plant dialog or Collita d'avui -->
+  <div id="discard-modal" class="hn" inert>
+    <div class="hn-scrim" id="dc-scrim"></div>
+    <section class="hn-dlg" role="alertdialog" aria-modal="true" aria-labelledby="dc-title" aria-describedby="dc-text" tabindex="-1">
+      <div class="hn-body dc-body">
+        <h3 class="dc-title" id="dc-title">Descartar els canvis?</h3>
+        <p class="im-p" id="dc-text">Els canvis que no has desat es perdran.</p>
+      </div>
+      <footer class="hn-foot sy-foot">
+        <button type="button" class="pm-btn sy-btn sy-btn-l im-line" id="dc-keep" onclick="closeDiscard(false)">Continuar editant</button>
+        <button type="button" class="pm-btn sy-btn sy-btn-l im-ok" id="dc-ok" onclick="closeDiscard(true)"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Descartar</button>
+      </footer>
+    </section>
+  </div>
+
   <script>
     // Item 42: each column is one long bed (no rows) with a left and a right side.
     // Bed heights are measured in the old row unit (--bh): a full column is BED_UNITS tall, plànol 2's first
@@ -3554,7 +3574,7 @@
     // Open = ripple grows from the FAB's centre (emphasized decelerate); close = it shrinks back into it (emphasized accelerate).
     // Closes with Esc, when another page is picked, and on the phone's back gesture (one history entry while open).
     // While open the page underneath is inert; the rail, bottom nav and the FAB itself stay usable.
-    let qpaOpen = false, qpaAnim = null, qpaOrigin = null, qpaSkipPop = false;
+    let qpaOpen = false, qpaAnim = null, qpaOrigin = null;
     let qpaWhich = 'qpa'; // item 43: the same layer mechanics serve "Què plantar ara" ('qpa') and "Collita d'avui" ('cha')
     const qpaEl = () => document.getElementById(qpaWhich === 'cha' ? 'cha-overlay' : 'qpa-overlay');
     const qpaFabs = () => [document.getElementById('rail-fab-planol'), document.getElementById('qpa-fab-mobile')].filter(Boolean);
@@ -3613,15 +3633,13 @@
       qpaPlace();
       qpaOpen = true; el.hidden = false; qpaSetState(true);
       qpaRun(true);
-      try { history.pushState({ qpa: 1 }, ''); } catch (e) {}
       setTimeout(() => { if (qpaOpen) el.focus({ preventScroll: true }); }, 30);
     }
     function qpaClose(opts) {
       if (!qpaOpen) return;
-      const fromPop = !!(opts && opts.fromPop);
       qpaOpen = false; qpaSetState(false);
       qpaRun(false);
-      if (!fromPop && history.state && history.state.qpa) { qpaSkipPop = true; history.back(); }
+      backSync();
       if (opts && opts.focus) { const f = qpaFab(); if (f) f.focus({ preventScroll: true }); }
     }
     // ----- Contents of the layer -----
@@ -3768,10 +3786,6 @@
         <section class="qpa-card enter-rise" style="--i:2" aria-labelledby="qpa-h3"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h3">Llavors per sembrar</h3>${nL ? '<div class="qpa-sub">Per cops sembrades</div>' : ''}</div>${nL ? `<span class="qpa-count">${plur(nL, 'planta', 'plantes')}</span>` : ''}</div>${c3}</section>`;
     }
 
-    window.addEventListener('popstate', () => {
-      if (qpaSkipPop) { qpaSkipPop = false; return; }
-      if (qpaOpen) qpaClose({ fromPop: true, focus: true });
-    });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !qpaOpen || e.defaultPrevented) return;
       if (document.documentElement.classList.contains('hn-lock')) return; // a dialog is open on top: it handles Esc itself
@@ -3806,6 +3820,7 @@
       if (!qpaOpen) qpaFabs().forEach(b => b.setAttribute('aria-expanded', 'false'));
       clearTimeout(m._t); m._t = setTimeout(() => { if (!fmOpen) m.hidden = true; }, qpaMs('--md-sys-motion-duration-medium2'));
       if (focusFab) { const f = qpaFab(); if (f) f.focus({ preventScroll: true }); }
+      backSync();
     }
     function fabMenuPick(which) { fabMenuClose(false); qpaOpenLayer(which); }
     document.addEventListener('pointerdown', e => {
@@ -5055,6 +5070,7 @@
 
     let pmListTimers = [];
     function renderModalCrops() {
+      backSync();
       const container = document.getElementById('modal-crops-container');
       pmListTimers.forEach(clearTimeout); pmListTimers = [];
       container.style.pointerEvents = '';
@@ -5313,6 +5329,7 @@
       const inp = f.querySelector('.pp-input');
       inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant');
       if (restore && currentCropsWorkingCopy[idx]) inp.value = currentCropsWorkingCopy[idx].plantName || '';
+      backSync();
     }
     function ppChoose(idx, it) {
       if (!it || !currentCropsWorkingCopy[idx]) return;
@@ -6661,7 +6678,7 @@
 
     // ===== S4 (2026-12-14): Historial "Dates" chip + M3 date range picker (phones and tablets; from 1100px the filters pane keeps
     // the two date fields). The picker writes the same two inputs, so filtering, "Netejar filtres" and saved data are unchanged. =====
-    let drpIsOpen = false, drpS = '', drpE = '', drpSkipPop = false;
+    let drpIsOpen = false, drpS = '', drpE = '';
     function hfDateTxt(iso, withYear) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
       return m ? `${+m[3]} ${CA_MONTHS[+m[2] - 1]}${withYear ? ' ' + m[1] : ''}` : '';
@@ -6731,17 +6748,15 @@
       drpBuild(); drpPaint();
       drpIsOpen = true; el.inert = false; el.classList.add('open');
       document.documentElement.classList.add('hn-lock');
-      try { history.pushState({ drp: 1 }, ''); } catch (e) {}
       const body = document.getElementById('drp-body'), m = body.querySelector(`[data-m="${(drpS || isoLocalDate(new Date())).slice(0, 7)}"]`);
       body.scrollTop = m ? m.offsetTop - 8 : 0;
       setTimeout(() => { if (drpIsOpen) document.getElementById('drp-x').focus({ preventScroll: true }); }, 30);
     }
-    function drpClose(opts) {
+    function drpClose() {
       if (!drpIsOpen) return;
       const el = document.getElementById('drp');
       drpIsOpen = false; el.classList.remove('open'); el.inert = true;
       document.documentElement.classList.remove('hn-lock');
-      if (!(opts && opts.fromPop) && history.state && history.state.drp) { drpSkipPop = true; history.back(); }
       const b = document.getElementById('hf-dchip-b'); if (b) b.focus({ preventScroll: true });
     }
     function drpSave() {
@@ -6751,10 +6766,6 @@
       drpClose();
       histAnimate();
     }
-    window.addEventListener('popstate', () => {
-      if (drpSkipPop) { drpSkipPop = false; return; }
-      if (drpIsOpen) drpClose({ fromPop: true });
-    });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && drpIsOpen && !e.defaultPrevented) { e.preventDefault(); drpClose(); } });
 
     function successChip(pct) {
@@ -7949,12 +7960,14 @@
       const m = document.getElementById('plant-cat-modal');
       m.classList.toggle('basic', !!pd && (pd.mode === 'merge' || PD_WIDE.matches));
     }
+    const pdSnap = () => JSON.stringify([nmTrim(pd.name), pd.emoji, pd.category, pd.harvestType]); // what Back compares to know if something changed
     function pdShow(trigger) {
       const m = document.getElementById('plant-cat-modal');
       pd.returnName = trigger && trigger.dataset ? trigger.dataset.name || null : null;
       pd.returnEl = trigger || document.activeElement;
       pdSetBasic();
       pdRender();
+      pd.snap = pdSnap();
       pdInerted = [...document.body.children].filter(el => el !== m && el.id !== 'snackbar-host' && el.tagName !== 'SCRIPT' && !el.inert);
       pdInerted.forEach(el => { el.inert = true; });
       document.documentElement.classList.add('hn-lock');
@@ -8455,6 +8468,7 @@
       imInerted.forEach(el => { el.inert = true; });
       document.documentElement.classList.add('hn-lock');
       m.inert = false; m.classList.add('open');
+      backSync();
       setTimeout(() => document.getElementById('im-cancel').focus({ preventScroll: true }), 30);
     }
     function closeImportDialog(confirmed) {
@@ -8482,6 +8496,97 @@
         }
       }, true);
     })();
+
+    // ===== Back (phone button / swipe, and the browser's own): each Back closes only the top thing; from another page it
+    // goes to Plànol; on Plànol with nothing open it leaves the app. The history holds one entry per open level, so Back
+    // always has something to take. Entries are only added after a tap: Chrome's Back skips the ones added without one. =====
+    let dcInerted = [], dcReturnFocus = null, dcYes = null, dcLocked = false;
+    const dcIsOpen = () => document.getElementById('discard-modal').classList.contains('open');
+    function askDiscard(yes) {
+      const m = document.getElementById('discard-modal');
+      dcYes = yes; dcReturnFocus = document.activeElement;
+      dcInerted = [...document.body.children].filter(el => el !== m && el.tagName !== 'SCRIPT' && !el.inert);
+      dcInerted.forEach(el => { el.inert = true; });
+      dcLocked = document.documentElement.classList.contains('hn-lock');
+      document.documentElement.classList.add('hn-lock');
+      m.inert = false; m.classList.add('open');
+      setTimeout(() => document.getElementById('dc-keep').focus({ preventScroll: true }), 30);
+    }
+    function closeDiscard(discard) {
+      const m = document.getElementById('discard-modal'); if (!dcIsOpen()) return;
+      const yes = dcYes, back = dcReturnFocus; dcYes = dcReturnFocus = null;
+      m.classList.remove('open'); m.inert = true;
+      dcInerted.forEach(el => { el.inert = false; }); dcInerted = [];
+      if (!dcLocked) document.documentElement.classList.remove('hn-lock');
+      if (discard) yes(); else if (back && document.contains(back)) back.focus({ preventScroll: true });
+    }
+    (function initDiscard() {
+      const scrim = document.getElementById('dc-scrim');
+      scrim.addEventListener('click', () => closeDiscard(false));
+      ['wheel', 'touchmove'].forEach(t => scrim.addEventListener(t, e => e.preventDefault(), { passive: false }));
+      // Capture on window: Escape and Tab must not also reach the editor underneath
+      window.addEventListener('keydown', e => {
+        if (!dcIsOpen()) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDiscard(false); }
+        else if (e.key === 'Tab') {
+          e.preventDefault(); e.stopPropagation();
+          document.getElementById(document.activeElement.id === 'dc-keep' ? 'dc-ok' : 'dc-keep').focus();
+        }
+      }, true);
+    })();
+
+    // Unsaved changes in the plant editor: what Desar would write, against what is saved now (a harvest saves at once)
+    function pmDirty() {
+      qtyCommit();
+      const named = l => JSON.stringify((l || []).filter(c => c.plantName && c.plantName.trim()));
+      return named(currentCropsWorkingCopy) !== named(appData.cellSides[activeSideKey])
+        || currentCropsWorkingCopy.some((c, i) => { const n = document.getElementById(`note-input-${i}`); return n && n.value.trim(); });
+    }
+    // What is open now, bottom to top: each item is what Back does when it is the top one
+    function backLevels() {
+      const q = sel => document.querySelector('#modal-crops-container ' + sel), pm = pmIsOpen();
+      const hv = pm && q('.pc-item.harvesting'), pp = pm && q('.pp-field.menu-open');
+      return [
+        currentView !== 'grid' && (() => switchView('grid')),
+        currentView === 'calendar' && calViewMode === 'best' && (() => calSetViewMode('heatmap')),
+        pathEditMode && (() => setPathEditMode(false)),
+        qpaOpen && (() => { const go = () => qpaClose({ focus: true }); qpaWhich === 'cha' && chaSel.size ? askDiscard(go) : go(); }),
+        fmOpen && (() => fabMenuClose(true)),
+        pm && (() => pmDirty() ? askDiscard(closeModal) : closeModal()),
+        hv && (() => setHarvesting(hv, +hv.dataset.i, false, true)),
+        pp && (() => { ppClose(+pp.dataset.pp); pp.querySelector('.pp-input').blur(); }),
+        drpIsOpen && drpClose,
+        hnIsOpen() && closeHistoryNotesModal,
+        cmIsOpen() && closeCalendarMonth,
+        pdIsOpen() && (() => pdSnap() !== pd.snap ? askDiscard(pdClose) : pdClose()),
+        pdCatIsOpen() && (() => pdCatClose(true)),
+        syIsOpen() && closeSyncDialog,
+        document.getElementById('import-modal').classList.contains('open') && (() => closeImportDialog(false)),
+        dcIsOpen() && (() => closeDiscard(false))
+      ].filter(Boolean);
+    }
+    let backDepth = (history.state && history.state.hb) || 0, backGoing = false, backTimer = 0, backTapped = false;
+    // Makes the history as deep as what is open. An editor that may ask first keeps two spare entries, because the
+    // question opens during a Back, when no entry can be added.
+    function backSync() {
+      clearTimeout(backTimer);
+      backTimer = setTimeout(() => {
+        if (backGoing) return; // runs again once that step lands
+        const want = backLevels().length + (pmIsOpen() || pdIsOpen() || (qpaOpen && qpaWhich === 'cha') ? 2 : 0);
+        try {
+          if (want < backDepth) { backGoing = true; history.go(want - backDepth); }
+          else if (backTapped) while (backDepth < want) { history.pushState({ hb: backDepth + 1 }, ''); backDepth++; }
+        } catch (e) { backGoing = false; }
+      }, 0);
+    }
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    window.addEventListener('popstate', e => {
+      const d = (e.state && e.state.hb) || 0, back = !backGoing && d < backDepth;
+      backGoing = false; backDepth = d; backTapped = false;
+      if (back) { const l = backLevels(); if (l.length) l[l.length - 1](); }
+      backSync();
+    });
+    ['click', 'keyup'].forEach(t => window.addEventListener(t, () => { backTapped = true; backSync(); }, true));
 
     let snackTimer = null;
     function showSnackbar(msg, actionLabel, onAction) {
@@ -9120,10 +9225,11 @@
         const v = new URLSearchParams(location.search).get('view');
         if (v && ['grid', 'summary', 'history', 'calendar', 'plants'].includes(v)) {
           switchView(v);
-          history.replaceState(null, '', location.pathname + location.hash);
+          history.replaceState(history.state, '', location.pathname + location.hash);
         }
       } catch (e) { console.warn('view param', e); }
       initGardenBars();
+      backSync();
     });
 
     // Text fields match :focus-visible on touch too, so their focus ring follows the last input used: Tab shows it, a tap hides it
