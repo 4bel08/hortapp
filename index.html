@@ -2763,7 +2763,7 @@
     #sync-modal .sy-x { border-radius: var(--app-btn-r48);
       transition: background-color var(--md-sys-motion-duration-short4) linear, border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
     #sync-modal .sy-x:active { border-radius: var(--md-sys-shape-corner-medium); }
-    .sy-x { margin: -4px -8px -4px 0; align-self: flex-start; } /* X sits in the top-right corner, like the plant editor */
+    .sy-x { margin: -10px -12px -4px 0; align-self: flex-start; } /* top-right corner, same distances as the plant editor's X */
     /* Two equal 56dp buttons side by side (Exportar | Importar, Cancel·lar | Substituir) */
     .sy-foot { gap: 8px; }
     .sy-foot > .sy-btn-l { flex: 1 1 0; min-width: 0; height: 56px; padding: 0 12px; border-radius: 28px; font: var(--md-sys-typescale-title-medium); }
@@ -2775,6 +2775,10 @@
       :is(#sync-modal, #import-modal) .hn-dlg { width: 100%; min-width: 0; height: 100%; max-height: none; border-radius: 0; box-shadow: none; background: rgb(var(--md-sys-color-surface));
         padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; transform: translateY(48px); }
       :is(#sync-modal, #import-modal).open .hn-dlg { transform: none; }
+      /* X first, top left, like Editar secció and Nova planta */
+      #sync-modal .hn-head { justify-content: flex-start; align-items: flex-start; gap: 8px; padding: 8px 16px 16px 4px; }
+      #sync-modal .sy-x { order: -1; margin: 0; }
+      #sync-modal .hn-titles { padding-top: 4px; }
       :is(#sync-modal, #import-modal) .hn-body { --pc-bg: var(--md-sys-color-surface); --field-fill: var(--md-sys-color-surface-container-high); }
     }
     @media (min-width: 840px) { :is(#sync-modal, #import-modal) .hn-dlg { height: min(calc(100dvh - 48px), 720px); max-height: none; } } /* same size, so the warning covers Sincronització exactly */
