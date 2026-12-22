@@ -180,6 +180,9 @@
       --app-space-20: 20px;
       --app-space-24: 24px;
       --app-field-stack-gap: var(--app-space-20);
+      --app-field-label-h: 18px; /* room for the label above a text field's value */
+      --app-field-join-gap: 2px; /* connected text fields */
+      --app-field-join-r: var(--md-sys-shape-corner-extra-small);
 
       /* M3 motion tokens (easing + duration). Expressive springs are approximated with overshooting curves;
          the app uses the gentle one (user prefers calmer motion). */
@@ -837,7 +840,6 @@
     .cha-nm { font: var(--md-sys-typescale-title-medium); }
     .cha-sb { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .cha-it.on .cha-sb { color: inherit; }
-    /* top padding: the floating "Quantitat" label pokes 8px above its field and must clear the header (its hover layer) */
     .cha-f { padding: var(--app-space-12) var(--app-space-16) var(--app-space-16) calc(var(--app-space-16) + 18px + var(--app-space-16)); animation: hv-in var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate); }
     .cha-step { display: flex; align-items: center; gap: var(--app-space-12); }
     .cha-rb { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; position: relative; cursor: pointer; padding: 0;
@@ -854,7 +856,7 @@
     .cha-ll { margin: 0; font: var(--md-sys-typescale-body-medium); }
     .cha-amt-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--app-space-12); }
     .cha-amt { width: 140px; flex: 0 0 auto; padding: 0 var(--app-space-16); }
-    .cha-amt-in { width: 100%; border: 0; outline: none; background: none; color: inherit; font: var(--md-sys-typescale-body-large); }
+    .cha-amt-in { width: 100%; height: 100%; padding: var(--app-field-label-h) 0 0; border: 0; outline: none; background: none; color: inherit; font: var(--md-sys-typescale-body-large); }
     .cha-amt-in::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); }
     .cha-units { display: flex; }
     .cha-units .gb-toggle { border-color: rgb(var(--md-sys-color-outline)); color: inherit; }
@@ -1288,7 +1290,6 @@
     .nt-composer { position: relative; display: flex; align-items: flex-end; gap: 4px; min-height: 56px; padding: 4px 4px 4px 16px;
       border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--pm-field-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
     .nt-composer:hover { border-color: rgb(var(--md-sys-color-on-surface)); }
-    .nt-composer:focus-within { border: 2px solid rgb(var(--md-sys-color-primary)); padding: 3px 3px 3px 15px; }
     .nt-composer textarea { flex: 1; min-width: 0; border: 0; outline: none; background: none; resize: none; padding: 12px 0; max-height: 144px;
       font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); }
     .nt-composer textarea::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); opacity: 1; }
@@ -1347,52 +1348,60 @@
     .nt-more .material-symbols-outlined { font-size: 20px; transition: transform var(--md-sys-motion-duration-medium4) var(--app-motion-spring-gentle); }
     .nt-more.open .material-symbols-outlined { transform: rotate(180deg); }
 
-    /* Quantity + date row: M3 outlined fields (56dp, body-large text, label on the border) */
-    .qd-row { display: flex; flex-wrap: wrap; gap: var(--app-field-stack-gap) var(--app-space-12); margin-top: var(--app-space-16); align-items: flex-start; }
+    /* Text fields: M3 Expressive outlined (June 2026 update): 56dp, label inside above the value and always on-surface-variant,
+       no active indicator on focus (the caret shows it). Keyboard users get the app's focus ring (html.kb-nav, set on Tab).
+       Connected groups: 2px gap, 4dp corners where the fields meet. */
+    /* Quantity + date row: connected under the plant field */
+    .qd-row { display: flex; gap: var(--app-field-join-gap); margin-top: var(--app-field-join-gap); align-items: flex-start; }
     .of-field { position: relative; display: flex; align-items: center; height: 56px; border: 1px solid rgb(var(--md-sys-color-outline));
       border-radius: var(--pm-field-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
     .of-field:hover { border-color: rgb(var(--md-sys-color-on-surface)); }
-    .of-field:focus-within { border: 2px solid rgb(var(--md-sys-color-primary)); }
-    .of-label { position: absolute; left: 16px; top: -8px; padding: 0 4px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
-      color: rgb(var(--md-sys-color-on-surface-variant)); background: rgb(var(--pc-bg)); pointer-events: none; }
-    .of-field:focus-within .of-label { color: rgb(var(--md-sys-color-primary)); left: 15px; top: -9px; }
-    .qty-field { flex: 0 0 148px; padding: 0 3px; justify-content: space-between; }
-    .qty-field:focus-within { padding: 0 2px; }
+    html.kb-nav :is(.of-field, .pp-box, .nt-composer):has(:is(input, textarea):focus), html.kb-nav .pd .pd-cat:focus { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; z-index: 2; }
+    .of-label { position: absolute; left: 15px; top: 7px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
+      color: rgb(var(--md-sys-color-on-surface-variant)); pointer-events: none; }
+    .qty-field { padding: 0 2px; justify-content: space-between; border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r); }
+    .qty-field .of-label { left: 0; right: 0; text-align: center; }
     .qty-btn { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; position: relative;
       border-radius: var(--md-sys-shape-corner-full); color: rgb(var(--md-sys-color-on-surface-variant)); touch-action: manipulation; user-select: none; -webkit-user-select: none;
       transition: background-color var(--md-sys-motion-duration-short4) linear, var(--pm-morph); }
     .qty-btn:hover { background: rgb(var(--md-sys-color-on-surface) / 0.08); }
     .qty-btn[aria-disabled="true"] { opacity: 0.38; pointer-events: none; }
     .qty-in { width: 40px; min-width: 0; flex: 1; height: 100%; border: 0; outline: none; background: none; text-align: center;
-      font: var(--md-sys-typescale-body-large); font-variant-numeric: tabular-nums; color: rgb(var(--md-sys-color-on-surface)); padding: 0; }
+      font: var(--md-sys-typescale-body-large); font-variant-numeric: tabular-nums; color: rgb(var(--md-sys-color-on-surface)); padding: var(--app-field-label-h) 0 0; }
     .qty-in.ll { font-size: 14px; font-variant-numeric: normal; letter-spacing: 0; cursor: default; }
     .qty-field[hidden] { display: none; }
-    .qty-col { flex: 0 0 148px; }
+    .qty-col { flex: 0 1 148px; min-width: 132px; }
     .qty-hint { margin: 4px 0 0; padding: 0 4px; min-height: 16px; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); white-space: nowrap; }
     .date-col { flex: 1 1 160px; min-width: 0; }
-    .date-field { padding: 0 12px 0 16px; gap: 8px; cursor: pointer; }
-    .date-field:focus-within { padding: 0 11px 0 15px; }
-    .date-txt { flex: 1; min-width: 0; font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .date-col .date-field { border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--app-field-join-r); }
+    /* Very narrow phones: quantity and date stack, still connected */
+    @media (max-width: 339.98px) {
+      .qd-row { flex-direction: column; align-items: stretch; }
+      .qty-col, .date-col { flex: none; }
+      .qty-hint:empty { display: none; }
+      .qty-field { border-radius: var(--app-field-join-r); }
+      .date-col .date-field { border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--pm-field-r); }
+    }
+    .date-field { padding: 0 11px 0 15px; gap: 8px; cursor: pointer; }
+    .date-txt { flex: 1; min-width: 0; padding-top: var(--app-field-label-h); font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .date-ic { font-size: 20px; color: rgb(var(--md-sys-color-on-surface-variant)); }
     .date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; font-size: 16px; }
     .date-in::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
 
-    /* Plant field (N1): M3 outlined text field with leading emoji and floating label (rests inside when empty, floats up on focus) */
+    /* Plant field (N1): outlined text field with leading emoji; the label rests centred when empty and moves up on focus */
     .pp-field { position: relative; margin-top: 8px; }
-    .pp-box { position: relative; display: flex; align-items: center; height: 56px; padding: 0 4px 0 12px;
-      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--pm-field-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
+    .pp-box { position: relative; display: flex; align-items: center; height: 56px; padding: 0 3px 0 11px;
+      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--pm-field-r) var(--pm-field-r) var(--app-field-join-r) var(--app-field-join-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
     .pp-box:hover { border-color: rgb(var(--md-sys-color-on-surface)); }
-    .pp-field.focus .pp-box { border: 2px solid rgb(var(--md-sys-color-primary)); padding: 0 3px 0 11px; }
-    .pp-label { position: absolute; left: 16px; top: -8px; padding: 0 4px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
-      color: rgb(var(--md-sys-color-on-surface-variant)); background: rgb(var(--pc-bg)); transform-origin: 0 0; cursor: text;
-      transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short4) linear; }
-    .pp-field.focus .pp-label { color: rgb(var(--md-sys-color-primary)); left: 15px; top: -9px; }
+    .pp-label { position: absolute; left: 47px; top: 7px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
+      color: rgb(var(--md-sys-color-on-surface-variant)); transform-origin: 0 0; cursor: text;
+      transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
     /* Resting (empty, unfocused): label sits inside at body-large size, after the leading emoji */
-    .pp-field:not(.focus):has(.pp-input:placeholder-shown) .pp-label { transform: translate(26.67px, 25.33px) scale(1.3333); }
+    .pp-field:not(.focus):has(.pp-input:placeholder-shown) .pp-label { transform: translate(0, 9px) scale(1.3333); }
     .pp-input::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .pp-field.focus .pp-input::placeholder { opacity: 1; }
     .pp-emoji { width: 24px; font-size: 20px; line-height: 1; text-align: center; flex-shrink: 0; }
-    .pp-input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: 0 8px 0 12px;
+    .pp-input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: var(--app-field-label-h) 8px 0 12px;
       font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); }
     .pp-arrow { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; position: relative;
       border-radius: var(--md-sys-shape-corner-full); color: rgb(var(--md-sys-color-on-surface-variant));
@@ -1746,7 +1755,9 @@
 
     /* Date filters: same outlined date field as the plant editor; ✕ replaces the calendar icon once a date is set */
     .hf .date-field { cursor: pointer; }
-    .hf .date-field.has-val { padding-right: 4px; }
+    #hf-start { border-radius: var(--pm-field-r) var(--pm-field-r) var(--app-field-join-r) var(--app-field-join-r); }
+    #hf-end { border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--pm-field-r); margin-top: calc(var(--app-field-join-gap) - var(--app-field-stack-gap)); }
+    .hf .date-field.has-val { padding-right: 3px; }
     .hf .date-field.has-val .date-ic { display: none; }
     .hf .date-field:not(.has-val) .date-txt { color: rgb(var(--md-sys-color-on-surface-variant)); }
     .hf-dclear { z-index: 2; } /* above the transparent native date input */
@@ -2288,8 +2299,8 @@
     /* Name field: outlined, floating label rests inside while empty */
     .pd-f { width: 100%; }
     .pd .of-label { transform-origin: 0 0; transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short4) linear; }
-    .pd-f:not(:focus-within):has(.pd-in:placeholder-shown) .of-label { transform: translate(-5.33px, 25.33px) scale(1.3333); }
-    .pd-in { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: 0 16px; font: var(--md-sys-typescale-body-large);
+    .pd-f:not(:focus-within):has(.pd-in:placeholder-shown) .of-label { transform: translate(0, 9px) scale(1.3333); }
+    .pd-in { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: var(--app-field-label-h) 15px 0; font: var(--md-sys-typescale-body-large);
       color: rgb(var(--md-sys-color-on-surface)); user-select: text; -webkit-user-select: text; }
     .pd-in::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .pd-f:focus-within .pd-in::placeholder { opacity: 1; }
@@ -2523,14 +2534,17 @@
     .pl-empty-acts > * { margin-top: 0 !important; }
 
     /* Category field in the plant dialog: M3 outlined select (56dp, 16dp corners), icon · value · ▾, menu like the plant menu */
+    /* Nom + Categoria are connected; an error or the merge notice under Nom separates them until it's solved */
     .pd-catf { position: relative; margin-top: 16px; }
-    .pd-cat { width: 100%; padding: 0 8px 0 12px; gap: 12px; background: none; cursor: pointer; text-align: left;
+    .pd-form:not(:has(.pd-name.err, .pd-notice:not([hidden]))) .pd-name { border-radius: var(--pm-field-r) var(--pm-field-r) var(--app-field-join-r) var(--app-field-join-r); }
+    .pd-form:not(:has(.pd-name.err, .pd-notice:not([hidden]))) .pd-cat { border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--pm-field-r); }
+    .pd-form:not(:has(.pd-name.err, .pd-notice:not([hidden]))) .pd-catf { margin-top: var(--app-field-join-gap); }
+    .pd-cat { width: 100%; padding: 0 7px 0 11px; gap: 12px; background: none; cursor: pointer; text-align: left;
       font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); }
     .pd .pd-cat:focus-visible { outline: none; }
-    .pd-cat:focus-within, .pd-catf.open .pd-cat { border: 2px solid rgb(var(--md-sys-color-primary)); padding: 0 7px 0 11px; }
-    .pd-catf.open .pd-cat .of-label { color: rgb(var(--md-sys-color-primary)); left: 15px; top: -9px; }
+    .pd-cat .of-label { left: 47px; }
     .pd-cat-ic { font-size: 24px; color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .pd-cat-v { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pd-cat-v { flex: 1; min-width: 0; padding-top: var(--app-field-label-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pd-cat.none .pd-cat-v { color: rgb(var(--md-sys-color-on-surface-variant)); }
     .pd-cat-arr { color: rgb(var(--md-sys-color-on-surface-variant)); transition: transform var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle); }
     .pd-catf.open .pd-cat-arr { transform: rotate(180deg); }
@@ -2674,8 +2688,8 @@
     /* Code field: the app's outlined field (.of-field), label rests inside while empty */
     .sy-f { width: 100%; margin: 4px 0 12px; }
     .sy-f .of-label { transform-origin: 0 0; transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short4) linear; }
-    .sy-f:not(:focus-within):has(.sy-in:placeholder-shown) .of-label { transform: translate(-5.33px, 25.33px) scale(1.3333); }
-    .sy-in { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: 0 16px; font: var(--md-sys-typescale-body-large);
+    .sy-f:not(:focus-within):has(.sy-in:placeholder-shown) .of-label { transform: translate(0, 9px) scale(1.3333); }
+    .sy-in { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; padding: var(--app-field-label-h) 15px 0; font: var(--md-sys-typescale-body-large);
       color: rgb(var(--md-sys-color-on-surface)); text-transform: uppercase; letter-spacing: 0.08em; user-select: text; -webkit-user-select: text; }
     .sy-in::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .sy-f:focus-within .sy-in::placeholder { opacity: 1; }
@@ -8661,6 +8675,10 @@
       } catch (e) { console.warn('view param', e); }
       if (typeof syncNativeWidget === 'function') syncNativeWidget();
     });
+
+    // Text fields match :focus-visible on touch too, so their focus ring follows the last input used: Tab shows it, a tap hides it
+    document.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kb-nav'); }, true);
+    document.addEventListener('pointerdown', () => document.documentElement.classList.remove('kb-nav'), true);
 
     // Service worker: offline launch + auto-reload when a new version takes over.
     if ('serviceWorker' in navigator) {
