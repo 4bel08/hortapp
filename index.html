@@ -1159,7 +1159,6 @@
     .hv { display: flex; flex-direction: column; justify-content: center; }
     .hv-hero { display: flex; flex-direction: column; align-items: center; }
     .hv-step, .hv-amt, .hv-llh { display: flex; align-items: center; justify-content: center; }
-    .hv-step { gap: var(--app-space-20); }
     .hv-amt { flex-direction: column; }
     .hv-step[hidden], .hv-amt[hidden], .hv-llh[hidden], .hv-prod[hidden], .hv-note[hidden], .hv .fc[hidden] { display: none; }
     /* Round stepper buttons: outlined (the tonal fill was ~1.1:1 on the orange), 48dp, press morph 48 → 12 */
@@ -1173,14 +1172,36 @@
     .hv-rb[aria-disabled="true"] { opacity: 0.38; cursor: default; }
     .hv-rb .material-symbols-outlined { font-size: 24px; }
     .hv-rb:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    .hv-num { width: 104px; padding: 0 0 var(--app-space-4); border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; outline: none;
-      color: rgb(var(--md-sys-color-on-harvest-container)); font: var(--md-sys-typescale-display-medium); text-align: center;
-      transition: border-color var(--md-sys-motion-duration-short4) linear; }
-    .hv-num:focus { border-bottom-color: rgb(var(--md-sys-color-harvest)); }
-    .hv-num::placeholder { color: rgb(var(--md-sys-color-on-harvest-container) / 0.5); }
-    .hv-amt-f { display: flex; align-items: baseline; gap: var(--app-space-8); padding: 0 var(--app-space-8); border-bottom: 2px solid rgb(var(--md-sys-color-harvest)); cursor: text; }
-    .hv-amt-f .hv-num { width: 120px; text-align: right; border-bottom: 0; }
-    .hv-amt-u { min-width: 56px; font: var(--md-sys-typescale-title-medium); color: rgb(var(--md-sys-color-on-harvest-container)); }
+    /* ===== Scroll field (M3 Expressive): 120dp tall, neighbours cropped; tap the middle or the keyboard button to type ===== */
+    .sfd-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .sfd-row::before { content: ''; width: 48px; flex: 0 1 48px; }
+    .sfd { position: relative; height: 120px; width: 100px; flex: 0 0 auto;
+      border-radius: var(--md-sys-shape-corner-large-increased); overflow: hidden; background: rgb(var(--md-sys-color-surface-container-lowest)); transition: width var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
+    .sfd.m { width: 144px; }
+    .sfd.l { width: 184px; }
+    .sfd-s { user-select: none; -webkit-user-select: none; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+      scrollbar-width: none; outline: none; cursor: grab; touch-action: pan-y; padding: 33px 0; overflow-anchor: none; }
+    .sfd-s::-webkit-scrollbar { display: none; }
+    .sfd-s.free { scroll-snap-type: none; }
+    .sfd-s.drag { cursor: grabbing; }
+    .sfd-i { height: 54px; display: grid; place-items: center; scroll-snap-align: center;
+      font: 400 45px/54px 'Faculty Glyphic',serif; white-space: nowrap; color: rgb(var(--md-sys-color-outline)); transform: scale(0.76); }
+    .sfd-i.on { color: rgb(var(--md-sys-color-on-surface)); }
+    .sfd::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+      pointer-events: none; border: 0 solid rgb(var(--md-sys-color-harvest)); background: rgb(var(--md-sys-color-on-surface) / 0); transition: background 0.2s linear; }
+    .sfd:hover::after { background: rgb(var(--md-sys-color-on-surface) / 0.04); }
+    .sfd:has(.sfd-s:focus-visible)::after { border: 3px solid rgb(var(--md-sys-color-secondary)); }
+    .sfd.typing::after { border: 2px solid rgb(var(--md-sys-color-harvest)); }
+    .sfd.typing .sfd-s { visibility: hidden; }
+    .sfd-in { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; outline: 0; background: none;
+      text-align: center; padding: 0 8px; font: 400 45px/54px 'Faculty Glyphic',serif; color: rgb(var(--md-sys-color-harvest)); caret-color: currentColor; user-select: text; -webkit-user-select: text; }
+    .sfd-in.long,.sfd-i.long { font-size: 34px; }
+    .sfd-k { width: 48px; height: 48px; border: 0; background: none; color: inherit;
+      border-radius: 24px; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; }
+    .sfd-k:hover { background: rgb(var(--md-sys-color-on-harvest-container) / 0.08); }
+    .sfd-k[aria-pressed=true] { background: rgb(var(--md-sys-color-on-harvest-container) / 0.12); }
+    .sfd-k:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -2px; }
+    .sfd-k .material-symbols-outlined { font-size: 24px; }
     .hv-units { display: flex; margin-top: var(--app-space-12); }
     .hv .gb-toggle { border-color: rgb(var(--md-sys-color-outline)); color: rgb(var(--md-sys-color-on-harvest-container)); }
     .hv .gb-toggle[aria-pressed="true"] { background: rgb(var(--md-sys-color-harvest)); border-color: rgb(var(--md-sys-color-harvest)); color: rgb(var(--md-sys-color-on-harvest)); }
@@ -5228,11 +5249,146 @@
     }
     function qtyHold(e, idx, d) { let first = true; stepHold(e, () => { const r = qtyStep(idx, d, first); first = false; return r; }); }
 
+    const sfdCalm = matchMedia('(prefers-reduced-motion: reduce)');
+    const SFD_H = 54; // height of one value
+
+    // ===== Scroll field (M3 Expressive). scrollField(host, id).set({ values, value, size: ''|'m'|'l', label, desc, mode, clean(text), parse(text) → text | null, onChange(text) }) =====
+    function scrollField(host, id) {
+      host.innerHTML = `<div class="sfd"><div class="sfd-s" id="${id}" tabindex="0" role="spinbutton"></div>
+        <input class="sfd-in" type="text" autocomplete="off" hidden></div>
+        <button type="button" class="sfd-k" aria-pressed="false" aria-label="Escriure el número" title="Escriure el número"><span class="material-symbols-outlined" aria-hidden="true">keyboard</span></button>`;
+      const box = host.querySelector('.sfd'), sc = host.querySelector('.sfd-s'), inp = host.querySelector('.sfd-in'), kb = host.querySelector('.sfd-k');
+      let base = [], vals = [], cur = -1, goal = 0, raf = 0, typing = false, lit = [], cb = () => {}, parse, clean;
+
+      const atIdx = () => Math.max(0, Math.min(vals.length - 1, Math.round(sc.scrollTop / SFD_H)));
+      function paint() {
+        const p = sc.scrollTop / SFD_H, i = atIdx();
+        lit.forEach(e => { e.style.transform = ''; e.classList.remove('on'); });
+        lit = [];
+        for (let k = i - 1; k <= i + 1; k++) {
+          const e = sc.children[k]; if (!e) continue;
+          e.style.transform = `scale(${1 - .24 * Math.min(1, Math.abs(k - p))})`;
+          e.classList.toggle('on', k === i); lit.push(e);
+        }
+      }
+      function report(i) {
+        if (i === cur) return;
+        cur = i;
+        sc.setAttribute('aria-valuenow', parseFloat(vals[i].replace(',', '.')) || 0);
+        sc.setAttribute('aria-valuetext', vals[i] === '–' ? 'Sense quantitat' : vals[i]);
+        cb(vals[i]);
+      }
+      sc.addEventListener('scroll', () => { if (!sc.offsetHeight) return; paint(); if (!raf) goal = atIdx(); if (!typing) report(atIdx()); });
+      function stop() { cancelAnimationFrame(raf); raf = 0; sc.classList.remove('free'); }
+      function go(i, jump) {
+        goal = i = Math.max(0, Math.min(vals.length - 1, i));
+        cancelAnimationFrame(raf); raf = 0;
+        const a = sc.scrollTop, d = i * SFD_H - a;
+        if (jump || sfdCalm.matches || Math.abs(d) < 1) { sc.scrollTop = i * SFD_H; sc.classList.remove('free'); paint(); return; }
+        sc.classList.add('free');
+        const t0 = performance.now(), T = Math.min(650, 220 + Math.abs(d) * .5);
+        const f = t => {
+          const x = Math.min(1, Math.max(0, (t - t0) / T));
+          sc.scrollTop = a + d * (1 - (1 - x) ** 3);
+          if (x < 1) raf = requestAnimationFrame(f); else { sc.scrollTop = i * SFD_H; raf = 0; sc.classList.remove('free'); }
+        };
+        raf = requestAnimationFrame(f);
+      }
+      const num = v => v === '–' ? -1 : parseFloat(v.replace(',', '.'));
+      function build(v) { // an exact typed value that is not in the list gets its own place in it
+        vals = base.includes(v) ? base : [...base, v].sort((a, b) => num(a) - num(b));
+        sc.innerHTML = vals.map(x => `<div class="sfd-i${x.length > 5 ? ' long' : ''}" aria-hidden="true">${x}</div>`).join('');
+        lit = []; cur = -1; go(vals.indexOf(v), true); report(vals.indexOf(v));
+      }
+      function set(o) {
+        if (typing) endType(false);
+        ({ values: base, parse, clean, onChange: cb } = o);
+        box.classList.toggle('m', o.size === 'm'); box.classList.toggle('l', o.size === 'l');
+        sc.setAttribute('aria-label', o.label); inp.setAttribute('aria-label', o.label); inp.inputMode = o.mode;
+        sc.setAttribute('aria-describedby', o.desc); inp.setAttribute('aria-describedby', o.desc);
+        const n = base.map(num); sc.setAttribute('aria-valuemin', Math.max(0, n[0])); sc.setAttribute('aria-valuemax', n[n.length - 1]);
+        build(o.value);
+      }
+
+      // Typing
+      function startType(text) {
+        if (typing) return;
+        stop(); goal = atIdx(); go(goal, true); typing = true; box.classList.add('typing'); kb.setAttribute('aria-pressed', 'true');
+        inp.hidden = false; inp.value = text !== undefined ? clean(text) : vals[cur] === '–' ? '' : vals[cur];
+        inp.classList.toggle('long', inp.value.length > 5);
+        inp.focus({ preventScroll: true }); if (text === undefined) inp.select();
+      }
+      function endType(keep) {
+        if (!typing) return;
+        typing = false; box.classList.remove('typing'); kb.setAttribute('aria-pressed', 'false');
+        const old = vals[cur], v = keep ? parse(inp.value) : null; inp.hidden = true;
+        build(v === null ? old : v);
+      }
+      inp.addEventListener('input', () => { const c = clean(inp.value); if (c !== inp.value) inp.value = c; inp.classList.toggle('long', c.length > 5); });
+      inp.addEventListener('blur', () => endType(true));
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); endType(true); sc.focus({ preventScroll: true }); }
+        if (e.key === 'Escape') { e.preventDefault(); endType(false); sc.focus({ preventScroll: true }); }
+      });
+      kb.addEventListener('pointerdown', e => e.preventDefault()); // keeps the field focused, so the click can close it
+      kb.addEventListener('click', () => { if (typing) { endType(true); sc.focus({ preventScroll: true }); } else startType(); });
+
+      // Tap: middle → type, above / below → go there
+      let moved = false;
+      sc.addEventListener('click', e => {
+        if (moved) { moved = false; return; }
+        const y = e.clientY - sc.getBoundingClientRect().top;
+        if (y < 33) go(atIdx() - 1); else if (y > 87) go(atIdx() + 1); else startType();
+      });
+      sc.addEventListener('touchstart', stop, { passive: true });
+      sc.addEventListener('mousedown', e => { e.preventDefault(); sc.focus({ preventScroll: true }); }); // no text selection, which would scroll the field by itself
+      // Mouse drag (touch uses the native scroll)
+      sc.addEventListener('pointerdown', e => {
+        moved = false;
+        if (e.pointerType !== 'mouse' || e.button) return;
+        stop();
+        const y0 = e.clientY, s0 = sc.scrollTop; let ly = y0, lt = e.timeStamp, v = 0;
+        const mv = ev => {
+          if (!moved && Math.abs(ev.clientY - y0) < 4) return;
+          moved = true; sc.classList.add('free', 'drag');
+          const dt = ev.timeStamp - lt; if (dt > 0) v = .6 * (ly - ev.clientY) / dt + .4 * v;
+          ly = ev.clientY; lt = ev.timeStamp; sc.scrollTop = s0 + y0 - ev.clientY;
+        };
+        const up = ev => {
+          removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+          sc.classList.remove('drag');
+          if (!moved) return;
+          if (ev.timeStamp - lt > 80) v = 0;
+          go(Math.round((sc.scrollTop + v * 180) / SFD_H));
+        };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      });
+      // Wheel: one notch = one value; trackpads add up. At the ends the page scrolls as usual.
+      let acc = 0;
+      sc.addEventListener('wheel', e => {
+        if (e.ctrlKey) return;
+        const d = e.deltaMode ? e.deltaY * 33 : e.deltaY;
+        if ((d < 0 && goal <= 0) || (d > 0 && goal >= vals.length - 1)) { if (raf) e.preventDefault(); acc = 0; return; }
+        e.preventDefault();
+        let n = 0;
+        if (Math.abs(d) >= 50) { n = Math.sign(d); acc = 0; }
+        else { if (acc * d < 0) acc = 0; acc += d; n = Math.trunc(acc / 30); acc -= n * 30; }
+        if (n) go(goal + n);
+      }, { passive: false });
+      sc.addEventListener('keydown', e => {
+        const k = { ArrowDown: goal + 1, ArrowUp: goal - 1, PageDown: goal + 10, PageUp: goal - 10, Home: 0, End: vals.length - 1 }[e.key];
+        if (k !== undefined) { e.preventDefault(); go(k); }
+        else if (e.key === 'Enter') { e.preventDefault(); startType(); }
+        else if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); startType(e.key); }
+      });
+      return { set, commit: () => endType(true) };
+    }
+
     // ===== Harvest inside the card (H2, reworked in item 43): Collir → orange surface ripples out from the button over the
     // card body (the header stays), Collir becomes Cancel·la, the bin becomes Confirmar. A planting can be harvested many
     // times: each Confirmar adds an entry to crop.harvests and is saved at once (the other unsaved edits stay pending until
     // Desar). "Última collita", or picking / losing the last plants of a collita única, moves the planting to Historial.
-    // Panel (option A): one big control (plant stepper, or amount + unit for a collita repetida), the live result under it,
+    // Panel (option A): one big control (scroll field for the plants, or for the amount + unit of a collita repetida), the live result under it,
     // one chip row (date · Perdudes · Última collita), and the "Han produït" stepper when closing a collita repetida. =====
     let pmHarvest = {};
     const HV_UNITS = ['peces', 'kg', 'manats'];
@@ -5245,20 +5401,13 @@
     function hvBuild(idx) {
       const c = document.getElementById(`hv-c-${idx}`); if (!c) return;
       const st = pmHarvest[idx];
-      const enter = `onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); confirmHarvestInline(${idx}); }"`;
       const rb = (id, ic, label, fn) => `<button type="button" class="hv-rb" id="${id}" aria-label="${label}"
                 onpointerdown="stepHold(event, () => ${fn})" onclick="if (event.detail === 0) ${fn}"><span class="material-symbols-outlined" aria-hidden="true">${ic}</span></button>`;
       c.innerHTML = `
               <div class="hv-hero">
-                <div class="hv-step" id="hv-step-${idx}">
-                  ${rb(`hv-minus-${idx}`, 'remove', 'Una menys', `hvStep(${idx}, -1)`)}
-                  <input id="hv-n-${idx}" class="hv-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="hv-sup-${idx}"
-                    oninput="hvNInput(${idx}, this)" onblur="hvPaint(${idx})" ${enter}>
-                  ${rb(`hv-plus-${idx}`, 'add', 'Una més', `hvStep(${idx}, 1)`)}
-                </div>
+                <div class="hv-step sfd-row" id="hv-step-${idx}"></div>
                 <div class="hv-amt" id="hv-amt-${idx}">
-                  <label class="hv-amt-f"><input id="hv-a-${idx}" class="hv-num hv-amt-in" type="text" inputmode="decimal" autocomplete="off" placeholder="0"
-                    aria-label="Quantitat collida (opcional)" aria-describedby="hv-sup-${idx}" oninput="hvAInput(${idx}, this)" ${enter}><span class="hv-amt-u" id="hv-au-${idx}" aria-hidden="true"></span></label>
+                  <div class="sfd-row" id="hv-af-${idx}"></div>
                   <div class="std-group gb-connected hv-units" id="hv-units-${idx}" role="group" aria-label="Unitat">${HV_UNITS.map(u =>
                     `<button type="button" class="gb gb-toggle" data-u="${u}" aria-pressed="${u === st.unit}" onclick="hvUnit(${idx}, '${u}')">${u}</button>`).join('')}</div>
                 </div>
@@ -5283,6 +5432,8 @@
                 <span class="hv-prod-of" id="hv-pof-${idx}"></span>
               </div>
               <p class="hv-note" id="hv-note-${idx}" hidden></p>`;
+      st.nField = scrollField(document.getElementById(`hv-step-${idx}`), `hv-n-${idx}`);
+      st.aField = scrollField(document.getElementById(`hv-af-${idx}`), `hv-a-${idx}`);
     }
     // What Confirmar would do right now (shared by the panel and by Confirmar)
     function hvPlan(crop, st) {
@@ -5308,11 +5459,7 @@
       $('hv-step').hidden = !p.counted;
       $('hv-amt').hidden = p.ll || !p.rep || p.lost;
       $('hv-llh').hidden = !p.ll;
-      const ni = $('hv-n');
-      if (ni && document.activeElement !== ni) ni.value = st.n;
-      if (ni) ni.setAttribute('aria-label', p.lost ? 'Plantes perdudes' : 'Plantes collides');
-      setOff($('hv-minus'), st.n <= 1); setOff($('hv-plus'), st.n >= p.left);
-      $('hv-au').textContent = st.unit;
+      hvFields(idx, p);
       document.querySelectorAll(`#hv-units-${idx} .gb`).forEach(b => b.setAttribute('aria-pressed', b.dataset.u === st.unit));
       const units = $('hv-units');
       if (units && !$('hv-amt').hidden && !units.dataset.ready) { units.dataset.ready = '1'; initStdGroup(units); }
@@ -5361,32 +5508,43 @@
       const x = parseFloat(hv.style.getPropertyValue('--hv-x')) || 60, y = parseFloat(hv.style.getPropertyValue('--hv-y')) || h;
       hv.style.setProperty('--hv-r', (Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 8) + 'px');
     }
-    function hvStep(idx, d) {
-      const st = pmHarvest[idx], crop = currentCropsWorkingCopy[idx]; if (!st || !crop) return false;
-      const next = Math.max(1, Math.min(hvLeft(crop), st.n + d));
-      if (next === st.n) return false;
-      st.n = next;
-      const inp = document.getElementById(`hv-n-${idx}`); if (inp) inp.value = next; // also while the field has focus
-      hvPaint(idx); return true;
+    // Fills the visible scroll field when its list changes: plants 1…left (picked or lost), or the amount in the chosen unit
+    // (kg every 0,5; peces and manats every 1; "–" = no amount). Exact amounts are typed. Must run while the field is visible.
+    function hvFields(idx, p) {
+      const st = pmHarvest[idx], live = fn => v => { if (pmHarvest[idx] === st) { fn(v); hvPaint(idx); } };
+      if (p.counted) {
+        st.aList = ''; // a hidden field loses its scroll position: fill it again when it comes back
+        const list = `${p.lost}|${p.left}`; if (st.nList === list) return;
+        st.nList = list;
+        st.nField.set({
+          values: Array.from({ length: Math.max(1, p.left) }, (_, i) => String(i + 1)), value: String(st.n),
+          size: p.left > 999 ? 'l' : p.left > 99 ? 'm' : '', label: p.lost ? 'Plantes perdudes' : 'Plantes collides', desc: `hv-sup-${idx}`, mode: 'numeric',
+          clean: t => t.replace(/\D/g, '').slice(0, 4), parse: t => t === '' ? null : String(Math.max(1, Math.min(p.left, +t))),
+          onChange: live(v => { st.n = +v; })
+        });
+      } else if (p.rep && !p.ll) {
+        st.nList = '';
+        if (st.aList === st.unit) return;
+        st.aList = st.unit;
+        const kg = st.unit === 'kg';
+        st.aField.set({
+          values: ['–', ...Array.from({ length: kg ? 200 : 999 }, (_, i) => String((i + 1) * (kg ? 0.5 : 1)).replace('.', ','))], value: st.amt || '–',
+          size: 'l', label: 'Quantitat collida (opcional)', desc: `hv-sup-${idx}`, mode: 'decimal',
+          clean: hvAmtClean, parse: t => { const a = hvAmt(t); return a ? String(a).replace('.', ',') : '–'; },
+          onChange: live(v => { st.amt = v === '–' ? '' : v; })
+        });
+      }
     }
-    function hvNInput(idx, el) {
-      const st = pmHarvest[idx]; if (!st) return;
-      const digits = el.value.replace(/\D/g, '').slice(0, 4);
-      if (digits !== el.value) el.value = digits;
-      if (digits !== '') { st.n = parseInt(digits, 10); hvPaint(idx); }
-    }
-    function hvAInput(idx, el) {
-      const st = pmHarvest[idx]; if (!st) return;
-      let v = el.value.replace(/\./g, ',').replace(/[^\d,]/g, '');
-      const i = v.indexOf(',');
-      if (i >= 0) v = v.slice(0, i).slice(0, 4) + ',' + v.slice(i + 1).replace(/,/g, '').slice(0, 2); else v = v.slice(0, 4);
-      if (v !== el.value) el.value = v;
-      st.amt = v;
+    // Up to 4 digits and 2 decimals, with a comma
+    function hvAmtClean(t) {
+      const v = t.replace(/\./g, ',').replace(/[^\d,]/g, ''), i = v.indexOf(',');
+      return i >= 0 ? v.slice(0, i).slice(0, 4) + ',' + v.slice(i + 1).replace(/,/g, '').slice(0, 2) : v.slice(0, 4);
     }
     const hvAmt = s => { const v = parseFloat(String(s || '').replace(',', '.')); return v > 0 ? Math.round(v * 100) / 100 : 0; };
-    function hvUnit(idx, u) { const st = pmHarvest[idx]; if (!st) return; st.unit = u; hvPaint(idx); }
+    function hvUnit(idx, u) { const st = pmHarvest[idx]; if (!st) return; st.aField.commit(); st.unit = u; hvPaint(idx); }
     function hvMode(idx) {
       const st = pmHarvest[idx]; if (!st) return;
+      st.nField.commit(); st.aField.commit();
       st.mode = st.mode === 'lost' ? 'h' : 'lost'; st.n = 1;
       hvPaint(idx);
     }
@@ -5488,6 +5646,7 @@
     function confirmHarvestInline(idx) {
       const crop = currentCropsWorkingCopy[idx], st = pmHarvest[idx];
       if (!crop || !st) return;
+      st.nField.commit(); st.aField.commit(); // a number still being typed counts (iOS doesn't blur the field when a button is tapped)
       const p = hvPlan(crop, st);
       const entry = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: st.date, kind: p.lost ? 'lost' : 'h' };
       if (p.counted) entry.plants = p.n;
