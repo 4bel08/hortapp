@@ -2195,15 +2195,19 @@
     /* "Millors mesos" view (item 31): the grid's cards hold a wrapping row of plant pills instead of heatmap
        bands — same card shell (.cal-card/.cal-label) as Visió general, just different content underneath. */
     .cal-best-body { padding: 10px; display: flex; }
-    .cal-best-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    /* Phones: one month per row, so the pills ("Tomàquet 10 setm") are never cut off by a half-width card */
+    .cal-best-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 0; min-width: 0; }
+    /* Phones: one month per row, so most pills fit on one line */
     @media (max-width: 639.98px) { .cal-grid:has(.cal-best-body) { grid-template-columns: minmax(0, 1fr); } }
     .cal-best-empty { margin: 0; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .cal-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
-      border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-label-large); white-space: nowrap;
+    /* A pill is never wider than its card (the card clips its overflow): when the text doesn't fit, the pill grows
+       taller instead. The weeks drop under the name first, then the name itself wraps. */
+    .cal-pill { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; max-width: 100%; min-height: 28px; padding: 4px 10px;
+      border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-label-large);
       background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
     .cal-pill-emoji { font-size: 16px; line-height: 1; flex-shrink: 0; }
-    .cal-pill-dur { opacity: .72; font: var(--md-sys-typescale-label-medium); }
+    .cal-pill-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; text-align: start; }
+    .cal-pill-name { min-width: 0; overflow-wrap: anywhere; }
+    .cal-pill-dur { white-space: nowrap; opacity: .72; font: var(--md-sys-typescale-label-medium); }
     /* Entrance (item 30): the same spring rise-in Resum uses (.enter-rise), month cards 40ms apart; the tiles come in
        with their card (no per-tile animation, which is also what made the opening feel laggy). */
     /* .cal-card uses `all: unset`, which (coming later than .enter-rise) wiped the animation, so the Resum animation is
@@ -2231,8 +2235,10 @@
     .ci-av { font-size: 28px; } /* .rc-av reused verbatim (cookie-ring avatar) */
     .ci-name { font: var(--md-sys-typescale-title-large); min-width: 0; overflow-wrap: anywhere; }
     .ci-chips { display: flex; flex-wrap: wrap; gap: var(--app-space-8); }
-    .ci-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 10px;
-      border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-label-large); white-space: nowrap; }
+    /* Same rule as .cal-pill: a long month list ("Març–Maig i Setembre…") wraps inside its chip instead of overflowing */
+    .ci-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; max-width: 100%; min-height: 28px; padding: 4px 12px 4px 10px;
+      border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-label-large); }
+    .ci-chips > .sx { box-sizing: border-box; max-width: 100%; height: auto; min-height: 28px; padding-block: 4px; white-space: normal; }
     .ci-chip .material-symbols-outlined { font-size: 18px; }
     .ci-chip-p { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
     .ci-chip-h { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
@@ -7481,12 +7487,14 @@
       monthLists.forEach(list => list.sort((a, b) => b.score - a.score));
       return monthLists;
     }
+    // The weeks are shown in the month dialog, not on the pills. Llavors months have no dialog, so their pills keep them.
     function calFillBestBodies(monthLists) {
+      const showDur = calIsLl();
       monthLists.forEach((list, mi) => {
         const body = calBestCardEls && calBestCardEls[mi];
         if (!body) return;
         body.innerHTML = list.length
-          ? `<div class="cal-best-pills">${list.map(p => `<span class="cal-pill"><span class="cal-pill-emoji" aria-hidden="true">${p.emoji}</span><span class="cal-pill-name">${escHtml(p.name)}</span>${p.duration !== null ? `<span class="cal-pill-dur">${p.duration} setm</span>` : ''}</span>`).join('')}</div>`
+          ? `<div class="cal-best-pills">${list.map(p => `<span class="cal-pill"><span class="cal-pill-emoji" aria-hidden="true">${p.emoji}</span><span class="cal-pill-text"><span class="cal-pill-name">${escHtml(p.name)}</span>${showDur && p.duration !== null ? `<span class="cal-pill-dur">${p.duration} setm</span>` : ''}</span></span>`).join('')}</div>`
           : `<p class="cal-best-empty">Cap planta</p>`;
       });
     }
@@ -7719,7 +7727,9 @@
           return p > 0 ? Math.round((h / p) * 100) : null;
         }).filter(v => v !== null);
         const succ = succVals.length ? Math.round(succVals.reduce((a, c) => a + c, 0) / succVals.length) : null;
-        return { name, avgQty, succ, emoji: catEmoji(name) };
+        const durs = entries.filter(e => e.it.plantDate && e.it.harvestDate).map(e => (new Date(e.it.harvestDate) - new Date(e.it.plantDate)) / (7 * 86400000)).filter(v => v >= 0);
+        const duration = durs.length ? Math.round(durs.reduce((a, c) => a + c, 0) / durs.length) : null;
+        return { name, avgQty, succ, duration, emoji: catEmoji(name) };
       }).sort((a, b) => (b.avgQty || 0) - (a.avgQty || 0));
     }
 
@@ -7732,7 +7742,7 @@
         ? rows.map(r => `<div class="cm-row">
             <span class="cm-av" aria-hidden="true">${r.emoji}</span>
             <div class="cm-text"><span class="cm-name">${escHtml(r.name)}</span>
-              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana` : 'Sense dades recents'}</span></div>
+              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana` : 'Sense dades recents'}${r.duration !== null ? ` · ${r.duration} setm.` : ''}</span></div>
             ${r.succ !== null ? successChip(r.succ) : ''}
           </div>`).join('')
         : `<p class="cm-empty">Cap planta plantada aquest mes${filtered ? ' amb aquest filtre' : ''}.</p>`;
