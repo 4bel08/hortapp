@@ -1008,6 +1008,24 @@
     }
     .grid-scroll { scrollbar-width: none; }
     .grid-scroll::-webkit-scrollbar { display: none; }
+    /* Plànol scrollbar, only with a mouse or trackpad: fades in while hovering a garden that is wider than the window.
+       It sits just under the garden, in the gap that is already there (the negative margin keeps the layout still).
+       A sibling of .grid-scroll, so the edge fades don't cut its ends. Markup and behaviour: initGardenBars. */
+    .gsb { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .gsb.can { display: flex; align-items: center; position: relative; z-index: 1; height: 20px; margin: 0 24px -20px; flex-shrink: 0;
+        opacity: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none;
+        transition: opacity var(--md-sys-motion-duration-medium2) linear var(--md-sys-motion-duration-short4); }
+      .grid-scroll:hover ~ .gsb, .gsb:hover, .gsb.drag { opacity: 1; pointer-events: auto; transition: opacity var(--md-sys-motion-duration-short3) linear; }
+      .gsb-track { flex: 1; min-width: 0; height: 6px; border-radius: var(--md-sys-shape-corner-full);
+        background: rgb(var(--md-sys-color-surface-container-high));
+        transition: height var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
+      .gsb-thumb { height: 100%; border-radius: inherit; background: rgb(var(--md-sys-color-outline) / 0.55);
+        transition: background-color var(--md-sys-motion-duration-short4) linear; }
+      .gsb:hover .gsb-track, .gsb.drag .gsb-track { height: 10px; }
+      .gsb:hover .gsb-thumb, .gsb.drag .gsb-thumb { background: rgb(var(--md-sys-color-outline)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .gsb.can, .gsb-track, .gsb-thumb { transition: none !important; } }
     @keyframes grid-edge-fade {
       0%   { --fade-l: 0px;         --fade-r: var(--fade); }
       10%  { --fade-l: var(--fade); }
@@ -2857,6 +2875,7 @@
             <!-- Cells generated dynamically via JS -->
           </div>
         </div>
+        <div class="gsb" aria-hidden="true"><div class="gsb-track"><div class="gsb-thumb"></div></div></div>
       </div>
 
       <!-- Second plànol: same behaviour, its own columns and paths; its first 3 columns are only 2 rows tall -->
@@ -2873,6 +2892,7 @@
             <!-- Cells generated dynamically via JS -->
           </div>
         </div>
+        <div class="gsb" aria-hidden="true"><div class="gsb-track"><div class="gsb-thumb"></div></div></div>
       </div>
       </div>
 
@@ -4430,6 +4450,58 @@
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
       if (typeof calFtbLastY !== 'undefined') calFtbLastY = 0;
+    }
+
+    // Plànol scrollbars (mouse/trackpad only, see .gsb): drag the thumb, or click the track to go there
+    function initGardenBars() {
+      document.querySelectorAll('.gsb').forEach(bar => {
+        const sc = bar.parentElement.querySelector('.grid-scroll');
+        const track = bar.querySelector('.gsb-track'), thumb = bar.querySelector('.gsb-thumb');
+        let max = 0, room = 0; // px the garden can scroll, px the thumb can travel
+        const place = () => { thumb.style.transform = `translateX(${max > 0 ? sc.scrollLeft / max * room : 0}px)`; };
+        const measure = () => {
+          max = sc.scrollWidth - sc.clientWidth;
+          bar.classList.toggle('can', max > 1);
+          const w = track.clientWidth, tw = Math.min(w, Math.max(48, w * sc.clientWidth / sc.scrollWidth));
+          room = w - tw;
+          thumb.style.width = tw + 'px';
+          place();
+        };
+        sc.addEventListener('scroll', place, { passive: true });
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(measure);
+          [sc, sc.querySelector('.garden'), track].forEach(el => ro.observe(el));
+        } else window.addEventListener('resize', measure);
+        measure();
+
+        bar.addEventListener('pointerdown', e => {
+          if (e.button !== 0 || room <= 0) return;
+          e.preventDefault();
+          const t = thumb.getBoundingClientRect();
+          if (e.clientX < t.left || e.clientX > t.right) {
+            const x = e.clientX - track.getBoundingClientRect().left - t.width / 2;
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            sc.scrollTo({ left: x / room * max, behavior: calm ? 'instant' : 'smooth' });
+            return;
+          }
+          const x0 = e.clientX, s0 = sc.scrollLeft;
+          const move = ev => { if (room > 0) sc.scrollLeft = s0 + (ev.clientX - x0) / room * max; };
+          const end = () => {
+            bar.classList.remove('drag');
+            bar.removeEventListener('pointermove', move);
+            bar.removeEventListener('lostpointercapture', end);
+          };
+          bar.setPointerCapture(e.pointerId); // released by the browser on pointerup / pointercancel
+          bar.classList.add('drag');
+          bar.addEventListener('pointermove', move);
+          bar.addEventListener('lostpointercapture', end);
+        });
+        // Sideways wheel / trackpad over the bar scrolls the garden too; vertical keeps scrolling the page
+        bar.addEventListener('wheel', e => {
+          const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+          if (dx) { e.preventDefault(); sc.scrollLeft += dx; }
+        }, { passive: false });
+      });
     }
 
     function addColumn(g) {
@@ -8840,6 +8912,7 @@
         }
       } catch (e) { console.warn('view param', e); }
       if (typeof syncNativeWidget === 'function') syncNativeWidget();
+      initGardenBars();
     });
 
     // Text fields match :focus-visible on touch too, so their focus ring follows the last input used: Tab shows it, a tap hides it
