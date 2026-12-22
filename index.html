@@ -2763,11 +2763,63 @@
     #sync-modal .sy-x { border-radius: var(--app-btn-r48);
       transition: background-color var(--md-sys-motion-duration-short4) linear, border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
     #sync-modal .sy-x:active { border-radius: var(--md-sys-shape-corner-medium); }
-    .sy-x { margin: -4px -8px -4px 0; align-self: flex-start; } /* X sits in the top-right corner, like the plant editor */
-    .sy-foot { justify-content: flex-end; align-items: center; gap: 8px; }
-    .sy-foot-l { display: flex; gap: 8px; min-width: 0; }
-    @media (max-width: 400px) { .sy-foot { padding-left: 16px; padding-right: 16px; } .sy-foot-l .material-symbols-outlined { display: none; } }
-    .sy-sec + .sy-sec { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgb(var(--md-sys-color-outline-variant)); }
+    .sy-x { margin: -10px -12px -4px 0; align-self: flex-start; } /* top-right corner, same distances as the plant editor's X */
+    /* Two equal 56dp buttons side by side (Exportar | Importar, Cancel·lar | Substituir) */
+    .sy-foot { gap: 8px; }
+    .sy-foot > .sy-btn-l { flex: 1 1 0; min-width: 0; height: 56px; padding: 0 12px; border-radius: 28px; font: var(--md-sys-typescale-title-medium); }
+    .sy-foot > .sy-btn-l:active { border-radius: var(--md-sys-shape-corner-medium); }
+    .sy-foot > .sy-btn-l .material-symbols-outlined { font-size: 24px; }
+    /* Phones: Sincronització and the import warning are full-screen dialogs, like the plant editor (same surface and 840px limit) */
+    @media (max-width: 839.98px) {
+      #sync-modal, #import-modal { padding: 0; place-items: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+      :is(#sync-modal, #import-modal) .hn-dlg { width: 100%; min-width: 0; height: 100%; max-height: none; border-radius: 0; box-shadow: none; background: rgb(var(--md-sys-color-surface));
+        padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; transform: translateY(48px); }
+      :is(#sync-modal, #import-modal).open .hn-dlg { transform: none; }
+      /* X first, top left, like Editar secció and Nova planta */
+      #sync-modal .hn-head { justify-content: flex-start; align-items: flex-start; gap: 8px; padding: 8px 16px 16px 4px; }
+      #sync-modal .sy-x { order: -1; margin: 0; }
+      #sync-modal .hn-titles { padding-top: 4px; }
+      :is(#sync-modal, #import-modal) .hn-body { --pc-bg: var(--md-sys-color-surface); --field-fill: var(--md-sys-color-surface-container-high); }
+    }
+    @media (min-width: 840px) { :is(#sync-modal, #import-modal) .hn-dlg { height: min(calc(100dvh - 48px), 720px); max-height: none; } } /* same size, so the warning covers Sincronització exactly */
+    #sync-modal .hn-head { justify-content: space-between; }
+    #sync-modal .hn-title { font: var(--md-sys-typescale-headline-large); }
+    .sy-h { margin: 0 0 4px; font: var(--md-sys-typescale-headline-small); }
+    .sy-wave { margin: 24px 0; }
+    /* Connected: the garden's code in a pill, like the big number on Resum */
+    .sy-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 32px; margin-bottom: 16px; text-align: center;
+      border-radius: 96px; background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
+    .sy-hero-l { font: var(--md-sys-typescale-title-small); }
+    .sy-hero .sy-btn { margin-top: 8px; }
+    /* Not connected: create / join as two cards */
+    .sy-card { padding: 24px; border-radius: var(--md-sys-shape-corner-extra-large); }
+    .sy-card + .sy-card { margin-top: 8px; }
+    .sy-card-new { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
+    .sy-card-new .sy-p { color: inherit; }
+    .sy-card-join { background: rgb(var(--md-sys-color-surface-container-highest)); --field-fill: var(--md-sys-color-surface-container-lowest); }
+    /* Import warning: the whole dialog is error-container, so it can't be taken for an ordinary page */
+    #import-modal .hn-dlg { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
+    .im-body { --pc-bg: var(--md-sys-color-error-container); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 32px 24px 16px; }
+    .im-body::before, .im-body::after { content: ''; flex: 1 0 0; } /* centred while it fits, scrolls from the top when it doesn't */
+    .im-body > * { flex-shrink: 0; }
+    .im-av { width: 128px; height: 128px; }
+    .im-av::before { background: rgb(var(--md-sys-color-error)); }
+    .im-av .material-symbols-outlined { font-size: 64px; color: rgb(var(--md-sys-color-on-error)); }
+    .hn.open .im-av { animation: im-pop var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop) both; }
+    @keyframes im-pop { from { transform: scale(0.5) rotate(-40deg); } }
+    .im-title { margin: 8px 0 0; font: var(--md-sys-typescale-display-small); text-wrap: balance; }
+    .im-file { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 0 0 4px; font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; }
+    .im-file .material-symbols-outlined { font-size: 20px; }
+    .im-p { margin: 0; max-width: 44ch; font: var(--md-sys-typescale-body-large); text-wrap: pretty; }
+    .im-nb { white-space: nowrap; }
+    #import-modal .im-line { background: none; color: inherit; border: 1px solid currentColor; }
+    #im-export { margin-top: 8px; }
+    .im-ok { background: rgb(var(--md-sys-color-error)); color: rgb(var(--md-sys-color-on-error)); }
+    .im-ok:hover { box-shadow: var(--md-sys-elevation-level1); }
+    #import-modal button:focus-visible { outline-color: currentColor; }
+    #import-modal .im-ok:focus-visible { outline-color: rgb(var(--md-sys-color-on-error-container)); }
+    @media (max-height: 480px) { .im-av { width: 72px; height: 72px; } .im-av .material-symbols-outlined { font-size: 36px; } .im-body { padding-top: 16px; } .im-title { font: var(--md-sys-typescale-headline-medium); } }
+    @media (prefers-reduced-motion: reduce) { .hn.open .im-av { animation: none; } }
     /* Dialog buttons: built like the cell dialog's buttons (Collir / Desar): 40dp, radius = half the height with the gentle spring
        morph to the pressed shape, hover = 8% state layer (no elevation shadow), press = ripple */
     .sy-btn { border: 1px solid transparent; border-radius: var(--app-btn-r40);
@@ -2784,9 +2836,7 @@
     .sy-btn.pm-btn-outlined:hover { background: none; }
     .sy-btn.sy-btn-err { border-color: transparent; }
     .sy-p { margin: 0 0 12px; font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .sy-code { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; margin-bottom: 12px;
-      border-radius: var(--md-sys-shape-corner-large); background: rgb(var(--md-sys-color-surface-container-highest)); }
-    .sy-code-txt { flex: 1; min-width: 0; font: var(--md-sys-typescale-headline-small); letter-spacing: 0.14em; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
+    .sy-code-txt { font: var(--md-sys-typescale-display-small); letter-spacing: 0.06em; white-space: nowrap; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
     .sy-btn-tonal { background: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
     .sy-btn-err { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
     /* Code field: the app's filled field (.of-field), label rests inside while empty */
@@ -3357,7 +3407,6 @@
     <div class="hn-scrim" id="sy-scrim"></div>
     <section class="hn-dlg" id="sy-dlg" role="dialog" aria-modal="true" aria-labelledby="sy-title" aria-describedby="sy-sub" tabindex="-1">
       <header class="hn-head">
-        <span class="hn-avatar" aria-hidden="true"><span class="material-symbols-outlined">cloud_sync</span></span>
         <div class="hn-titles">
           <h3 class="hn-title" id="sy-title">Sincronització</h3>
           <p class="hn-sub" id="sy-sub"></p>
@@ -3366,10 +3415,27 @@
       </header>
       <div class="hn-body" id="sy-body"></div>
       <footer class="hn-foot sy-foot">
-        <div class="sy-foot-l">
-          <button type="button" onclick="exportData()" class="pm-btn sy-btn sy-btn-tonal" id="sy-export"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar</button>
-          <button type="button" onclick="triggerImport()" class="pm-btn sy-btn sy-btn-tonal" id="sy-import"><span class="material-symbols-outlined" aria-hidden="true">upload</span>Importar</button>
-        </div>
+        <button type="button" onclick="exportData()" class="pm-btn sy-btn sy-btn-tonal sy-btn-l" id="sy-export"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar</button>
+        <button type="button" onclick="triggerImport()" class="pm-btn sy-btn sy-btn-tonal sy-btn-l" id="sy-import"><span class="material-symbols-outlined" aria-hidden="true">upload</span>Importar</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Import confirmation: same chrome as the other .hn dialogs, opens on top of the sync dialog -->
+  <div id="import-modal" class="hn" inert>
+    <div class="hn-scrim" id="im-scrim"></div>
+    <section class="hn-dlg" role="alertdialog" aria-modal="true" aria-labelledby="im-title" aria-describedby="im-text im-undo" tabindex="-1">
+      <div class="hn-body im-body" id="im-body">
+        <span class="es-av im-av" aria-hidden="true"><span class="material-symbols-outlined">warning</span></span>
+        <h3 class="im-title" id="im-title">Vols <span class="im-nb">substituir-ho</span> tot?</h3>
+        <p class="im-file"><span class="material-symbols-outlined" aria-hidden="true">draft</span><span id="im-sub"></span></p>
+        <p class="im-p" id="im-text"></p>
+        <p class="im-p" id="im-undo"><b>No es pot desfer.</b> Si vols conservar les dades actuals, exporta-les abans.</p>
+        <button type="button" class="pm-btn sy-btn im-line" id="im-export" onclick="exportData()"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar les dades actuals</button>
+      </div>
+      <footer class="hn-foot sy-foot">
+        <button type="button" class="pm-btn sy-btn sy-btn-l im-line" id="im-cancel" onclick="closeImportDialog(false)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</button>
+        <button type="button" class="pm-btn sy-btn sy-btn-l im-ok" id="im-ok" onclick="closeImportDialog(true)"><span class="material-symbols-outlined" aria-hidden="true">check</span>Substituir</button>
       </footer>
     </section>
   </div>
@@ -4073,7 +4139,6 @@
       // Older app versions read customPlants: keep it in step with the catalogue (every name that isn't a preset)
       if (Array.isArray(appData.plants)) appData.customPlants = appData.plants.map(p => p.name).filter(n => !PRESET_PLANTS.includes(n));
       localStorage.setItem('allotment_data_v10', JSON.stringify(appData));
-      if (typeof syncNativeWidget === 'function') syncNativeWidget();
     }
 
 
@@ -4132,36 +4197,6 @@
       return out;
     }
 
-    function syncNativeWidget() {
-      if (!window.AndroidBridge) return;
-      try {
-        let total = 0;
-        const catCounts = {};
-        if (Array.isArray(CATS)) CATS.forEach(c => { catCounts[c.id] = 0; });
-        Object.values(appData.cellSides || {}).forEach(list => {
-          (list || []).forEach(crop => {
-            if (!crop || !crop.plantName || isLl(crop)) return;
-            const qty = parseInt(crop.plantQty, 10) || 1;
-            total += qty;
-            const catId = (typeof catOf === 'function' ? catOf(crop.plantName) : '') || 'none';
-            catCounts[catId] = (catCounts[catId] || 0) + qty;
-          });
-        });
-        const categories = (Array.isArray(CATS) ? CATS : []).map(c => ({
-          id: c.id,
-          label: c.label,
-          icon: c.icon,
-          count: catCounts[c.id] || 0,
-          pct: total > 0 ? Math.round(((catCounts[c.id] || 0) / total) * 100) : 0
-        })).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
-
-        if (typeof window.AndroidBridge.updateWidgetData === 'function') {
-          window.AndroidBridge.updateWidgetData(JSON.stringify({ total, categories }));
-        }
-      } catch (err) {
-        console.warn('syncNativeWidget error', err);
-      }
-    }
     function getPlantCategory(name) {
       const n = ' ' + normTxt(name).replace(/[^a-z0-9]+/g, ' ') + ' ';
       if (/ (coliflor|broquil|brocoli|brocol|carxof|romanesc)/.test(n)) return 'flor';
@@ -8326,7 +8361,7 @@
       document.querySelectorAll('.dl-arrow').forEach(a => { a.classList.remove('dl-anim'); void a.getBoundingClientRect(); a.classList.add('dl-anim'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('dl-anim'), 750); });
       const filtered = historyFiltered(true); // unit harvests and llavors, same filters as the list
 
-      let csvContent = "data:text/csv;charset=utf-8,";
+      let csvContent = "";
 
       // Always one row per harvest (the complete dataset), filtered like the list
       csvContent += "Hortalissa,Qtat Plantada,Data Plantacio,Data Recolleccio,Qtat Recollectada,Exit (%),Notes,Categoria,Tipus,Collites,Ultima Collita,Quantitat Collida,Estat\n"; // new columns go last so the older ones keep their positions
@@ -8354,46 +8389,99 @@
         csvContent += row.join(",") + "\n";
       });
 
-      const encodedUri = encodeURI(csvContent);
+      const url = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" })); // a data: link would end at the first "#"
       const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
+      link.setAttribute("href", url);
       link.setAttribute("download", `historial_hort_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       alertBox("Historial exportat a CSV correctament!");
     }
 
+    // Importing replaces everything (on a shared hort, for every device), so a valid file is only applied after confirming.
     function importData(event) {
+      const input = event.target, file = input.files[0];
+      if (!file) return;
       const fileReader = new FileReader();
-      if (event.target.files[0]) {
-        fileReader.readAsText(event.target.files[0], "UTF-8");
-        fileReader.onload = (e) => {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            if (parsed && parsed.cellSides) {
-              appData = parsed;
-              cols = appData.cols || 8;
-              cols2 = appData.cols2 || 8;
-              if (!Array.isArray(appData.paths2)) appData.paths2 = [];
-              if (!appData.customPlants) appData.customPlants = [];
-              if (!Array.isArray(appData.paths)) appData.paths = []; // older exports: every path walkable
-              if (!appData.history) appData.history = [];
-              migrateBeds(); // files from before item 42: row keys merged into long beds
-              catEnsure(); // files without "plants": catalogue built from presets, customPlants and the names in use
-              saveData();
-              if (currentView === 'plants') renderPlanter();
-              renderGrid();
-              alertBox("Dades importades correctament!");
-            } else {
-              alertBox("El fitxer no té un format vàlid.");
-            }
-          } catch (err) {
-            alertBox("Error al llegir el fitxer JSON.");
-          }
-        };
+      fileReader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.cellSides) openImportDialog(parsed, file.name);
+          else alertBox("El fitxer no té un format vàlid.");
+        } catch (err) {
+          alertBox("Error al llegir el fitxer JSON.");
+        }
+      };
+      fileReader.readAsText(file, "UTF-8");
+      input.value = ''; // so the same file can be chosen again after cancelling
+    }
+    function applyImport(parsed) {
+      try {
+        appData = parsed;
+        cols = appData.cols || 8;
+        cols2 = appData.cols2 || 8;
+        if (!Array.isArray(appData.paths2)) appData.paths2 = [];
+        if (!appData.customPlants) appData.customPlants = [];
+        if (!Array.isArray(appData.paths)) appData.paths = []; // older exports: every path walkable
+        if (!appData.history) appData.history = [];
+        migrateBeds(); // files from before item 42: row keys merged into long beds
+        catEnsure(); // files without "plants": catalogue built from presets, customPlants and the names in use
+        saveData();
+        renderGrid();
+        if (currentView === 'plants') renderPlanter();
+        else if (currentView === 'summary') renderSummaryView();
+        else if (currentView === 'history') renderHistoryTable();
+        else if (currentView === 'calendar') calRender();
+        alertBox("Dades importades correctament!");
+      } catch (err) {
+        alertBox("Error al llegir el fitxer JSON.");
       }
     }
+
+    // ---- Import confirmation (same chrome as the other .hn dialogs; opens on top of the sync dialog) ----
+    let imData = null, imInerted = [], imReturnFocus = null;
+    function openImportDialog(parsed, fileName) {
+      const m = document.getElementById('import-modal');
+      const shared = !!HortSync.code;
+      imData = parsed;
+      document.getElementById('im-sub').textContent = fileName;
+      document.getElementById('im-text').textContent = shared
+        ? "Aquest hort és compartit. El fitxer substituirà totes les dades per a tothom, a tots els dispositius connectats: plànol, historial i planter."
+        : "El fitxer substituirà totes les dades de l'hort en aquest dispositiu: plànol, historial i planter.";
+      imReturnFocus = document.getElementById('sy-import');
+      imInerted = [...document.body.children].filter(el => el !== m && el.id !== 'snackbar-host' && el.tagName !== 'SCRIPT' && !el.inert);
+      imInerted.forEach(el => { el.inert = true; });
+      document.documentElement.classList.add('hn-lock');
+      m.inert = false; m.classList.add('open');
+      setTimeout(() => document.getElementById('im-cancel').focus({ preventScroll: true }), 30);
+    }
+    function closeImportDialog(confirmed) {
+      const m = document.getElementById('import-modal');
+      if (!m.classList.contains('open')) return;
+      const data = imData; imData = null;
+      m.classList.remove('open'); m.inert = true;
+      imInerted.forEach(el => { el.inert = false; }); imInerted = [];
+      if (!syIsOpen()) document.documentElement.classList.remove('hn-lock');
+      if (imReturnFocus) imReturnFocus.focus({ preventScroll: true });
+      if (confirmed) applyImport(data);
+    }
+    (function initImportDialog() {
+      const m = document.getElementById('import-modal'), scrim = document.getElementById('im-scrim');
+      scrim.addEventListener('click', () => closeImportDialog(false));
+      ['wheel', 'touchmove'].forEach(t => scrim.addEventListener(t, e => e.preventDefault(), { passive: false }));
+      // Capture on window: Escape and Tab must not also reach the sync dialog underneath
+      window.addEventListener('keydown', e => {
+        if (!m.classList.contains('open')) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeImportDialog(false); }
+        else if (e.key === 'Tab') {
+          e.preventDefault(); e.stopPropagation();
+          const f = [...m.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+          f[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + f.length) % f.length].focus();
+        }
+      }, true);
+    })();
 
     let snackTimer = null;
     function showSnackbar(msg, actionLabel, onAction) {
@@ -8921,25 +9009,26 @@
       if (!HortSync.configured) {
         body.innerHTML = `<p class="sy-p">La sincronització encara no està configurada: falten les claus de Firebase al fitxer de l'aplicació.</p>`;
       } else if (HortSync.code) {
-        body.innerHTML = `<div class="sy-sec">
-            <div class="sy-status" id="sy-status"></div>
-            <div class="sy-code"><span class="sy-code-txt" id="sy-code-txt">${HortSync.fmt(HortSync.code)}</span>
-              <button type="button" class="pm-btn sy-btn sy-btn-tonal" onclick="syCopy()"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copia</button></div>
-            <p class="sy-p">Qualsevol dispositiu amb aquest codi veu i edita el mateix hort. Comparteix-lo només amb qui vulguis.</p>
+        body.innerHTML = `<div class="sy-hero">
+            <span class="sy-hero-l">Codi de l'hort</span>
+            <span class="sy-code-txt" id="sy-code-txt">${HortSync.fmt(HortSync.code)}</span>
+            <button type="button" class="pm-btn sy-btn pm-btn-filled" onclick="syCopy()"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copia</button>
           </div>
-          <div class="sy-sec">
-            <p class="sy-p">Si surts d'aquest hort, les dades es queden en aquest dispositiu però deixen de sincronitzar-se.</p>
-            <button type="button" class="pm-btn sy-btn pm-btn-outlined" id="sy-leave" onclick="syLeave()"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span class="sy-leave-label">Surt d'aquest hort</span></button>
-          </div>
+          <div class="sy-status" id="sy-status"></div>
+          <p class="sy-p">Qualsevol dispositiu amb aquest codi veu i edita el mateix hort. Comparteix-lo només amb qui vulguis.</p>
+          <div class="wavy-divider sy-wave" role="separator" aria-hidden="true"></div>
+          <h4 class="sy-h">Vols deixar de compartir?</h4>
+          <p class="sy-p">Si surts d'aquest hort, les dades es queden en aquest dispositiu però deixen de sincronitzar-se.</p>
+          <button type="button" class="pm-btn sy-btn pm-btn-outlined" id="sy-leave" onclick="syLeave()"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span class="sy-leave-label">Surt d'aquest hort</span></button>
           <p class="sy-msg" id="sy-msg" role="status" aria-live="polite"></p>`;
       } else {
-        body.innerHTML = `<div class="sy-sec">
-            <h4 class="hn-gh">Crea un hort compartit</h4>
+        body.innerHTML = `<div class="sy-card sy-card-new">
+            <h4 class="sy-h">Crea un hort compartit</h4>
             <p class="sy-p">Puja les dades d'aquest dispositiu i obtén un codi de 8 caràcters per connectar-hi els altres dispositius.</p>
-            <button type="button" class="pm-btn sy-btn sy-btn-tonal" id="sy-create" onclick="syCreate()"><span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>Crea un hort nou</button>
+            <button type="button" class="pm-btn sy-btn pm-btn-filled" id="sy-create" onclick="syCreate()"><span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>Crea un hort nou</button>
           </div>
-          <div class="sy-sec">
-            <h4 class="hn-gh">Uneix-te a un hort</h4>
+          <div class="sy-card sy-card-join">
+            <h4 class="sy-h">Uneix-te a un hort</h4>
             <p class="sy-p">Les dades d'aquest dispositiu se substituiran per les del hort (se'n guarda una còpia de seguretat en aquest dispositiu).</p>
             <div class="of-field sy-f" id="sy-code-f">
               <label class="of-label" for="sy-code-in">Codi de l'hort</label>
@@ -9034,7 +9123,6 @@
           history.replaceState(null, '', location.pathname + location.hash);
         }
       } catch (e) { console.warn('view param', e); }
-      if (typeof syncNativeWidget === 'function') syncNativeWidget();
       initGardenBars();
     });
 
