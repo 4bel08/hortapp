@@ -2196,7 +2196,7 @@
        bands — same card shell (.cal-card/.cal-label) as Visió general, just different content underneath. */
     .cal-best-body { padding: 10px; display: flex; }
     .cal-best-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 0; min-width: 0; }
-    /* Phones: one month per row, so most pills ("Tomàquet 10 setm") fit on one line */
+    /* Phones: one month per row, so most pills fit on one line */
     @media (max-width: 639.98px) { .cal-grid:has(.cal-best-body) { grid-template-columns: minmax(0, 1fr); } }
     .cal-best-empty { margin: 0; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
     /* A pill is never wider than its card (the card clips its overflow): when the text doesn't fit, the pill grows
@@ -7477,12 +7477,14 @@
       monthLists.forEach(list => list.sort((a, b) => b.score - a.score));
       return monthLists;
     }
+    // The weeks are shown in the month dialog, not on the pills. Llavors months have no dialog, so their pills keep them.
     function calFillBestBodies(monthLists) {
+      const showDur = calIsLl();
       monthLists.forEach((list, mi) => {
         const body = calBestCardEls && calBestCardEls[mi];
         if (!body) return;
         body.innerHTML = list.length
-          ? `<div class="cal-best-pills">${list.map(p => `<span class="cal-pill"><span class="cal-pill-emoji" aria-hidden="true">${p.emoji}</span><span class="cal-pill-text"><span class="cal-pill-name">${escHtml(p.name)}</span>${p.duration !== null ? `<span class="cal-pill-dur">${p.duration} setm</span>` : ''}</span></span>`).join('')}</div>`
+          ? `<div class="cal-best-pills">${list.map(p => `<span class="cal-pill"><span class="cal-pill-emoji" aria-hidden="true">${p.emoji}</span><span class="cal-pill-text"><span class="cal-pill-name">${escHtml(p.name)}</span>${showDur && p.duration !== null ? `<span class="cal-pill-dur">${p.duration} setm</span>` : ''}</span></span>`).join('')}</div>`
           : `<p class="cal-best-empty">Cap planta</p>`;
       });
     }
@@ -7715,7 +7717,9 @@
           return p > 0 ? Math.round((h / p) * 100) : null;
         }).filter(v => v !== null);
         const succ = succVals.length ? Math.round(succVals.reduce((a, c) => a + c, 0) / succVals.length) : null;
-        return { name, avgQty, succ, emoji: catEmoji(name) };
+        const durs = entries.filter(e => e.it.plantDate && e.it.harvestDate).map(e => (new Date(e.it.harvestDate) - new Date(e.it.plantDate)) / (7 * 86400000)).filter(v => v >= 0);
+        const duration = durs.length ? Math.round(durs.reduce((a, c) => a + c, 0) / durs.length) : null;
+        return { name, avgQty, succ, duration, emoji: catEmoji(name) };
       }).sort((a, b) => (b.avgQty || 0) - (a.avgQty || 0));
     }
 
@@ -7728,7 +7732,7 @@
         ? rows.map(r => `<div class="cm-row">
             <span class="cm-av" aria-hidden="true">${r.emoji}</span>
             <div class="cm-text"><span class="cm-name">${escHtml(r.name)}</span>
-              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana` : 'Sense dades recents'}</span></div>
+              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana` : 'Sense dades recents'}${r.duration !== null ? ` · ${r.duration} setm.` : ''}</span></div>
             ${r.succ !== null ? successChip(r.succ) : ''}
           </div>`).join('')
         : `<p class="cm-empty">Cap planta plantada aquest mes${filtered ? ' amb aquest filtre' : ''}.</p>`;
