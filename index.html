@@ -1243,9 +1243,9 @@
     .pc-actions { position: relative; z-index: 2; transition: border-color var(--md-sys-motion-duration-short4) linear; }
     .pc-item.harvesting .pc-actions { border-top-color: transparent; }
     /* Collir ⇄ Cancel·la: same button; label slides; outlined on the orange while harvesting */
-    .pc-harvest { border: 1px solid transparent; transition: background-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard),
+    .pc-item .pc-harvest { border: 1px solid transparent; transition: background-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard),
       border-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short4) linear, var(--pm-morph) !important; }
-    .pc-item.harvesting .pc-harvest { background: transparent; border-color: rgb(var(--md-sys-color-on-harvest-container) / 0.5); box-shadow: none; }
+    .pc-item.harvesting .pc-harvest { background: transparent; border-color: rgb(var(--md-sys-color-outline)); box-shadow: none; }
     .pc-item.harvesting .pc-harvest::before { background: rgb(var(--md-sys-color-on-harvest-container)); }
     .hv-swap { display: grid; }
     .hv-swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px;
@@ -3203,8 +3203,8 @@
       </div>
 
       <div class="pm-foot">
-        <button type="button" onclick="saveCellCrops()" class="m3-btn pm-btn pm-btn-filled">Desar</button>
-        <button type="button" onclick="closeModal()" class="m3-btn pm-btn pm-btn-outlined">Cancel·lar</button>
+        <button type="button" onclick="saveCellCrops()" class="m3-btn pm-btn pm-btn-filled"><span class="material-symbols-outlined" aria-hidden="true">check</span>Desar</button>
+        <button type="button" onclick="closeModal()" class="m3-btn pm-btn pm-btn-outlined"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</button>
       </div>
     </section>
   </div>
