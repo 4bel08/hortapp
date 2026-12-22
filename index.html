@@ -1067,10 +1067,10 @@
     /* Consistent press morph for every button in the editor: 40dp → 8dp corners, 48dp → 12dp, gentle spring */
     #plant-modal button.m3-btn { transition: var(--pm-morph), background-color var(--md-sys-motion-duration-short4) linear, box-shadow var(--md-sys-motion-duration-short4) linear; }
     #plant-modal button.m3-btn:active, .pm-save-top:active, .nt-more:active, .pp-arrow:active, .nt-del:active, .pc-delete:active { border-radius: var(--pm-press-s); }
-    .pm-icon-btn:active, .qty-btn:active, .nt-send.ready:active { border-radius: var(--pm-press-m); }
+    .pm-icon-btn:active, .nt-send.ready:active { border-radius: var(--pm-press-m); }
     /* Focus indicator (M3): 3dp secondary ring */
     #plant-modal button:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    .pc-head:focus-visible, .qty-btn:focus-visible { outline-offset: -3px !important; }
+    .pc-head:focus-visible { outline-offset: -3px !important; }
 
     /* Plants in the side: M3 Expressive grouped list; the open card springs to full corners */
     .pc-list { display: flex; flex-direction: column; --pc-bg: var(--md-sys-color-surface-container); }
@@ -1186,6 +1186,7 @@
     .sfd-s.drag { cursor: grabbing; }
     .sfd-i { height: 54px; display: grid; place-items: center; scroll-snap-align: center;
       font: 400 45px/54px 'Faculty Glyphic',serif; white-space: nowrap; color: rgb(var(--md-sys-color-outline)); transform: scale(0.76); }
+    .sfd-i.stop { scroll-snap-stop: always; }
     .sfd-i.on { color: rgb(var(--md-sys-color-on-surface)); }
     .sfd::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
       pointer-events: none; border: 0 solid rgb(var(--md-sys-color-harvest)); background: rgb(var(--md-sys-color-on-surface) / 0); transition: background 0.2s linear; }
@@ -1309,8 +1310,8 @@
     .nt-h { margin: 0 0 var(--app-space-12); font: var(--md-sys-typescale-title-small); color: rgb(var(--md-sys-color-on-surface)); }
     .nt-count { color: rgb(var(--md-sys-color-on-surface-variant)); }
     .nt-composer { position: relative; display: flex; align-items: flex-end; gap: 4px; min-height: 56px; padding: 4px 4px 4px 16px;
-      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--pm-field-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
-    .nt-composer:hover { border-color: rgb(var(--md-sys-color-on-surface)); }
+      background: rgb(var(--md-sys-color-surface-container-lowest)); border-radius: var(--pm-field-r); transition: background-color var(--md-sys-motion-duration-short3) linear; }
+    .nt-composer:hover { background: color-mix(in srgb, rgb(var(--md-sys-color-surface-container-lowest)), rgb(var(--md-sys-color-on-surface)) 8%); }
     .nt-composer textarea { flex: 1; min-width: 0; border: 0; outline: none; background: none; resize: none; padding: 12px 0; max-height: 144px;
       font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); }
     .nt-composer textarea::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); opacity: 1; }
@@ -1372,53 +1373,54 @@
     /* Text fields: M3 Expressive outlined (June 2026 update): 56dp, label inside above the value and always on-surface-variant,
        no active indicator on focus (the caret shows it). Keyboard users get the app's focus ring (html.kb-nav, set on Tab).
        Connected groups: 2px gap, 4dp corners where the fields meet. */
-    /* Quantity + date row: connected under the plant field */
-    .qd-row { display: flex; gap: var(--app-field-join-gap); margin-top: var(--app-field-join-gap); align-items: flex-start; }
+    /* Plant cards (Editar secció): the filled variant, since the outlines of connected fields crowd each other. surface-container-lowest,
+       as in the scroll field: the default fill (surface-container) is the card's own colour. Plant, date and quantity are connected. */
+    .qd-row { display: flex; flex-direction: column; gap: var(--app-field-join-gap); margin-top: var(--app-field-join-gap); }
     .of-field { position: relative; display: flex; align-items: center; height: 56px; border: 1px solid rgb(var(--md-sys-color-outline));
       border-radius: var(--pm-field-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
     .of-field:hover { border-color: rgb(var(--md-sys-color-on-surface)); }
     html.kb-nav :is(.of-field, .pp-box, .nt-composer):has(:is(input, textarea):focus), html.kb-nav .pd .pd-cat:focus { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; z-index: 2; }
     .of-label { position: absolute; left: 15px; top: 7px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
       color: rgb(var(--md-sys-color-on-surface-variant)); pointer-events: none; }
-    .qty-field { padding: 0 2px; justify-content: space-between; border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r); }
-    .qty-field .of-label { left: 0; right: 0; text-align: center; }
-    .qty-btn { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; position: relative;
-      border-radius: var(--md-sys-shape-corner-full); color: rgb(var(--md-sys-color-on-surface-variant)); touch-action: manipulation; user-select: none; -webkit-user-select: none;
-      transition: background-color var(--md-sys-motion-duration-short4) linear, var(--pm-morph); }
-    .qty-btn:hover { background: rgb(var(--md-sys-color-on-surface) / 0.08); }
-    .qty-btn[aria-disabled="true"] { opacity: 0.38; pointer-events: none; }
-    .qty-in { width: 40px; min-width: 0; flex: 1; height: 100%; border: 0; outline: none; background: none; text-align: center;
-      font: var(--md-sys-typescale-body-large); font-variant-numeric: tabular-nums; color: rgb(var(--md-sys-color-on-surface)); padding: var(--app-field-label-h) 0 0; }
-    .qty-in.ll { font-size: 14px; font-variant-numeric: normal; letter-spacing: 0; cursor: default; }
-    .qty-field[hidden] { display: none; }
-    .qty-col { flex: 0 1 148px; min-width: 132px; }
-    .qty-hint { margin: 4px 0 0; padding: 0 4px; min-height: 16px; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); white-space: nowrap; }
-    .date-col { flex: 1 1 160px; min-width: 0; }
-    .date-col .date-field { border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--app-field-join-r); }
-    /* Very narrow phones: quantity and date stack, still connected */
-    @media (max-width: 339.98px) {
-      .qd-row { flex-direction: column; align-items: stretch; }
-      .qty-col, .date-col { flex: none; }
-      .qty-hint:empty { display: none; }
-      .qty-field { border-radius: var(--app-field-join-r); }
-      .date-col .date-field { border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--pm-field-r); }
-    }
+    .qd-row .date-field { border: 0; border-radius: var(--app-field-join-r); padding: 0 12px 0 16px; background: rgb(var(--md-sys-color-surface-container-lowest)); transition: background-color var(--md-sys-motion-duration-short3) linear; }
+    .qd-row .date-field:hover { background: color-mix(in srgb, rgb(var(--md-sys-color-surface-container-lowest)), rgb(var(--md-sys-color-on-surface)) 8%); }
+    @media (hover: hover) { .qy-head:hover { background: color-mix(in srgb, rgb(var(--md-sys-color-surface-container-lowest)), rgb(var(--md-sys-color-on-surface)) 8%); } }
+    .qd-row .of-label { left: 16px; top: 8px; }
+    /* Quantity: shows the value; a tap opens its scroll field inline, inside the same container */
+    .qy { position: relative; overflow: hidden; background: rgb(var(--md-sys-color-surface-container-lowest)); border-radius: var(--app-field-join-r) var(--app-field-join-r) var(--pm-field-r) var(--pm-field-r); }
+    .qy-head { position: relative; display: block; width: 100%; height: 56px; padding: var(--app-field-label-h) 56px 0 16px; border: 0; background: none; text-align: left; cursor: pointer;
+      font: var(--md-sys-typescale-body-large); font-variant-numeric: tabular-nums; color: rgb(var(--md-sys-color-on-surface)); transition: background-color var(--md-sys-motion-duration-short3) linear; }
+    .qy-head:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; border-radius: inherit; }
+    .qy-head[disabled] { background: none; cursor: default; }
+    .qy-chev { position: absolute; right: 16px; top: 16px; font-size: 24px; color: rgb(var(--md-sys-color-on-surface-variant)); transition: transform var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle); }
+    .qy.open .qy-chev { transform: rotate(180deg); }
+    .qy-head[disabled] .qy-chev { display: none; }
+    .qy-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate), visibility 0s linear var(--md-sys-motion-duration-medium4); }
+    .qy.open .qy-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate), visibility 0s; }
+    .qy-body > div { min-height: 0; overflow: hidden; }
+    .qy .sfd-row::before { content: none; }
+    .qy .sfd.typing::after { border-color: rgb(var(--md-sys-color-primary)); }
+    .qy .sfd-in { color: rgb(var(--md-sys-color-primary)); }
+    .qy > .sfd-k { position: absolute; right: 52px; top: 4px; color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .qy:not(.open) > .sfd-k { display: none; }
+    .qy > .sfd-k:hover { background: rgb(var(--md-sys-color-on-surface) / 0.08); }
+    .qy > .sfd-k[aria-pressed=true] { background: rgb(var(--md-sys-color-on-surface) / 0.12); }
     .date-field { padding: 0 11px 0 15px; gap: 8px; cursor: pointer; }
     .date-txt { flex: 1; min-width: 0; padding-top: var(--app-field-label-h); font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .date-ic { font-size: 20px; color: rgb(var(--md-sys-color-on-surface-variant)); }
     .date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; font-size: 16px; }
     .date-in::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
 
-    /* Plant field (N1): outlined text field with leading emoji; the label rests centred when empty and moves up on focus */
+    /* Plant field (N1): filled text field with leading emoji; the label rests centred when empty and moves up on focus */
     .pp-field { position: relative; margin-top: 8px; }
-    .pp-box { position: relative; display: flex; align-items: center; height: 56px; padding: 0 3px 0 11px;
-      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--pm-field-r) var(--pm-field-r) var(--app-field-join-r) var(--app-field-join-r); transition: border-color var(--md-sys-motion-duration-short3) linear; }
-    .pp-box:hover { border-color: rgb(var(--md-sys-color-on-surface)); }
-    .pp-label { position: absolute; left: 47px; top: 7px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
+    .pp-box { position: relative; display: flex; align-items: center; height: 56px; padding: 0 4px 0 12px;
+      background: rgb(var(--md-sys-color-surface-container-lowest)); border-radius: var(--pm-field-r) var(--pm-field-r) var(--app-field-join-r) var(--app-field-join-r); transition: background-color var(--md-sys-motion-duration-short3) linear; }
+    .pp-box:hover { background: color-mix(in srgb, rgb(var(--md-sys-color-surface-container-lowest)), rgb(var(--md-sys-color-on-surface)) 8%); }
+    .pp-label { position: absolute; left: 48px; top: 8px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
       color: rgb(var(--md-sys-color-on-surface-variant)); transform-origin: 0 0; cursor: text;
       transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard); }
     /* Resting (empty, unfocused): label sits inside at body-large size, after the leading emoji */
-    .pp-field:not(.focus):has(.pp-input:placeholder-shown) .pp-label { transform: translate(0, 9px) scale(1.3333); }
+    .pp-field:not(.focus):has(.pp-input:placeholder-shown) .pp-label { transform: translate(0, 8px) scale(1.3333); }
     .pp-input::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .pp-field.focus .pp-input::placeholder { opacity: 1; }
     .pp-emoji { width: 24px; font-size: 20px; line-height: 1; text-align: center; flex-shrink: 0; }
@@ -1467,7 +1469,7 @@
     .pm-add { margin-top: var(--app-space-16); }
 
     /* Rest radius = exactly half the height, so the spring morph to the pressed shape stays smooth */
-    .pm-icon-btn, .qty-btn, .nt-send { border-radius: var(--app-btn-r48); }
+    .pm-icon-btn, .nt-send { border-radius: var(--app-btn-r48); }
     .pm-save-top, .pc-harvest, .pc-delete, .nt-del, .nt-more, .pp-arrow, #plant-modal button.m3-btn { border-radius: var(--app-btn-r40); }
 
     .garden { position: relative; left: 0; transition: left var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized-decelerate); }
@@ -4835,7 +4837,7 @@
       const container = document.getElementById('modal-crops-container');
       pmListTimers.forEach(clearTimeout); pmListTimers = [];
       container.style.pointerEvents = '';
-      container.innerHTML = '';
+      qtyCommit(); container.innerHTML = ''; qtyF = {};
 
       if (pmOpenIdx >= currentCropsWorkingCopy.length) pmOpenIdx = currentCropsWorkingCopy.length - 1;
       container.className = 'pc-list';
@@ -4900,6 +4902,7 @@
       const list = document.getElementById('modal-crops-container');
       const n = currentCropsWorkingCopy.length;
       if (from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+      qtyCommit();
       const perm = [...Array(n).keys()];
       perm.splice(to, 0, perm.splice(from, 1)[0]); // perm[newIndex] = oldIndex
       // Cards' on-screen tops (transforms included), drafts typed in the note fields
@@ -5167,30 +5170,13 @@
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
       return m ? `${+m[3]} ${CA_MONTHS[+m[2] - 1]} ${m[1]}` : '';
     }
-    // Quantity field: "−" at 1 switches to Llavors (sown seeds, no number), "+" goes back to 1. A saved planting keeps its mode.
+    // Quantity: number of plants, or Llavors (sown seeds, no number), which sits above 1 in the scroll field. A saved planting keeps its mode.
     const qtyLocked = crop => !!(crop && crop.__orig);
-    function qtyState(crop) {
-      const ll = isLl(crop), q = parseInt(crop.plantQty, 10) || 1, locked = qtyLocked(crop);
-      const seed = !ll && q <= 1 && !locked; // "−" would switch to Llavors: show a seed icon + hint
-      const hint = locked ? null : ll ? '+ per tornar a unitats' : seed ? 'Icona esquerra per llavors' : '';
-      return { ll, q, locked, seed, hint, minusOff: ll || (q <= hvMinQty(crop) && locked), plusOff: ll && locked };
-    }
+    const QTY_LL = 'Llavors';
+    const qtyText = crop => isLl(crop) ? QTY_LL : String(parseInt(crop.plantQty, 10) || 1);
     function qtyDateHtml(crop, idx) {
-      const { ll, q, seed, hint, minusOff, plusOff } = qtyState(crop);
       return `
           <div class="qd-row">
-            <div class="qty-col">
-            <div class="of-field qty-field">
-              <label class="of-label" for="qty-in-${idx}">Quantitat</label>
-              <button type="button" class="qty-btn" id="qty-minus-${idx}" aria-label="${seed ? 'Llavors (sense quantitat)' : 'Una menys'}" aria-controls="qty-in-${idx}" ${minusOff ? 'aria-disabled="true"' : ''}
-                onpointerdown="qtyHold(event, ${idx}, -1)" onclick="if (event.detail === 0) qtyStep(${idx}, -1)"><span class="material-symbols-outlined" id="qty-minus-ic-${idx}">${seed ? 'grain' : 'remove'}</span></button>
-              <input id="qty-in-${idx}" class="qty-in${ll ? ' ll' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${ll ? 'Llavors' : q}" ${ll ? 'readonly' : ''}
-                oninput="qtyInput(${idx}, this)" onblur="qtyBlur(${idx}, this)">
-              <button type="button" class="qty-btn" id="qty-plus-${idx}" aria-label="Una més" aria-controls="qty-in-${idx}" ${plusOff ? 'aria-disabled="true"' : ''}
-                onpointerdown="qtyHold(event, ${idx}, 1)" onclick="if (event.detail === 0) qtyStep(${idx}, 1)"><span class="material-symbols-outlined">add</span></button>
-            </div>
-            ${hint === null ? '' : `<p class="qty-hint" id="qty-hint-${idx}" aria-hidden="true">${hint}</p>`}
-            </div>
             <div class="date-col">
               <div class="of-field date-field">
                 <label class="of-label" for="date-in-${idx}">Data de plantació</label>
@@ -5200,42 +5186,52 @@
                   onchange="dateSet(${idx}, this.value)" onclick="dateOpenPicker(this)">
               </div>
             </div>
+            <div class="qy" id="qy-${idx}">
+              <button type="button" class="qy-head" id="qy-head-${idx}" aria-expanded="false" aria-controls="qy-body-${idx}" onclick="qtyToggle(${idx})" ${isLl(crop) && qtyLocked(crop) ? 'disabled' : ''}>
+                <span class="of-label">Quantitat</span> <span id="qy-v-${idx}">${qtyText(crop)}</span><span class="material-symbols-outlined qy-chev" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="qy-body" id="qy-body-${idx}"><div><div class="sfd-row" id="qy-f-${idx}"></div></div></div>
+            </div>
           </div>`;
     }
+    let qtyF = {}; // open quantity fields, by card index: { crop, field, list, value }
     function qtyPaint(idx) {
-      const crop = currentCropsWorkingCopy[idx]; if (!crop) return;
-      const { ll, q, seed, hint, minusOff, plusOff } = qtyState(crop);
-      const mi = document.getElementById(`qty-minus-ic-${idx}`); if (mi) mi.textContent = seed ? 'grain' : 'remove';
-      const mb = document.getElementById(`qty-minus-${idx}`); if (mb) mb.setAttribute('aria-label', seed ? 'Llavors (sense quantitat)' : 'Una menys');
-      const ht = document.getElementById(`qty-hint-${idx}`); if (ht && hint !== null) ht.textContent = hint;
-      const inp = document.getElementById(`qty-in-${idx}`);
-      if (inp) {
-        inp.classList.toggle('ll', ll); inp.readOnly = ll;
-        if (ll) inp.value = 'Llavors'; else if (document.activeElement !== inp) inp.value = q;
-      }
-      const setOff = (el, off) => { if (el) { if (off) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); } };
-      setOff(document.getElementById(`qty-minus-${idx}`), minusOff);
-      setOff(document.getElementById(`qty-plus-${idx}`), plusOff);
+      const crop = currentCropsWorkingCopy[idx], v = document.getElementById(`qy-v-${idx}`); if (!crop || !v) return;
+      v.textContent = qtyText(crop);
+      const q = qtyF[idx]; if (q && (q.list !== hvMinQty(crop) || q.value !== qtyText(crop))) qtyFill(idx);
     }
-    // allowSwitch: only the first press of a hold may flip between Llavors and a number (so holding "−" doesn't slide into Llavors)
-    function qtyStep(idx, d, allowSwitch = true) {
-      const crop = currentCropsWorkingCopy[idx]; if (!crop) return false;
-      if (isLl(crop)) {
-        if (d < 0 || qtyLocked(crop) || !allowSwitch) return false;
-        delete crop.llavors; updateCropField(idx, 'plantQty', '1'); qtyPaint(idx); return true; // "+" from Llavors → 1
-      }
-      const cur = parseInt(crop.plantQty, 10) || 1;
-      if (d < 0 && cur <= 1) {
-        if (qtyLocked(crop) || !allowSwitch) return false;
-        crop.llavors = true; updateCropField(idx, 'plantQty', '1'); qtyPaint(idx); return true; // "−" at 1 → Llavors
-      }
-      const next = Math.max(hvMinQty(crop), Math.min(9999, cur + d)); // item 43: not below what's already picked or lost
-      if (next === cur) return false;
-      updateCropField(idx, 'plantQty', String(next));
-      const inp = document.getElementById(`qty-in-${idx}`); if (inp) inp.value = next;
-      qtyPaint(idx);
-      return true;
+    // Values: Llavors (new plantings only), then from what's already picked or lost up to 999; larger numbers are typed
+    function qtyFill(idx) {
+      const crop = currentCropsWorkingCopy[idx], q = qtyF[idx], min = hvMinQty(crop), seeds = !qtyLocked(crop);
+      q.list = min; q.value = qtyText(crop);
+      q.field.set({
+        values: [...(seeds ? [QTY_LL] : []), ...Array.from({ length: Math.max(1, 1000 - min) }, (_, i) => String(min + i))], value: q.value,
+        stop: seeds ? '1' : undefined, size: 'l', label: 'Quantitat', desc: `crop-sup-${idx}`, mode: 'numeric',
+        clean: t => t.replace(/\D/g, '').slice(0, 4), parse: t => t === '' ? null : String(Math.max(min, +t)),
+        onChange: x => {
+          if (currentCropsWorkingCopy[idx] !== crop || qtyF[idx] !== q || x === qtyText(crop)) return;
+          q.value = x;
+          if (x === QTY_LL) crop.llavors = true; else delete crop.llavors;
+          updateCropField(idx, 'plantQty', x === QTY_LL ? '1' : x);
+          qtyPaint(idx);
+        }
+      });
     }
+    function qtyToggle(idx) {
+      const w = document.getElementById(`qy-${idx}`), crop = currentCropsWorkingCopy[idx]; if (!w || !crop) return;
+      const on = !w.classList.contains('open');
+      if (on && !qtyF[idx]) {
+        const host = document.getElementById(`qy-f-${idx}`);
+        qtyF[idx] = { crop, field: scrollField(host, `qty-in-${idx}`) };
+        w.insertBefore(host.querySelector('.sfd-k'), w.querySelector('.qy-body')); // the keyboard button sits in the field's header
+      }
+      if (on) qtyFill(idx); else qtyF[idx].field.commit();
+      w.classList.toggle('open', on);
+      document.getElementById(`qy-head-${idx}`).setAttribute('aria-expanded', on);
+      if (on) setTimeout(() => { if (w.isConnected && w.classList.contains('open')) w.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 420);
+    }
+    // A number still being typed counts (iOS doesn't blur the field when a button is tapped)
+    function qtyCommit() { Object.values(qtyF).forEach(q => q.field.commit()); }
     // Press = one step; hold = repeats (after 0.45s, every 80ms)
     let qtyHoldTimer = 0, qtyRepeat = 0;
     function stepHold(e, step) {
@@ -5247,18 +5243,17 @@
       const stop = () => { clearTimeout(qtyHoldTimer); clearInterval(qtyRepeat); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
       window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop);
     }
-    function qtyHold(e, idx, d) { let first = true; stepHold(e, () => { const r = qtyStep(idx, d, first); first = false; return r; }); }
 
     const sfdCalm = matchMedia('(prefers-reduced-motion: reduce)');
     const SFD_H = 54; // height of one value
 
-    // ===== Scroll field (M3 Expressive). scrollField(host, id).set({ values, value, size: ''|'m'|'l', label, desc, mode, clean(text), parse(text) → text | null, onChange(text) }) =====
+    // ===== Scroll field (M3 Expressive). scrollField(host, id).set({ values, value, size: ''|'m'|'l', label, desc, mode, stop (a value that a swipe, key or wheel never skips), clean(text), parse(text) → text | null, onChange(text) }) =====
     function scrollField(host, id) {
       host.innerHTML = `<div class="sfd"><div class="sfd-s" id="${id}" tabindex="0" role="spinbutton"></div>
         <input class="sfd-in" type="text" autocomplete="off" hidden></div>
         <button type="button" class="sfd-k" aria-pressed="false" aria-label="Escriure el número" title="Escriure el número"><span class="material-symbols-outlined" aria-hidden="true">keyboard</span></button>`;
       const box = host.querySelector('.sfd'), sc = host.querySelector('.sfd-s'), inp = host.querySelector('.sfd-in'), kb = host.querySelector('.sfd-k');
-      let base = [], vals = [], cur = -1, goal = 0, raf = 0, typing = false, lit = [], cb = () => {}, parse, clean;
+      let base = [], vals = [], cur = -1, goal = 0, raf = 0, typing = false, lit = [], stopV, stopAt = -1, stopT = 0, cb = () => {}, parse, clean;
 
       const atIdx = () => Math.max(0, Math.min(vals.length - 1, Math.round(sc.scrollTop / SFD_H)));
       function paint() {
@@ -5294,15 +5289,18 @@
         };
         raf = requestAnimationFrame(f);
       }
-      const num = v => v === '–' ? -1 : parseFloat(v.replace(',', '.'));
+      // Moving up past the stop value rests on it first; only a separate gesture goes on
+      const lim = (from, to) => stopAt > 0 && from > stopAt && to < stopAt ? (stopT = Date.now(), stopAt) : to;
+      const num = v => v === '–' ? -1 : v === QTY_LL ? 0 : parseFloat(v.replace(',', '.'));
       function build(v) { // an exact typed value that is not in the list gets its own place in it
         vals = base.includes(v) ? base : [...base, v].sort((a, b) => num(a) - num(b));
-        sc.innerHTML = vals.map(x => `<div class="sfd-i${x.length > 5 ? ' long' : ''}" aria-hidden="true">${x}</div>`).join('');
+        sc.innerHTML = vals.map(x => `<div class="sfd-i${x.length > 5 ? ' long' : ''}${x === stopV ? ' stop' : ''}" aria-hidden="true">${x}</div>`).join('');
+        stopAt = stopV ? vals.indexOf(stopV) : -1;
         lit = []; cur = -1; go(vals.indexOf(v), true); report(vals.indexOf(v));
       }
       function set(o) {
         if (typing) endType(false);
-        ({ values: base, parse, clean, onChange: cb } = o);
+        ({ values: base, parse, clean, onChange: cb, stop: stopV } = o);
         box.classList.toggle('m', o.size === 'm'); box.classList.toggle('l', o.size === 'l');
         sc.setAttribute('aria-label', o.label); inp.setAttribute('aria-label', o.label); inp.inputMode = o.mode;
         sc.setAttribute('aria-describedby', o.desc); inp.setAttribute('aria-describedby', o.desc);
@@ -5314,7 +5312,7 @@
       function startType(text) {
         if (typing) return;
         stop(); goal = atIdx(); go(goal, true); typing = true; box.classList.add('typing'); kb.setAttribute('aria-pressed', 'true');
-        inp.hidden = false; inp.value = text !== undefined ? clean(text) : vals[cur] === '–' ? '' : vals[cur];
+        inp.hidden = false; inp.value = text !== undefined ? clean(text) : /\d/.test(vals[cur]) ? vals[cur] : '';
         inp.classList.toggle('long', inp.value.length > 5);
         inp.focus({ preventScroll: true }); if (text === undefined) inp.select();
       }
@@ -5340,7 +5338,10 @@
         const y = e.clientY - sc.getBoundingClientRect().top;
         if (y < 33) go(atIdx() - 1); else if (y > 87) go(atIdx() + 1); else startType();
       });
-      sc.addEventListener('touchstart', stop, { passive: true });
+      // Touch: a flick rests on the stop value by itself (scroll-snap-stop); a long drag past it comes back to it on release
+      let from = 0;
+      sc.addEventListener('touchstart', e => { stop(); if (e.touches.length === 1) from = atIdx(); }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(t => sc.addEventListener(t, e => { if (!e.touches.length && atIdx() < stopAt && from > stopAt) go(stopAt); }, { passive: true }));
       sc.addEventListener('mousedown', e => { e.preventDefault(); sc.focus({ preventScroll: true }); }); // no text selection, which would scroll the field by itself
       // Mouse drag (touch uses the native scroll)
       sc.addEventListener('pointerdown', e => {
@@ -5359,7 +5360,7 @@
           sc.classList.remove('drag');
           if (!moved) return;
           if (ev.timeStamp - lt > 80) v = 0;
-          go(Math.round((sc.scrollTop + v * 180) / SFD_H));
+          go(lim(Math.round(s0 / SFD_H), Math.round((sc.scrollTop + v * 180) / SFD_H)));
         };
         addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
       });
@@ -5373,11 +5374,12 @@
         let n = 0;
         if (Math.abs(d) >= 50) { n = Math.sign(d); acc = 0; }
         else { if (acc * d < 0) acc = 0; acc += d; n = Math.trunc(acc / 30); acc -= n * 30; }
-        if (n) go(goal + n);
+        if (n < 0 && goal === stopAt && Date.now() - stopT < 400) { stopT = Date.now(); return; }
+        if (n) { if (goal + n === stopAt) stopT = Date.now(); go(lim(goal, goal + n)); }
       }, { passive: false });
       sc.addEventListener('keydown', e => {
         const k = { ArrowDown: goal + 1, ArrowUp: goal - 1, PageDown: goal + 10, PageUp: goal - 10, Home: 0, End: vals.length - 1 }[e.key];
-        if (k !== undefined) { e.preventDefault(); go(k); }
+        if (k !== undefined) { e.preventDefault(); if (!(e.repeat && k < goal && goal === stopAt)) go(lim(goal, k)); }
         else if (e.key === 'Enter') { e.preventDefault(); startType(); }
         else if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); startType(e.key); }
       });
@@ -5601,6 +5603,7 @@
     function toggleHarvest(idx) {
       const item = document.querySelector(`#modal-crops-container .pc-item[data-i="${idx}"]`); if (!item) return;
       const on = !item.classList.contains('harvesting');
+      qtyCommit();
       if (on) {
         const crop = currentCropsWorkingCopy[idx];
         if (!crop || !crop.plantName || !crop.plantName.trim()) { alertBox('Tria primer una planta abans de collir.'); return; }
@@ -5717,21 +5720,6 @@
         renderModalCrops();
         pmAnimateEnter(at);
       });
-    }
-    function qtyInput(idx, el) {
-      if (isLl(currentCropsWorkingCopy[idx])) return;
-      const digits = el.value.replace(/\D/g, '').slice(0, 4);
-      if (digits !== el.value) el.value = digits;
-      const n = parseInt(digits, 10);
-      if (n >= hvMinQty(currentCropsWorkingCopy[idx])) { updateCropField(idx, 'plantQty', String(n)); qtyPaint(idx); }
-    }
-    function qtyBlur(idx, el) {
-      if (isLl(currentCropsWorkingCopy[idx])) return;
-      const n = parseInt(el.value, 10);
-      const min = hvMinQty(currentCropsWorkingCopy[idx]);
-      if (!(n >= min)) { updateCropField(idx, 'plantQty', String(Math.max(min, parseInt(currentCropsWorkingCopy[idx].plantQty, 10) || 1))); }
-      el.value = parseInt(currentCropsWorkingCopy[idx].plantQty, 10) || 1;
-      qtyPaint(idx);
     }
     function datePaint(idx) {
       const iso = currentCropsWorkingCopy[idx].plantDate || '';
@@ -5946,6 +5934,7 @@
     }
 
     function saveCellCropsSilently() {
+      qtyCommit();
       const validCrops = currentCropsWorkingCopy.filter(c => c.plantName && c.plantName.trim() !== '');
       if (validCrops.length > 0) {
         appData.cellSides[activeSideKey] = validCrops;
@@ -6039,6 +6028,7 @@
         }
       });
 
+      qtyCommit();
       const validCrops = currentCropsWorkingCopy.filter(c => c.plantName && c.plantName.trim() !== '');
       
       if (validCrops.length > 0) {
