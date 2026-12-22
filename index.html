@@ -2752,7 +2752,7 @@
       :is(#sync-modal, #import-modal).open .hn-dlg { transform: none; }
       :is(#sync-modal, #import-modal) .hn-body { --pc-bg: var(--md-sys-color-surface); --field-fill: var(--md-sys-color-surface-container-high); }
     }
-    @media (min-width: 840px) { :is(#sync-modal, #import-modal) .hn-dlg { max-height: min(calc(100dvh - 48px), 760px); } }
+    @media (min-width: 840px) { :is(#sync-modal, #import-modal) .hn-dlg { height: min(calc(100dvh - 48px), 720px); max-height: none; } } /* same size, so the warning covers Sincronització exactly */
     #sync-modal .hn-head { justify-content: space-between; }
     #sync-modal .hn-title { font: var(--md-sys-typescale-headline-large); }
     .sy-h { margin: 0 0 4px; font: var(--md-sys-typescale-headline-small); }
