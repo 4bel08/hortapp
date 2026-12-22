@@ -3334,6 +3334,28 @@
     </section>
   </div>
 
+  <!-- Import confirmation: same chrome as the other .hn dialogs, opens on top of the sync dialog -->
+  <div id="import-modal" class="hn" inert>
+    <div class="hn-scrim" id="im-scrim"></div>
+    <section class="hn-dlg" role="alertdialog" aria-modal="true" aria-labelledby="im-title" aria-describedby="im-body" tabindex="-1">
+      <header class="hn-head">
+        <span class="hn-avatar" aria-hidden="true"><span class="material-symbols-outlined">warning</span></span>
+        <div class="hn-titles">
+          <h3 class="hn-title" id="im-title">Vols substituir-ho tot?</h3>
+          <p class="hn-sub" id="im-sub"></p>
+        </div>
+      </header>
+      <div class="hn-body" id="im-body">
+        <p class="sy-p" id="im-text"></p>
+        <p class="sy-p">No es pot desfer. Si vols conservar les dades actuals, cancel·la i exporta-les abans.</p>
+      </div>
+      <footer class="hn-foot sy-foot">
+        <button type="button" class="pm-btn sy-btn pm-btn-outlined" id="im-cancel" onclick="closeImportDialog(false)"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</button>
+        <button type="button" class="pm-btn sy-btn pm-btn-filled" id="im-ok" onclick="closeImportDialog(true)"><span class="material-symbols-outlined" aria-hidden="true">check</span>Substituir</button>
+      </footer>
+    </section>
+  </div>
+
   <script>
     // Item 42: each column is one long bed (no rows) with a left and a right side.
     // Bed heights are measured in the old row unit (--bh): a full column is BED_UNITS tall, plànol 2's first
@@ -4021,7 +4043,6 @@
       // Older app versions read customPlants: keep it in step with the catalogue (every name that isn't a preset)
       if (Array.isArray(appData.plants)) appData.customPlants = appData.plants.map(p => p.name).filter(n => !PRESET_PLANTS.includes(n));
       localStorage.setItem('allotment_data_v10', JSON.stringify(appData));
-      if (typeof syncNativeWidget === 'function') syncNativeWidget();
     }
 
 
@@ -4080,36 +4101,6 @@
       return out;
     }
 
-    function syncNativeWidget() {
-      if (!window.AndroidBridge) return;
-      try {
-        let total = 0;
-        const catCounts = {};
-        if (Array.isArray(CATS)) CATS.forEach(c => { catCounts[c.id] = 0; });
-        Object.values(appData.cellSides || {}).forEach(list => {
-          (list || []).forEach(crop => {
-            if (!crop || !crop.plantName || isLl(crop)) return;
-            const qty = parseInt(crop.plantQty, 10) || 1;
-            total += qty;
-            const catId = (typeof catOf === 'function' ? catOf(crop.plantName) : '') || 'none';
-            catCounts[catId] = (catCounts[catId] || 0) + qty;
-          });
-        });
-        const categories = (Array.isArray(CATS) ? CATS : []).map(c => ({
-          id: c.id,
-          label: c.label,
-          icon: c.icon,
-          count: catCounts[c.id] || 0,
-          pct: total > 0 ? Math.round(((catCounts[c.id] || 0) / total) * 100) : 0
-        })).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
-
-        if (typeof window.AndroidBridge.updateWidgetData === 'function') {
-          window.AndroidBridge.updateWidgetData(JSON.stringify({ total, categories }));
-        }
-      } catch (err) {
-        console.warn('syncNativeWidget error', err);
-      }
-    }
     function getPlantCategory(name) {
       const n = ' ' + normTxt(name).replace(/[^a-z0-9]+/g, ' ') + ' ';
       if (/ (coliflor|broquil|brocoli|brocol|carxof|romanesc)/.test(n)) return 'flor';
@@ -8255,7 +8246,7 @@
       document.querySelectorAll('.dl-arrow').forEach(a => { a.classList.remove('dl-anim'); void a.getBoundingClientRect(); a.classList.add('dl-anim'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('dl-anim'), 750); });
       const filtered = historyFiltered(true); // unit harvests and llavors, same filters as the list
 
-      let csvContent = "data:text/csv;charset=utf-8,";
+      let csvContent = "";
 
       // Always one row per harvest (the complete dataset), filtered like the list
       csvContent += "Hortalissa,Qtat Plantada,Data Plantacio,Data Recolleccio,Qtat Recollectada,Exit (%),Notes,Categoria,Tipus,Collites,Ultima Collita,Quantitat Collida,Estat\n"; // new columns go last so the older ones keep their positions
@@ -8283,46 +8274,98 @@
         csvContent += row.join(",") + "\n";
       });
 
-      const encodedUri = encodeURI(csvContent);
+      const url = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" })); // a data: link would end at the first "#"
       const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
+      link.setAttribute("href", url);
       link.setAttribute("download", `historial_hort_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       alertBox("Historial exportat a CSV correctament!");
     }
 
+    // Importing replaces everything (on a shared hort, for every device), so a valid file is only applied after confirming.
     function importData(event) {
+      const input = event.target, file = input.files[0];
+      if (!file) return;
       const fileReader = new FileReader();
-      if (event.target.files[0]) {
-        fileReader.readAsText(event.target.files[0], "UTF-8");
-        fileReader.onload = (e) => {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            if (parsed && parsed.cellSides) {
-              appData = parsed;
-              cols = appData.cols || 8;
-              cols2 = appData.cols2 || 8;
-              if (!Array.isArray(appData.paths2)) appData.paths2 = [];
-              if (!appData.customPlants) appData.customPlants = [];
-              if (!Array.isArray(appData.paths)) appData.paths = []; // older exports: every path walkable
-              if (!appData.history) appData.history = [];
-              migrateBeds(); // files from before item 42: row keys merged into long beds
-              catEnsure(); // files without "plants": catalogue built from presets, customPlants and the names in use
-              saveData();
-              if (currentView === 'plants') renderPlanter();
-              renderGrid();
-              alertBox("Dades importades correctament!");
-            } else {
-              alertBox("El fitxer no té un format vàlid.");
-            }
-          } catch (err) {
-            alertBox("Error al llegir el fitxer JSON.");
-          }
-        };
+      fileReader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.cellSides) openImportDialog(parsed, file.name);
+          else alertBox("El fitxer no té un format vàlid.");
+        } catch (err) {
+          alertBox("Error al llegir el fitxer JSON.");
+        }
+      };
+      fileReader.readAsText(file, "UTF-8");
+      input.value = ''; // so the same file can be chosen again after cancelling
+    }
+    function applyImport(parsed) {
+      try {
+        appData = parsed;
+        cols = appData.cols || 8;
+        cols2 = appData.cols2 || 8;
+        if (!Array.isArray(appData.paths2)) appData.paths2 = [];
+        if (!appData.customPlants) appData.customPlants = [];
+        if (!Array.isArray(appData.paths)) appData.paths = []; // older exports: every path walkable
+        if (!appData.history) appData.history = [];
+        migrateBeds(); // files from before item 42: row keys merged into long beds
+        catEnsure(); // files without "plants": catalogue built from presets, customPlants and the names in use
+        saveData();
+        renderGrid();
+        if (currentView === 'plants') renderPlanter();
+        else if (currentView === 'summary') renderSummaryView();
+        else if (currentView === 'history') renderHistoryTable();
+        else if (currentView === 'calendar') calRender();
+        alertBox("Dades importades correctament!");
+      } catch (err) {
+        alertBox("Error al llegir el fitxer JSON.");
       }
     }
+
+    // ---- Import confirmation (same chrome as the other .hn dialogs; opens on top of the sync dialog) ----
+    let imData = null, imInerted = [], imReturnFocus = null;
+    function openImportDialog(parsed, fileName) {
+      const m = document.getElementById('import-modal');
+      const shared = !!HortSync.code;
+      imData = parsed;
+      document.getElementById('im-sub').textContent = fileName;
+      document.getElementById('im-text').textContent = shared
+        ? "Aquest hort és compartit. El fitxer substituirà totes les dades per a tothom, a tots els dispositius connectats: plànol, historial i planter."
+        : "El fitxer substituirà totes les dades de l'hort en aquest dispositiu: plànol, historial i planter.";
+      imReturnFocus = document.getElementById('sy-import');
+      imInerted = [...document.body.children].filter(el => el !== m && el.id !== 'snackbar-host' && el.tagName !== 'SCRIPT' && !el.inert);
+      imInerted.forEach(el => { el.inert = true; });
+      document.documentElement.classList.add('hn-lock');
+      m.inert = false; m.classList.add('open');
+      setTimeout(() => document.getElementById('im-cancel').focus({ preventScroll: true }), 30);
+    }
+    function closeImportDialog(confirmed) {
+      const m = document.getElementById('import-modal');
+      if (!m.classList.contains('open')) return;
+      const data = imData; imData = null;
+      m.classList.remove('open'); m.inert = true;
+      imInerted.forEach(el => { el.inert = false; }); imInerted = [];
+      if (!syIsOpen()) document.documentElement.classList.remove('hn-lock');
+      if (imReturnFocus) imReturnFocus.focus({ preventScroll: true });
+      if (confirmed) applyImport(data);
+    }
+    (function initImportDialog() {
+      const m = document.getElementById('import-modal'), scrim = document.getElementById('im-scrim');
+      scrim.addEventListener('click', () => closeImportDialog(false));
+      ['wheel', 'touchmove'].forEach(t => scrim.addEventListener(t, e => e.preventDefault(), { passive: false }));
+      // Capture on window: Escape and Tab must not also reach the sync dialog underneath
+      window.addEventListener('keydown', e => {
+        if (!m.classList.contains('open')) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeImportDialog(false); }
+        else if (e.key === 'Tab') {
+          e.preventDefault(); e.stopPropagation();
+          document.getElementById(document.activeElement.id === 'im-cancel' ? 'im-ok' : 'im-cancel').focus();
+        }
+      }, true);
+    })();
 
     let snackTimer = null;
     function showSnackbar(msg, actionLabel, onAction) {
@@ -8963,7 +9006,6 @@
           history.replaceState(null, '', location.pathname + location.hash);
         }
       } catch (e) { console.warn('view param', e); }
-      if (typeof syncNativeWidget === 'function') syncNativeWidget();
       initGardenBars();
     });
 
