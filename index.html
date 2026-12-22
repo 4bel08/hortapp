@@ -1159,7 +1159,6 @@
     .hv { display: flex; flex-direction: column; justify-content: center; }
     .hv-hero { display: flex; flex-direction: column; align-items: center; }
     .hv-step, .hv-amt, .hv-llh { display: flex; align-items: center; justify-content: center; }
-    .hv-amt { flex-direction: column; }
     .hv-step[hidden], .hv-amt[hidden], .hv-llh[hidden], .hv-prod[hidden], .hv-note[hidden], .hv .fc[hidden] { display: none; }
     /* Round stepper buttons: outlined (the tonal fill was ~1.1:1 on the orange), 48dp, press morph 48 → 12 */
     .hv-rb { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; position: relative; cursor: pointer; padding: 0;
@@ -1202,9 +1201,19 @@
     .sfd-k[aria-pressed=true] { background: rgb(var(--md-sys-color-on-harvest-container) / 0.12); }
     .sfd-k:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -2px; }
     .sfd-k .material-symbols-outlined { font-size: 24px; }
-    .hv-units { display: flex; margin-top: var(--app-space-12); }
-    .hv .gb-toggle { border-color: rgb(var(--md-sys-color-outline)); color: rgb(var(--md-sys-color-on-harvest-container)); }
-    .hv .gb-toggle[aria-pressed="true"] { background: rgb(var(--md-sys-color-harvest)); border-color: rgb(var(--md-sys-color-harvest)); color: rgb(var(--md-sys-color-on-harvest)); }
+    .sfd.w .sfd-i { font-size: 32px; } /* words (units) instead of numbers */
+    .sfd-k[hidden] { display: none; }
+    /* Collita repetida: amount and unit are two scroll fields side by side; the keyboard button sits beside the text under them */
+    .hv-hero { width: 100%; }
+    .hv-amt { width: 100%; max-width: 320px; gap: var(--app-space-8); }
+    .hv-amt .sfd-row { flex: 3 1 0; min-width: 0; }
+    .hv-amt .hv-uf { flex-grow: 2; }
+    .hv-amt .sfd-row::before { content: none; }
+    .hv-amt .sfd { flex: 1 1 0; width: auto; min-width: 0; }
+    .hv-amt .sfd.w .sfd-i { font-size: 28px; } /* "manats" fits on a 360px phone */
+    .hv-supr { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; width: 100%; max-width: 320px; margin: 0 auto; }
+    .hv-supr:has(.sfd-k) { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+    .hv-supr:has(.sfd-k) .hv-sup { grid-column: 2; margin: 0; }
     .hv-llh { width: 72px; height: 72px; color: rgb(var(--md-sys-color-harvest)); }
     .hv-llh .material-symbols-outlined { font-size: 48px; }
     .hv-sup { margin: var(--app-space-8) 0 0; text-align: center; font: var(--md-sys-typescale-body-medium); }
@@ -5253,12 +5262,13 @@
     const SFD_H = 54; // height of one value
 
     // ===== Scroll field (M3 Expressive). scrollField(host, id).set({ values, value, size: ''|'m'|'l', label, desc, mode, clean(text), parse(text) → text | null, onChange(text) }) =====
+    // fixed: true = a short list of words (units): no typing, so no keyboard button.
     function scrollField(host, id) {
       host.innerHTML = `<div class="sfd"><div class="sfd-s" id="${id}" tabindex="0" role="spinbutton"></div>
         <input class="sfd-in" type="text" autocomplete="off" hidden></div>
         <button type="button" class="sfd-k" aria-pressed="false" aria-label="Escriure el número" title="Escriure el número"><span class="material-symbols-outlined" aria-hidden="true">keyboard</span></button>`;
       const box = host.querySelector('.sfd'), sc = host.querySelector('.sfd-s'), inp = host.querySelector('.sfd-in'), kb = host.querySelector('.sfd-k');
-      let base = [], vals = [], cur = -1, goal = 0, raf = 0, typing = false, lit = [], cb = () => {}, parse, clean;
+      let base = [], vals = [], cur = -1, goal = 0, raf = 0, typing = false, fixed = false, lit = [], cb = () => {}, parse, clean;
 
       const atIdx = () => Math.max(0, Math.min(vals.length - 1, Math.round(sc.scrollTop / SFD_H)));
       function paint() {
@@ -5274,7 +5284,7 @@
       function report(i) {
         if (i === cur) return;
         cur = i;
-        sc.setAttribute('aria-valuenow', parseFloat(vals[i].replace(',', '.')) || 0);
+        sc.setAttribute('aria-valuenow', fixed ? i : parseFloat(vals[i].replace(',', '.')) || 0);
         sc.setAttribute('aria-valuetext', vals[i] === '–' ? 'Sense quantitat' : vals[i]);
         cb(vals[i]);
       }
@@ -5302,17 +5312,17 @@
       }
       function set(o) {
         if (typing) endType(false);
-        ({ values: base, parse, clean, onChange: cb } = o);
+        ({ values: base, parse, clean, onChange: cb } = o); fixed = !!o.fixed; kb.hidden = fixed; box.classList.toggle('w', fixed);
         box.classList.toggle('m', o.size === 'm'); box.classList.toggle('l', o.size === 'l');
         sc.setAttribute('aria-label', o.label); inp.setAttribute('aria-label', o.label); inp.inputMode = o.mode;
         sc.setAttribute('aria-describedby', o.desc); inp.setAttribute('aria-describedby', o.desc);
-        const n = base.map(num); sc.setAttribute('aria-valuemin', Math.max(0, n[0])); sc.setAttribute('aria-valuemax', n[n.length - 1]);
+        const n = fixed ? [0, base.length - 1] : base.map(num); sc.setAttribute('aria-valuemin', Math.max(0, n[0])); sc.setAttribute('aria-valuemax', n[n.length - 1]);
         build(o.value);
       }
 
       // Typing
       function startType(text) {
-        if (typing) return;
+        if (typing || fixed) return;
         stop(); goal = atIdx(); go(goal, true); typing = true; box.classList.add('typing'); kb.setAttribute('aria-pressed', 'true');
         inp.hidden = false; inp.value = text !== undefined ? clean(text) : vals[cur] === '–' ? '' : vals[cur];
         inp.classList.toggle('long', inp.value.length > 5);
@@ -5408,12 +5418,11 @@
                 <div class="hv-step sfd-row" id="hv-step-${idx}"></div>
                 <div class="hv-amt" id="hv-amt-${idx}">
                   <div class="sfd-row" id="hv-af-${idx}"></div>
-                  <div class="std-group gb-connected hv-units" id="hv-units-${idx}" role="group" aria-label="Unitat">${HV_UNITS.map(u =>
-                    `<button type="button" class="gb gb-toggle" data-u="${u}" aria-pressed="${u === st.unit}" onclick="hvUnit(${idx}, '${u}')">${u}</button>`).join('')}</div>
+                  <div class="sfd-row hv-uf" id="hv-uf-${idx}"></div>
                 </div>
                 <div class="hv-llh" id="hv-llh-${idx}" aria-hidden="true"><span class="material-symbols-outlined">grain</span></div>
               </div>
-              <p class="hv-sup" id="hv-sup-${idx}"></p>
+              <div class="hv-supr" id="hv-supr-${idx}"><p class="hv-sup" id="hv-sup-${idx}"></p></div>
               <div class="hv-chips">
                 <label class="fc hv-date" id="hv-date-${idx}">
                   <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span><span id="hv-dt-${idx}"></span><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_down</span>
@@ -5434,6 +5443,8 @@
               <p class="hv-note" id="hv-note-${idx}" hidden></p>`;
       st.nField = scrollField(document.getElementById(`hv-step-${idx}`), `hv-n-${idx}`);
       st.aField = scrollField(document.getElementById(`hv-af-${idx}`), `hv-a-${idx}`);
+      st.uField = scrollField(document.getElementById(`hv-uf-${idx}`), `hv-u-${idx}`);
+      st.aKey = document.querySelector(`#hv-af-${idx} .sfd-k`); // shown under the fields, only with the amount
     }
     // What Confirmar would do right now (shared by the panel and by Confirmar)
     function hvPlan(crop, st) {
@@ -5460,9 +5471,7 @@
       $('hv-amt').hidden = p.ll || !p.rep || p.lost;
       $('hv-llh').hidden = !p.ll;
       hvFields(idx, p);
-      document.querySelectorAll(`#hv-units-${idx} .gb`).forEach(b => b.setAttribute('aria-pressed', b.dataset.u === st.unit));
-      const units = $('hv-units');
-      if (units && !$('hv-amt').hidden && !units.dataset.ready) { units.dataset.ready = '1'; initStdGroup(units); }
+      if (p.rep && !p.lost && !p.ll) $('hv-supr').append(st.aKey); else st.aKey.remove();
       // Live result under the big control
       let sup;
       if (p.ll) sup = 'Sense quantitat';
@@ -5513,7 +5522,7 @@
     function hvFields(idx, p) {
       const st = pmHarvest[idx], live = fn => v => { if (pmHarvest[idx] === st) { fn(v); hvPaint(idx); } };
       if (p.counted) {
-        st.aList = ''; // a hidden field loses its scroll position: fill it again when it comes back
+        st.aList = st.uList = ''; // a hidden field loses its scroll position: fill it again when it comes back
         const list = `${p.lost}|${p.left}`; if (st.nList === list) return;
         st.nList = list;
         st.nField.set({
@@ -5524,6 +5533,11 @@
         });
       } else if (p.rep && !p.ll) {
         st.nList = '';
+        if (!st.uList) {
+          st.uList = 'on';
+          st.uField.set({ values: HV_UNITS, value: st.unit, label: 'Unitat', desc: `hv-sup-${idx}`, fixed: true,
+            onChange: v => { if (pmHarvest[idx] === st && v !== st.unit) hvUnit(idx, v); } });
+        }
         if (st.aList === st.unit) return;
         st.aList = st.unit;
         const kg = st.unit === 'kg';
