@@ -804,9 +804,10 @@
     .cha-fl > .cha-date { flex: 1 1 200px; }
     .cha-fl > .cha-search { flex: 2 1 260px; }
     .cha-body { display: flex; flex-direction: column; gap: var(--app-space-24); }
-    .cha-sh { display: flex; align-items: center; gap: var(--app-space-12); min-height: 48px; padding: 0 0 var(--app-space-4); width: 100%; }
+    .cha-sh { display: flex; align-items: center; gap: var(--app-space-12); min-height: 48px; margin-bottom: var(--app-space-4); width: 100%; }
     .cha-sh-t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
-    .cha-sh-btn { border: 0; background: none; color: inherit; cursor: pointer; position: relative; border-radius: var(--md-sys-shape-corner-large); padding-top: var(--app-space-4); }
+    .cha-sh-btn { border: 0; background: none; color: inherit; cursor: pointer; position: relative; border-radius: var(--md-sys-shape-corner-large);
+      width: calc(100% + 24px); margin-left: -12px; margin-right: -12px; padding: 0 var(--app-space-12); } /* hover box wider than the cards; the text stays in line with them */
     .cha-sh-btn::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--md-sys-color-on-surface)); opacity: 0; pointer-events: none;
       transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .cha-sh-btn:hover::before { opacity: 0.08; }
@@ -814,8 +815,10 @@
     .cha-chev { color: inherit; transition: transform var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle); }
     .cha-sec.open .cha-chev { transform: rotate(180deg); }
     .cha-l { display: flex; flex-direction: column; gap: 2px; }
-    .cha-l[hidden] { display: none; }
-    /* One row = one planting; the whole header is the checkbox. Rows stack like the plant editor's cards (4dp, the ends rounder) */
+    .cha-l[hidden], .cha-f[hidden] { display: none; }
+    .cha-l.moving { overflow: hidden; }
+    /* .on = ticked (colours), .open = its fields are showing (layout; stays until the closing animation ends).
+       Tapping anywhere on the plant ticks it, except on an open card with the fields at the right: there only the checkbox does. Rows stack like the plant editor's cards (4dp, the ends rounder) */
     .cha-it { border-radius: var(--md-sys-shape-corner-extra-small); background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface));
       transition: background-color var(--md-sys-motion-duration-medium2) linear, border-radius var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
     .cha-it:first-child { border-top-left-radius: var(--md-sys-shape-corner-large-increased); border-top-right-radius: var(--md-sys-shape-corner-large-increased); }
@@ -823,13 +826,19 @@
     .cha-it.on { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container));
       border-radius: var(--md-sys-shape-corner-extra-large); }
     .cha-it.on .qpa-av { --av-bg: rgb(var(--md-sys-color-surface)); }
+    .cha-it .qpa-av::before { transition: background-color var(--md-sys-motion-duration-medium2) linear; }
+    .cha-it.moving { overflow: hidden; }
     .cha-hd { width: 100%; display: flex; align-items: center; gap: var(--app-space-16); min-height: 64px; padding: var(--app-space-8) var(--app-space-16);
       border: 0; background: none; color: inherit; text-align: left; cursor: pointer; position: relative; border-radius: inherit; font: inherit; }
     .cha-hd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--md-sys-color-on-surface)); opacity: 0; pointer-events: none;
       transition: opacity var(--md-sys-motion-duration-short4) linear; }
     @media (hover: hover) { .cha-hd:hover::before { opacity: 0.08; } } /* touch: no hover layer left behind after a tap */
-    .cha-hd:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
-    .cha-it.on .cha-hd { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .cha-it.open .cha-hd { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    /* 40dp round target around the 18dp box */
+    .cha-ckb { width: 40px; height: 40px; margin: -11px; flex-shrink: 0; display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+      position: relative; border-radius: var(--app-btn-r40); }
+    .cha-ckb::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--md-sys-motion-duration-short4) linear; }
+    .cha-ckb:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
     /* M3 checkbox: 18dp, 2dp outline at rest, filled primary with a check when ticked */
     .cha-ck { width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; border-radius: 2px;
       border: 2px solid rgb(var(--md-sys-color-on-surface-variant)); color: rgb(var(--md-sys-color-on-primary)); box-sizing: border-box;
@@ -842,7 +851,7 @@
     .cha-sb { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .cha-it.on .cha-sb { color: inherit; }
     /* Opened card: one control over the card's full width (scroll field; plus the unit for a collita repetida) */
-    .cha-f { padding: var(--app-space-4) var(--app-space-16) var(--app-space-16); animation: hv-in var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate); }
+    .cha-f { padding: var(--app-space-4) var(--app-space-16) var(--app-space-16); }
     .cha-f:has(.cha-ll) { padding-left: calc(var(--app-space-16) + 18px + var(--app-space-16)); }
     /* Label and keyboard button above the fields; amount and unit are two scroll fields side by side */
     .cha-fg { display: grid; grid-template: 'lbl kb' 40px 'sf sf' auto / minmax(0, 1fr) auto; row-gap: var(--app-space-4); }
@@ -862,9 +871,11 @@
     .cha-ll { margin: 0; font: var(--md-sys-typescale-body-medium); }
     /* Wide: the controls sit to the right of the plant and fill the rest of the card; the keyboard button ends the row */
     @container (min-width: 640px) {
-      .cha-it.on { display: flex; }
-      .cha-it.on .cha-hd { flex: 0 0 min(34%, 340px); border-radius: inherit; }
-      .cha-it.on .cha-f { flex: 1; min-width: 0; padding: var(--app-space-12) var(--app-space-8) var(--app-space-16) 0; align-self: center; }
+      .cha-it.open { display: flex; }
+      .cha-it.open .cha-hd { flex: 0 0 min(34%, 340px); border-radius: inherit; cursor: default; }
+      .cha-it.open .cha-hd::before { content: none; }
+      .cha-ckb:hover::before { opacity: 0.08; }
+      .cha-it.open .cha-f { flex: 1; min-width: 0; padding: var(--app-space-12) var(--app-space-8) var(--app-space-16) 0; align-self: center; }
       .cha-fg { grid-template: 'lbl lbl' auto 'sf kb' auto / minmax(0, 1fr) auto; gap: var(--app-space-8); }
       .cha .sfd-k { margin: 0; }
     }
@@ -3773,51 +3784,86 @@
         onChange: v => { st.amt = v === '–' ? '' : v; }
       });
     }
+    // The controls of a ticked card
+    function chaFieldHtml(r) {
+      const st = chaSel.get(r.k), idx = chaRows.indexOf(r);
+      let field;
+      if (r.ll) field = `<p class="cha-ll">Sense quantitat</p>`;
+      else if (r.type === 'unica') field = `<div class="cha-fg">
+          <div class="cha-fh">Plantes collides, <span id="cha-of-${idx}">${chaOf(r, st)}</span></div>
+          <div class="cha-sfs"><div class="sfd-row" data-sfd="${idx}"></div></div></div>`;
+      else field = `<div class="cha-fg">
+          <div class="cha-fh" id="cha-of-${idx}">Quantitat (opcional)</div>
+          <div class="cha-sfs"><div class="sfd-row" data-sfd="${idx}"></div><div class="sfd-row" data-sfu="${idx}"></div></div></div>`;
+      return `<div class="cha-f">${field}</div>`;
+    }
     function chaRowHtml(r) {
-      const st = chaSel.get(r.k), on = !!st, idx = chaRows.indexOf(r);
-      let field = '';
-      if (on) {
-        if (r.ll) field = `<p class="cha-ll">Sense quantitat</p>`;
-        else if (r.type === 'unica') field = `<div class="cha-fg">
-            <div class="cha-fh">Plantes collides, <span id="cha-of-${idx}">${chaOf(r, st)}</span></div>
-            <div class="cha-sfs"><div class="sfd-row" data-sfd="${idx}"></div></div></div>`;
-        else field = `<div class="cha-fg">
-            <div class="cha-fh" id="cha-of-${idx}">Quantitat (opcional)</div>
-            <div class="cha-sfs"><div class="sfd-row" data-sfd="${idx}"></div><div class="sfd-row" data-sfu="${idx}"></div></div></div>`;
-      }
-      return `<div class="cha-it${on ? ' on' : ''}" data-k="${escHtml(r.k)}">
-        <button type="button" class="cha-hd" role="checkbox" aria-checked="${on}" onclick="chaTick(${idx})">
-          <span class="cha-ck" aria-hidden="true"><span class="material-symbols-outlined">check</span></span>
+      const on = chaSel.has(r.k), idx = chaRows.indexOf(r);
+      return `<div class="cha-it${on ? ' on open' : ''}" data-k="${escHtml(r.k)}">
+        <div class="cha-hd" onclick="chaTap(event, ${idx})">
+          <button type="button" class="cha-ckb" role="checkbox" aria-checked="${on}" aria-label="${escHtml(`${r.name}, ${chaSub(r)}`)}"><span class="cha-ck" aria-hidden="true"><span class="material-symbols-outlined">check</span></span></button>
           <span class="qpa-av" style="--av:40px" aria-hidden="true"><span>${escHtml(r.emoji)}</span></span>
           <span class="cha-tx"><span class="cha-nm">${escHtml(r.name)}</span><span class="cha-sb">${chaSub(r)}</span></span>
-        </button>${on ? `<div class="cha-f">${field}</div>` : ''}</div>`;
+        </div>${on ? chaFieldHtml(r) : ''}</div>`;
     }
-    // Re-renders one row in place (keeps the scroll position and the other rows' state)
-    function chaRowPaint(idx, focusSel) {
-      const r = chaRows[idx]; if (!r) return;
-      const el = document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`); if (!el) return;
-      el.outerHTML = chaRowHtml(r);
-      const nel = document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`);
-      chaFields(nel);
-      if (focusSel) { const f = nel.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
-      chaSavePaint();
+    // Slides el from one height to another; what is below follows
+    function chaSlide(el, from, to, done) {
+      if (el._slide) el._slide.cancel();
+      el._slide = null;
+      if (sfdCalm.matches) { done(); return; }
+      el.classList.add('moving');
+      const a = el._slide = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: qpaMs(to > from ? '--md-sys-motion-duration-long2' : '--md-sys-motion-duration-medium4'), easing: qpaCss('--md-sys-motion-easing-standard') });
+      a.onfinish = () => { el._slide = null; el.classList.remove('moving'); done(); };
     }
+    function chaFade(el, show) {
+      if (!el || sfdCalm.matches) return;
+      const o = getComputedStyle(el).opacity;
+      el.animate(show ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: o }, { opacity: 0 }],
+        { duration: qpaMs(show ? '--md-sys-motion-duration-medium2' : '--md-sys-motion-duration-short4'), delay: show ? qpaMs('--md-sys-motion-duration-short2') : 0, easing: 'linear', fill: show ? 'backwards' : 'forwards' });
+    }
+    function chaTap(e, idx) {
+      const it = e.currentTarget.parentElement;
+      if (it.classList.contains('on') && getComputedStyle(it).display === 'flex' && !e.target.closest('.cha-ckb')) return;
+      chaTick(idx);
+    }
+    // Ticks or unticks a card in place, so its colours, corners and height all move from where they are
     function chaTick(idx) {
-      const r = chaRows[idx]; if (!r) return;
-      if (chaSel.has(r.k)) chaSel.delete(r.k);
-      else chaSel.set(r.k, { n: 1, amt: '', unit: hvUnitOf(r.name) });
-      chaRowPaint(idx, '.cha-hd');
+      const r = chaRows[idx], el = r && document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`); if (!el) return;
+      const on = !chaSel.has(r.k), from = el.offsetHeight, old = el.querySelector('.cha-f');
+      if (el._slide) { el._slide.cancel(); el._slide = null; }
+      el.classList.toggle('on', on);
+      el.querySelector('.cha-ckb').setAttribute('aria-checked', on);
+      if (on) {
+        chaSel.set(r.k, { n: 1, amt: '', unit: hvUnitOf(r.name) });
+        if (old) old.remove(); // ticked again while it was closing
+        el.classList.add('open');
+        el.insertAdjacentHTML('beforeend', chaFieldHtml(r));
+        chaFields(el);
+        chaFade(el.querySelector('.cha-f'), true);
+        chaSlide(el, from, el.offsetHeight, () => {});
+      } else {
+        chaSel.delete(r.k);
+        old.inert = true; chaFade(old, false);
+        old.hidden = true; el.classList.remove('open'); // measure it closed
+        const to = el.offsetHeight;
+        old.hidden = false; el.classList.add('open');
+        chaSlide(el, from, to, () => { old.remove(); el.classList.remove('open'); });
+      }
+      chaSavePaint();
     }
     function chaUnit(idx, u) {
       const r = chaRows[idx], st = r && chaSel.get(r.k); if (!st) return;
       st.field.commit(); st.unit = u; chaField(idx); // kg go in steps of 0,5; peces and manats in steps of 1
     }
     function chaToggleGrow() {
-      chaGrowOpen = !chaGrowOpen;
       const sec = document.getElementById('cha-s-grow'), l = document.getElementById('cha-l-grow'); if (!sec || !l) return;
-      sec.classList.toggle('open', chaGrowOpen); l.hidden = !chaGrowOpen;
+      const from = l.hidden ? 0 : l.offsetHeight;
+      chaGrowOpen = !sec.classList.contains('open');
+      sec.classList.toggle('open', chaGrowOpen);
       sec.querySelector('.cha-sh-btn').setAttribute('aria-expanded', chaGrowOpen);
-      if (chaGrowOpen) chaFields(l);
+      if (l._slide) { l._slide.cancel(); l._slide = null; }
+      if (chaGrowOpen) { l.hidden = false; chaFields(l); chaSlide(l, from, l.offsetHeight, () => {}); }
+      else chaSlide(l, from, 0, () => { l.hidden = true; });
     }
     function chaDateSet(v) { if (v) chaDate = v; chaRender(); }
     function chaClearSearch() { const s = document.getElementById('cha-search'); s.value = ''; chaRender(); s.focus(); }
