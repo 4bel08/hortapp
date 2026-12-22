@@ -749,9 +749,10 @@
     /* The layer: below the title bar (z 20) and the bottom nav (z 40), above the page. Phones: between the 64px bar and the bottom nav.
        Desktop: right of the rail (follows its width), below the bar; the bar's corner fillet draws over its top-left corner.
        Opens and closes with a circular clip-path from the FAB (see qpa* in the script). */
-    :root { --qpa-bg: color-mix(in srgb, rgb(var(--md-sys-color-tertiary-container)) 50%, rgb(var(--md-sys-color-secondary-container))); }
+    /* Sand: a step darker than the page in light, a step lighter in dark, so the app's usual cards, chips and buttons keep their colours on it */
+    :root { --qpa-bg: rgb(var(--md-sys-color-surface-dim)); }
+    @media (prefers-color-scheme: dark) { :root { --qpa-bg: rgb(var(--md-sys-color-surface-bright)); } }
     .qpa { position: fixed; z-index: 15; top: 64px; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom));
-      /* half tertiary-container, half secondary-container: a leaf green that is less yellow / strident than tertiary alone */
       background: var(--qpa-bg); color: rgb(var(--md-sys-color-on-surface)); }
     .qpa[hidden] { display: none; }
     @media (min-width: 640px) {
@@ -903,7 +904,7 @@
     .qpa-count { flex-shrink: 0; font: var(--md-sys-typescale-label-medium); font-weight: 700; padding: 5px 10px; border-radius: var(--md-sys-shape-corner-full);
       background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); white-space: nowrap; }
     /* C2: an empty section of Què plantar ara is its title + one grey line (no box) */
-    .qpa-empty { padding: 0 var(--app-space-4); color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
+    .qpa-empty { color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
     .qpa-empty b { display: block; font: var(--md-sys-typescale-body-large); font-weight: 400; margin-bottom: var(--app-space-4); }
     .qpa-empty b:last-child { margin-bottom: 0; }
     .qpa-hd:has(+ .qpa-empty) { margin-bottom: var(--app-space-8); }
@@ -969,11 +970,11 @@
     .qpa-cdt .bs { font: var(--md-sys-typescale-label-small); opacity: 0.85; margin-top: 2px; position: relative; }
     /* card 3: llavors tiles (weeks to harvest instead of success) */
     .qpa-cd.ll { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
-    .qpa-lh { font: var(--md-sys-typescale-label-large); font-weight: 700; color: rgb(var(--md-sys-color-on-surface-variant)); margin: var(--app-space-16) var(--app-space-4) var(--app-space-8); }
+    .qpa-lh { font: var(--md-sys-typescale-label-large); font-weight: 700; color: rgb(var(--md-sys-color-on-surface-variant)); margin: var(--app-space-16) 0 var(--app-space-8); }
     .qpa-hd + .qpa-lh { margin-top: 0; }
     .qpa-llt { border-radius: var(--md-sys-shape-corner-extra-large); padding: var(--app-space-12);
       background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .qpa-llt.soon { background: rgb(var(--md-sys-color-surface-container-highest)); color: rgb(var(--md-sys-color-on-surface)); }
+    .qpa-llt.soon { background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
     .qpa-llt .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--app-space-8); margin-bottom: var(--app-space-12); }
     .qpa-llt .qpa-av { --av: 38px; --av-bg: rgb(var(--md-sys-color-surface)); }
     .qpa-llt .tag { font: var(--md-sys-typescale-label-small); font-weight: 700; padding: 3px 9px; border-radius: var(--md-sys-shape-corner-full);
@@ -1985,10 +1986,9 @@
     .es-av .material-symbols-outlined { position: relative; font-size: 44px; color: rgb(var(--md-sys-color-on-primary-container)); }
     .es-av.es-n::before { background: rgb(var(--md-sys-color-surface-container-highest)); }
     .es-av.es-n .material-symbols-outlined { color: rgb(var(--md-sys-color-on-surface-variant)); }
-    /* On the green layers (Collita d'avui) a green cookie disappears: use the surface colour there; the all-empty card of Què plantar ara is surface, so it keeps the green */
-    .qpa .es-av:not(.es-n)::before { background: rgb(var(--md-sys-color-surface)); }
-    .qpa .qpa-hero-empty .es-av::before { background: rgb(var(--md-sys-color-primary-container)); }
-    .qpa-hero-empty { grid-column: 1 / -1; background: rgb(var(--md-sys-color-surface)); border-radius: var(--md-sys-shape-corner-extra-large); padding: 48px var(--app-space-24) 56px; }
+    /* On the sand layers (Collita d'avui, Què plantar ara) the "no results" cookie would disappear: use the cards' colour there */
+    .qpa .es-av.es-n::before { background: rgb(var(--md-sys-color-surface-container)); }
+    .qpa-hero-empty { grid-column: 1 / -1; background: rgb(var(--md-sys-color-surface-container)); border-radius: var(--md-sys-shape-corner-extra-large); padding: 48px var(--app-space-24) 56px; }
     .hx-empty h3 { margin: 4px 0 0; font: var(--md-sys-typescale-title-large); color: rgb(var(--md-sys-color-on-surface)); }
     .hx-empty p { margin: 0; font: var(--md-sys-typescale-body-medium); }
     .hx-empty .hx-btn { margin-top: 12px; }
