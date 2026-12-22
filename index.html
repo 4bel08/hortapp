@@ -2280,6 +2280,15 @@
     .pl-text { min-width: 0; display: flex; flex-direction: column; }
     .pl-name { font: var(--md-sys-typescale-title-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pl-use { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    /* Entrance: the cards on screen come in as one wave, row by row (--d is set in plEnter). Position uses the gentle spring,
+       opacity a plain fade that never overshoots. Reduced motion: one short fade, no movement and no wave. */
+    .pl-in { animation: pl-rise var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle) backwards, pl-fade var(--md-sys-motion-duration-short4) linear backwards;
+      animation-delay: var(--d, 0ms); }
+    @keyframes pl-rise { from { transform: translateY(24px); } }
+    @keyframes pl-fade { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pl-in { animation: pl-fade var(--md-sys-motion-duration-short3) linear; } }
+    /* Phones: rows below the screen are not laid out or painted until they are scrolled near, so the page opens without a stall */
+    @media (max-width: 839px) { .pl-list > li { content-visibility: auto; contain-intrinsic-size: auto 72px; } }
     /* C4/C6 (2026-12-14): no pencil on the rows — the whole row opens the editor */
     /* C4: desktop = compact filled tiles (every plant keeps a visible container), denser than the old cards */
     @media (min-width: 840px) {
@@ -4466,6 +4475,7 @@
       if (qpaMob) { qpaMob.classList.toggle('hidden', view !== 'grid'); qpaMob.classList.toggle('flex', view === 'grid'); }
 
       const renderNew = () => {
+        if (viewChanged && view === 'plants') document.getElementById('pl-results').replaceChildren(); // rebuilt below; pageToTop would lay out the old list for nothing
         if (viewChanged) pageToTop(view); // a page always opens at its very top, whatever the previous page's scroll position was
         if (view === 'summary') renderSummaryView();
         else if (view === 'history') {
@@ -7804,7 +7814,6 @@
         </div></div></div>`).join('');
 
       const now = new Set();
-      let k = 0;
       const host = document.getElementById('pl-results');
       if (!n) {
         host.innerHTML = `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">local_florist</span></span>
@@ -7821,14 +7830,29 @@
       } else {
         host.innerHTML = `<ul class="pl-list">${shown.map(p => {
           const key = p.name; now.add(key);
-          const anim = plPrevKeys.has(key) || fxQuiet ? '' : ` class="hr-in" style="--k:${Math.min(k++, 8)}"`;
           const idx = appData.plants.indexOf(p);
-          return `<li data-k="${escHtml(key)}"${anim}><button type="button" class="pl-item" data-pl="${idx}" data-name="${escHtml(p.name)}" onclick="pdOpenEdit(+this.dataset.pl, this)">
+          return `<li data-k="${escHtml(key)}"><button type="button" class="pl-item" data-pl="${idx}" data-name="${escHtml(p.name)}" onclick="pdOpenEdit(+this.dataset.pl, this)">
             <span class="pl-av" aria-hidden="true"><span>${escHtml(p.emoji)}</span></span>
             <span class="pl-text"><span class="pl-name">${escHtml(p.name)}</span><span class="pl-use">${catUseText(usage[p.name], true)}</span></span></button></li>`;
         }).join('')}</ul>`;
+        if (!fxQuiet) plEnter([...host.querySelectorAll('li')].filter(li => !plPrevKeys.has(li.dataset.k)));
       }
       plPrevKeys = now;
+    }
+    // New cards rise in row by row. Only the ones on screen move; the whole wave starts within 180ms, however many rows fit.
+    function plEnter(cards) {
+      const rows = new Map();
+      cards.map(li => [li, li.getBoundingClientRect()]).forEach(([li, r]) => {
+        if (r.bottom <= 0 || r.top >= window.innerHeight) return;
+        const y = Math.round(r.top);
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push(li);
+      });
+      const step = Math.min(40, 180 / Math.max(1, rows.size - 1));
+      [...rows.keys()].sort((a, b) => a - b).forEach((y, i) => rows.get(y).forEach(li => {
+        li.style.setProperty('--d', `${Math.round(i * step)}ms`);
+        li.classList.add('pl-in');
+      }));
     }
 
     // ===== Plant dialog: new / edit / merge =====
