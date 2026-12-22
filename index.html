@@ -749,9 +749,11 @@
     /* The layer: below the title bar (z 20) and the bottom nav (z 40), above the page. Phones: between the 64px bar and the bottom nav.
        Desktop: right of the rail (follows its width), below the bar; the bar's corner fillet draws over its top-left corner.
        Opens and closes with a circular clip-path from the FAB (see qpa* in the script). */
+    /* Sand: a step darker than the page in light, a step lighter in dark, so the app's usual cards, chips and buttons keep their colours on it */
+    :root { --qpa-bg: rgb(var(--md-sys-color-surface-dim)); }
+    @media (prefers-color-scheme: dark) { :root { --qpa-bg: rgb(var(--md-sys-color-surface-bright)); } }
     .qpa { position: fixed; z-index: 15; top: 64px; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom));
-      /* half tertiary-container, half secondary-container: a leaf green that is less yellow / strident than tertiary alone */
-      background: color-mix(in srgb, rgb(var(--md-sys-color-tertiary-container)) 50%, rgb(var(--md-sys-color-secondary-container))); color: rgb(var(--md-sys-color-on-tertiary-container)); }
+      background: var(--qpa-bg); color: rgb(var(--md-sys-color-on-surface)); }
     .qpa[hidden] { display: none; }
     @media (min-width: 640px) {
       .qpa { bottom: 0; left: 80px; transition: left 0.3s cubic-bezier(0.2, 0, 0, 1); }
@@ -761,7 +763,7 @@
     .qpa-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
     .qpa-inner { width: 100%; max-width: 1600px; margin: 0 auto; padding: 16px 16px 96px; }
     @media (min-width: 640px) { .qpa-inner { padding: 24px 24px 40px; } }
-    .qpa-title { font: var(--md-sys-typescale-headline-medium); color: rgb(var(--md-sys-color-on-tertiary-container)); margin: 0 0 16px; }
+    .qpa-title { font: var(--md-sys-typescale-headline-medium); color: rgb(var(--md-sys-color-on-surface)); margin: 0 0 var(--app-space-20); }
 
     /* ===== Item 43 step 3: FAB menu (M3 Expressive) — items stack above the phone FAB / below the rail FAB ===== */
     .fm { position: fixed; z-index: 45; display: flex; flex-direction: column; align-items: flex-start; gap: var(--app-space-8); pointer-events: none; }
@@ -794,41 +796,47 @@
     .fm.up .fm-item { --d: var(--iu); }
 
     /* ===== Collita d'avui layer: same full-page layer as Què plantar ara ===== */
-    .cha-filters { --pc-bg: var(--md-sys-color-surface); display: flex; flex-direction: column; gap: var(--app-field-stack-gap); margin-bottom: var(--app-space-16); }
+    /* Search, date and categories apply to the whole page: they sit on the layer itself, as in Historial */
+    .cha-filters { display: flex; flex-direction: column; gap: var(--app-field-stack-gap); margin-bottom: var(--app-space-24); }
     .cha-fl { display: flex; flex-wrap: wrap; gap: var(--app-field-stack-gap) var(--app-space-12); }
-    /* Inside the card the chip row still scrolls, but without bleeding into the card's side padding (the bleed would run
-       the chips into the card's rounded corners): it is clipped 16px inside the card, clear of the curve */
-    .cha-filters .cs { --cs-bleed: 0px; }
     .cha-fl > .cha-date { flex: 1 1 200px; }
     .cha-fl > .cha-search { flex: 2 1 260px; }
-    .cha-body { display: flex; flex-direction: column; gap: var(--app-space-16); }
-    .cha-sec { padding: var(--app-space-16) var(--app-space-8) var(--app-space-8); }
-    .cha-sh { display: flex; align-items: center; gap: var(--app-space-12); padding: 0 var(--app-space-12) var(--app-space-12); width: 100%; }
+    .cha-body { display: flex; flex-direction: column; gap: var(--app-space-24); }
+    .cha-sh { display: flex; align-items: center; gap: var(--app-space-12); min-height: 48px; margin-bottom: var(--app-space-4); width: 100%; }
     .cha-sh-t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
-    .cha-sh-btn { border: 0; background: none; color: inherit; cursor: pointer; position: relative; border-radius: var(--md-sys-shape-corner-large); padding-top: var(--app-space-8); margin-top: calc(-1 * var(--app-space-8)); }
+    .cha-sh-btn { border: 0; background: none; color: inherit; cursor: pointer; position: relative; border-radius: var(--md-sys-shape-corner-large);
+      width: calc(100% + 24px); margin-left: -12px; margin-right: -12px; padding: 0 var(--app-space-12); } /* hover box wider than the cards; the text stays in line with them */
     .cha-sh-btn::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--md-sys-color-on-surface)); opacity: 0; pointer-events: none;
       transition: opacity var(--md-sys-motion-duration-short4) linear; }
     .cha-sh-btn:hover::before { opacity: 0.08; }
     .cha-sh-btn:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    .cha-sec:not(.open) .cha-sh-btn { padding-bottom: var(--app-space-8); }
-    .cha-chev { color: rgb(var(--md-sys-color-on-surface-variant)); transition: transform var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle); }
+    .cha-chev { color: inherit; transition: transform var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle); }
     .cha-sec.open .cha-chev { transform: rotate(180deg); }
     .cha-l { display: flex; flex-direction: column; gap: 2px; }
-    .cha-l[hidden] { display: none; }
-    /* One row = one planting; the whole header is the checkbox. Rows stack like the plant editor's cards (4dp, the ends rounder) */
-    .cha-it { border-radius: var(--md-sys-shape-corner-extra-small); background: rgb(var(--md-sys-color-surface-container-low));
+    .cha-l[hidden], .cha-f[hidden] { display: none; }
+    .cha-l.moving { overflow: hidden; }
+    /* .on = ticked (colours), .open = its fields are showing (layout; stays until the closing animation ends).
+       Tapping anywhere on the plant ticks it, except on an open card with the fields at the right: there only the checkbox does. Rows stack like the plant editor's cards (4dp, the ends rounder) */
+    .cha-it { border-radius: var(--md-sys-shape-corner-extra-small); background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface));
       transition: background-color var(--md-sys-motion-duration-medium2) linear, border-radius var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
-    .cha-it:first-child { border-top-left-radius: var(--md-sys-shape-corner-large); border-top-right-radius: var(--md-sys-shape-corner-large); }
-    .cha-it:last-child { border-bottom-left-radius: var(--md-sys-shape-corner-large); border-bottom-right-radius: var(--md-sys-shape-corner-large); }
-    .cha-it.on { --pc-bg: var(--md-sys-color-secondary-container); background: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container));
-      border-radius: var(--md-sys-shape-corner-large); }
+    .cha-it:first-child { border-top-left-radius: var(--md-sys-shape-corner-large-increased); border-top-right-radius: var(--md-sys-shape-corner-large-increased); }
+    .cha-it:last-child { border-bottom-left-radius: var(--md-sys-shape-corner-large-increased); border-bottom-right-radius: var(--md-sys-shape-corner-large-increased); }
+    .cha-it.on { background: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container));
+      border-radius: var(--md-sys-shape-corner-extra-large); }
+    .cha-it.on .qpa-av { --av-bg: rgb(var(--md-sys-color-surface)); }
+    .cha-it .qpa-av::before { transition: background-color var(--md-sys-motion-duration-medium2) linear; }
+    .cha-it.moving { overflow: hidden; }
     .cha-hd { width: 100%; display: flex; align-items: center; gap: var(--app-space-16); min-height: 64px; padding: var(--app-space-8) var(--app-space-16);
       border: 0; background: none; color: inherit; text-align: left; cursor: pointer; position: relative; border-radius: inherit; font: inherit; }
     .cha-hd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--md-sys-color-on-surface)); opacity: 0; pointer-events: none;
       transition: opacity var(--md-sys-motion-duration-short4) linear; }
     @media (hover: hover) { .cha-hd:hover::before { opacity: 0.08; } } /* touch: no hover layer left behind after a tap */
-    .cha-hd:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
-    .cha-it.on .cha-hd { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .cha-it.open .cha-hd { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    /* 40dp round target around the 18dp box */
+    .cha-ckb { width: 40px; height: 40px; margin: -11px; flex-shrink: 0; display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+      position: relative; border-radius: var(--app-btn-r40); }
+    .cha-ckb::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--md-sys-motion-duration-short4) linear; }
+    .cha-ckb:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
     /* M3 checkbox: 18dp, 2dp outline at rest, filled primary with a check when ticked */
     .cha-ck { width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; border-radius: 2px;
       border: 2px solid rgb(var(--md-sys-color-on-surface-variant)); color: rgb(var(--md-sys-color-on-primary)); box-sizing: border-box;
@@ -840,27 +848,35 @@
     .cha-nm { font: var(--md-sys-typescale-title-medium); }
     .cha-sb { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .cha-it.on .cha-sb { color: inherit; }
-    .cha-f { padding: var(--app-space-12) var(--app-space-16) var(--app-space-16) calc(var(--app-space-16) + 18px + var(--app-space-16)); animation: hv-in var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate); }
-    .cha-step { display: flex; align-items: center; gap: var(--app-space-12); }
-    .cha-rb { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; position: relative; cursor: pointer; padding: 0;
-      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--app-btn-r40); background: none; color: inherit;
-      transition: var(--pm-morph), opacity var(--md-sys-motion-duration-short4) linear; }
-    .cha-rb::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--md-sys-motion-duration-short4) linear; }
-    .cha-rb:hover:not([aria-disabled="true"])::before { opacity: 0.08; }
-    .cha-rb:active:not([aria-disabled="true"]) { border-radius: var(--pm-press-s); }
-    .cha-rb[aria-disabled="true"] { opacity: 0.38; cursor: default; }
-    .cha-rb .material-symbols-outlined { font-size: 20px; }
-    .cha-n { min-width: 2ch; text-align: center; font: var(--md-sys-typescale-headline-small); }
-    .cha-of { font: var(--md-sys-typescale-body-medium); }
-    .cha-of b { font-weight: 500; }
+    /* Opened card: one control over the card's full width (scroll field; plus the unit for a collita repetida) */
+    .cha-f { padding: var(--app-space-4) var(--app-space-16) var(--app-space-16); }
+    .cha-f:has(.cha-ll) { padding-left: calc(var(--app-space-16) + 18px + var(--app-space-16)); }
+    /* Label and keyboard button above the fields; amount and unit are two scroll fields side by side */
+    .cha-fg { display: grid; grid-template: 'lbl kb' 40px 'sf sf' auto / minmax(0, 1fr) auto; row-gap: var(--app-space-4); }
+    .cha-fh { grid-area: lbl; align-self: center; font: var(--md-sys-typescale-body-medium); }
+    .cha-fh b { font-weight: 500; }
+    .cha-sfs { grid-area: sf; display: flex; gap: var(--app-space-8); min-width: 0; }
+    .cha .sfd-k { grid-area: kb; margin-right: -12px; align-self: center; }
+    .cha .sfd-row { flex: 3 1 0; min-width: 0; }
+    .cha .sfd-row[data-sfu] { flex-grow: 2; }
+    .cha .sfd-row::before { content: none; }
+    .cha .sfd { flex: 1 1 0; width: auto; min-width: 0; }
+    .cha .sfd.w .sfd-i { font-size: 28px; } /* "manats" with room to spare on a 360px phone; same size as in Collir */
+    .cha .sfd::after { border-color: rgb(var(--md-sys-color-primary)); }
+    .cha .sfd-in { color: rgb(var(--md-sys-color-primary)); }
+    .cha .sfd-k:hover { background: rgb(var(--md-sys-color-on-secondary-container) / 0.08); }
+    .cha .sfd-k[aria-pressed=true] { background: rgb(var(--md-sys-color-on-secondary-container) / 0.12); }
     .cha-ll { margin: 0; font: var(--md-sys-typescale-body-medium); }
-    .cha-amt-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--app-space-12); }
-    .cha-amt { width: 140px; flex: 0 0 auto; padding: 0 var(--app-space-16); }
-    .cha-amt-in { width: 100%; height: 100%; padding: var(--app-field-label-h) 0 0; border: 0; outline: none; background: none; color: inherit; font: var(--md-sys-typescale-body-large); }
-    .cha-amt-in::placeholder { color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .cha-units { display: flex; }
-    .cha-units .gb-toggle { border-color: rgb(var(--md-sys-color-outline)); color: inherit; }
-    .cha-units .gb-toggle[aria-pressed="true"] { background: rgb(var(--md-sys-color-primary)); border-color: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    /* Wide: the controls sit to the right of the plant and fill the rest of the card; the keyboard button ends the row */
+    @container (min-width: 640px) {
+      .cha-it.open { display: flex; }
+      .cha-it.open .cha-hd { flex: 0 0 min(34%, 340px); border-radius: inherit; cursor: default; }
+      .cha-it.open .cha-hd::before { content: none; }
+      .cha-ckb:hover::before { opacity: 0.08; }
+      .cha-it.open .cha-f { flex: 1; min-width: 0; padding: var(--app-space-12) var(--app-space-8) var(--app-space-16) 0; align-self: center; }
+      .cha-fg { grid-template: 'lbl lbl' auto 'sf kb' auto / minmax(0, 1fr) auto; gap: var(--app-space-8); }
+      .cha .sfd-k { margin: 0; }
+    }
     /* Save: floating extended button at the bottom of the layer (left on phones, clear of the FAB; right on wider screens) */
     .cha-save { position: sticky; bottom: var(--app-space-16); display: flex; justify-content: flex-start; margin-top: var(--app-space-16); pointer-events: none;
       animation: hv-in var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate); }
@@ -877,19 +893,18 @@
     .cha-save-btn:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
     .cha-save-btn .material-symbols-outlined { font-size: 24px; }
 
-    /* --- Contents (item 40): card 1 "Per plantar a <mes>" + card 2 "Properes 3 setmanes" --- */
+    /* --- Contents (item 40), sections straight on the layer: 1 "Per plantar a <mes>" + 2 "Properes 3 setmanes" --- */
     .qpa-inner { container-type: inline-size; }
-    .qpa-grid { display: grid; gap: var(--app-space-16); align-items: start; }
+    .qpa-grid { display: grid; gap: 32px var(--app-space-24); align-items: start; }
     @container (min-width: 900px) { .qpa-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .qpa-grid { grid-template-rows: auto 1fr; } .qpa-grid > .qpa-card:first-child { grid-row: 1 / span 2; } }
-    .qpa-card { background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface));
-      border-radius: var(--md-sys-shape-corner-extra-large-increased); padding: var(--app-space-20) var(--app-space-16) var(--app-space-16); }
-    .qpa-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--app-space-12); margin: 0 var(--app-space-4) var(--app-space-16); }
+    .qpa-card { min-width: 0; }
+    .qpa-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--app-space-12); margin: 0 0 var(--app-space-12); }
     .qpa-h { font: var(--md-sys-typescale-title-large); margin: 0; }
     .qpa-sub { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); margin-top: var(--app-space-4); }
     .qpa-count { flex-shrink: 0; font: var(--md-sys-typescale-label-medium); font-weight: 700; padding: 5px 10px; border-radius: var(--md-sys-shape-corner-full);
       background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); white-space: nowrap; }
-    /* C2: an empty section of Què plantar ara is its title + one grey line (no box inside the card) */
-    .qpa-empty { padding: 0 var(--app-space-4); color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
+    /* C2: an empty section of Què plantar ara is its title + one grey line (no box) */
+    .qpa-empty { color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-body-medium); }
     .qpa-empty b { display: block; font: var(--md-sys-typescale-body-large); font-weight: 400; margin-bottom: var(--app-space-4); }
     .qpa-empty b:last-child { margin-bottom: 0; }
     .qpa-hd:has(+ .qpa-empty) { margin-bottom: var(--app-space-8); }
@@ -935,7 +950,7 @@
     .qpa-hero-ft { margin-top: var(--app-space-12); }
     /* rows (#2…) */
     .qpa-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--app-space-4) var(--app-space-12); align-items: center;
-      padding: var(--app-space-12); border-radius: var(--md-sys-shape-corner-extra-large); margin-bottom: 6px; background: rgb(var(--md-sys-color-surface-container)); }
+      padding: var(--app-space-12); border-radius: var(--md-sys-shape-corner-extra-large); margin-bottom: var(--app-space-8); background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
     .qpa-nm { font: var(--md-sys-typescale-title-medium); font-weight: 700; }
     .qpa-bs { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .qpa-pc { font: 800 40px/1 'Roboto Flex', sans-serif; letter-spacing: -0.06em; text-align: right; }
@@ -955,11 +970,11 @@
     .qpa-cdt .bs { font: var(--md-sys-typescale-label-small); opacity: 0.85; margin-top: 2px; position: relative; }
     /* card 3: llavors tiles (weeks to harvest instead of success) */
     .qpa-cd.ll { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
-    .qpa-lh { font: var(--md-sys-typescale-label-large); font-weight: 700; color: rgb(var(--md-sys-color-on-surface-variant)); margin: var(--app-space-16) var(--app-space-4) var(--app-space-8); }
+    .qpa-lh { font: var(--md-sys-typescale-label-large); font-weight: 700; color: rgb(var(--md-sys-color-on-surface-variant)); margin: var(--app-space-16) 0 var(--app-space-8); }
     .qpa-hd + .qpa-lh { margin-top: 0; }
     .qpa-llt { border-radius: var(--md-sys-shape-corner-extra-large); padding: var(--app-space-12);
       background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .qpa-llt.soon { background: rgb(var(--md-sys-color-surface-container-highest)); color: rgb(var(--md-sys-color-on-surface)); }
+    .qpa-llt.soon { background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
     .qpa-llt .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--app-space-8); margin-bottom: var(--app-space-12); }
     .qpa-llt .qpa-av { --av: 38px; --av-bg: rgb(var(--md-sys-color-surface)); }
     .qpa-llt .tag { font: var(--md-sys-typescale-label-small); font-weight: 700; padding: 3px 9px; border-radius: var(--md-sys-shape-corner-full);
@@ -1408,8 +1423,6 @@
     .of-field { position: relative; display: flex; align-items: center; height: 56px; border: 0; background: rgb(var(--field-fill));
       border-radius: var(--pm-field-r); transition: background-color var(--md-sys-motion-duration-short3) linear; }
     .of-field:hover { background: color-mix(in srgb, rgb(var(--field-fill)), rgb(var(--md-sys-color-on-surface)) 8%); }
-    /* Collita d'avui keeps the outlined variant */
-    .cha-date, .cha-amt, .cha-date:hover, .cha-amt:hover { background: none; box-shadow: inset 0 0 0 1px rgb(var(--md-sys-color-outline)); }
     html.kb-nav :is(.of-field, .pp-box, .nt-composer):has(:is(input, textarea):focus), html.kb-nav .pd .pd-cat:focus { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; z-index: 2; }
     .of-label { position: absolute; left: 16px; top: 8px; font: var(--md-sys-typescale-body-small); white-space: nowrap; z-index: 1;
       color: rgb(var(--md-sys-color-on-surface-variant)); pointer-events: none; }
@@ -1991,10 +2004,9 @@
     .es-av .material-symbols-outlined { position: relative; font-size: 44px; color: rgb(var(--md-sys-color-on-primary-container)); }
     .es-av.es-n::before { background: rgb(var(--md-sys-color-surface-container-highest)); }
     .es-av.es-n .material-symbols-outlined { color: rgb(var(--md-sys-color-on-surface-variant)); }
-    /* On the green layers (Collita d'avui) a green cookie disappears: use the surface colour there; the all-empty card of Què plantar ara is surface, so it keeps the green */
-    .qpa .es-av:not(.es-n)::before { background: rgb(var(--md-sys-color-surface)); }
-    .qpa .qpa-hero-empty .es-av::before { background: rgb(var(--md-sys-color-primary-container)); }
-    .qpa-hero-empty { grid-column: 1 / -1; background: rgb(var(--md-sys-color-surface)); border-radius: var(--md-sys-shape-corner-extra-large); padding: 48px var(--app-space-24) 56px; }
+    /* On the sand layers (Collita d'avui, Què plantar ara) the "no results" cookie would disappear: use the cards' colour there */
+    .qpa .es-av.es-n::before { background: rgb(var(--md-sys-color-surface-container)); }
+    .qpa-hero-empty { grid-column: 1 / -1; background: rgb(var(--md-sys-color-surface-container)); border-radius: var(--md-sys-shape-corner-extra-large); padding: 48px var(--app-space-24) 56px; }
     .hx-empty h3 { margin: 4px 0 0; font: var(--md-sys-typescale-title-large); color: rgb(var(--md-sys-color-on-surface)); }
     .hx-empty p { margin: 0; font: var(--md-sys-typescale-body-medium); }
     .hx-empty .hx-btn { margin-top: 12px; }
@@ -3125,7 +3137,7 @@
     <div class="qpa-scroll">
       <div class="qpa-inner">
         <h2 class="qpa-title">Collita d'avui</h2>
-        <section class="qpa-card cha-filters" aria-label="Data i filtres">
+        <section class="cha-filters" aria-label="Data i filtres">
           <div class="cha-fl">
             <div class="of-field date-field cha-date">
               <label class="of-label" for="cha-date-in">Data de collita</label>
@@ -3458,6 +3470,12 @@
           : { duration: qpaMs(wide ? '--md-sys-motion-duration-long2' : '--md-sys-motion-duration-medium3'), easing: qpaCss('--md-sys-motion-easing-emphasized-accelerate'), fill: 'forwards' }
       };
     }
+    function qpaPlace() {
+      const bar = document.querySelector('header.app-bar'); if (!bar) return;
+      const top = Math.round(bar.getBoundingClientRect().bottom);
+      ['qpa-overlay', 'cha-overlay'].forEach(id => { document.getElementById(id).style.top = top + 'px'; });
+    }
+    window.addEventListener('resize', () => { if (qpaOpen) qpaPlace(); });
     function qpaFinish() {
       const el = qpaEl();
       if (qpaAnim) { qpaAnim.onfinish = null; qpaAnim.cancel(); qpaAnim = null; }
@@ -3486,6 +3504,7 @@
       qpaWhich = which === 'cha' ? 'cha' : 'qpa';
       const el = qpaEl();
       if (qpaWhich === 'cha') chaOpen(); else qpaRender();
+      qpaPlace();
       qpaOpen = true; el.hidden = false; qpaSetState(true);
       qpaRun(true);
       try { history.pushState({ qpa: 1 }, ''); } catch (e) {}
@@ -3686,50 +3705,44 @@
     window.addEventListener('resize', () => { if (fmOpen) fabMenuClose(false); });
 
     // ===== Collita d'avui (item 43 step 3): log harvests of several plantings at once, from every bed.
+    // One card = a plant sown or planted on one day: its plantings in several beds share the card ("2 plantacions"). Picked
+    // plants are taken from those beds in order; an amount is saved once, on the first of them.
     // Sections: En collita (already picked, most recent first) · Ja toca (ready by the estimate) · Creixent (the rest,
     // collapsed by default). Ticking a row opens its inline field: plants (collita única), optional amount + unit
     // (collita repetida), nothing (llavors). "Desa N collites" adds one harvest per ticked planting on the chosen date;
     // a collita única whose last plants are picked moves to Historial. No manual closing here (the card does that). =====
     let chaSel = new Map(), chaDate = '', chaCats = new Set(), chaGrowOpen = false, chaRows = [];
-    function chaBedLabel(key) {
-      const m = /^(b?)(\d+)-(left|right)$/.exec(key || ''); if (!m) return 'Bancal';
-      return `${m[1] ? '2n plànol · ' : ''}Bancal ${+m[2] + 1}, ${m[3] === 'left' ? 'esquerra' : 'dreta'}`;
-    }
-    const chaAgo = d => d <= 0 ? 'avui' : d === 1 ? 'ahir' : `fa ${d} dies`;
-    // Every planting with its section, sorted inside each section
+    // Every card with its section, sorted inside each section
     function chaCollect() {
       const now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
       const ut = iso => { const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return d ? Date.UTC(+d[1], +d[2] - 1, +d[3]) : null; };
       const samples = ncSamples(), mean = a => a.reduce((x, e) => x + e.gap, 0) / a.length;
-      const rows = [];
+      const by = new Map();
       Object.entries(appData.cellSides || {}).forEach(([key, list]) => (list || []).forEach((c, i) => {
         if (!c || !c.plantName) return;
-        const ll = isLl(c), type = hvType(c.plantName), picks = hvPicks(c).map(h => ut(h.date)).filter(v => v !== null);
-        const r = { k: `${key}|${i}`, key, i, c, ll, type, name: c.plantName, emoji: c.emoji || getPlantEmoji(c.plantName), left: hvLeft(c), bed: chaBedLabel(key) };
-        if (picks.length) { r.sec = 'pick'; r.last = Math.max(...picks); r.since = Math.max(0, Math.round((t0 - r.last) / 864e5)); r.picks = picks.length; }
-        else {
-          const p = ut(c.plantDate), all = samples.get((ll ? 'L|' : 'U|') + nmTrim(c.plantName));
-          if (p !== null && all && all.length) {
-            const pm = new Date(p).getUTCMonth();
-            const near = all.filter(s => { const dm = Math.abs(s.m - pm); return Math.min(dm, 12 - dm) <= 1; });
-            r.days = Math.round((p + Math.round(mean(near.length >= 2 ? near : all)) * 864e5 - t0) / 864e5);
-          }
-          r.sec = r.days !== undefined && r.days <= 0 ? 'ready' : 'grow';
-        }
-        rows.push(r);
+        const ll = isLl(c), k = `${ll ? 'L' : 'U'}|${nmTrim(c.plantName)}|${c.plantDate || ''}`;
+        if (!by.has(k)) by.set(k, { k, of: [], ll, type: hvType(c.plantName), name: c.plantName, emoji: c.emoji || getPlantEmoji(c.plantName), date: c.plantDate, left: 0 });
+        const r = by.get(k), left = hvLeft(c);
+        r.of.push({ key, i, left }); r.left += left;
+        hvPicks(c).forEach(h => { const t = ut(h.date); if (t !== null) r.last = Math.max(r.last || 0, t); });
       }));
+      const rows = [...by.values()];
+      rows.forEach(r => {
+        if (r.last) { r.sec = 'pick'; return; }
+        const p = ut(r.date), all = samples.get((r.ll ? 'L|' : 'U|') + nmTrim(r.name));
+        if (p !== null && all && all.length) {
+          const pm = new Date(p).getUTCMonth();
+          const near = all.filter(s => { const dm = Math.abs(s.m - pm); return Math.min(dm, 12 - dm) <= 1; });
+          r.days = Math.round((p + Math.round(mean(near.length >= 2 ? near : all)) * 864e5 - t0) / 864e5);
+        }
+        r.sec = r.days !== undefined && r.days <= 0 ? 'ready' : 'grow';
+      });
       const sr = { pick: 0, ready: 1, grow: 2 }, ord = { pick: (a, b) => b.last - a.last, ready: (a, b) => a.days - b.days,
-        grow: (a, b) => (a.days ?? 1e9) - (b.days ?? 1e9) || (a.c.plantDate || '').localeCompare(b.c.plantDate || '') };
+        grow: (a, b) => (a.days ?? 1e9) - (b.days ?? 1e9) || (a.date || '').localeCompare(b.date || '') };
       rows.sort((a, b) => sr[a.sec] - sr[b.sec] || ord[a.sec](a, b) || a.name.localeCompare(b.name, 'ca'));
       return rows;
     }
-    function chaSub(r) {
-      const qty = r.ll ? 'llavors' : `${r.left} ${r.left === 1 ? 'unitat' : 'unitats'}`;
-      if (r.sec === 'pick') return `${r.bed} · última ${chaAgo(r.since)} · ${r.picks} ${r.picks === 1 ? 'collita' : 'collites'}`;
-      if (r.sec === 'ready') return `${r.bed} · ${qty} · ${r.days === 0 ? 'llest avui' : `llest ${chaAgo(-r.days)}`}`;
-      if (r.days !== undefined) { const w = Math.ceil(r.days / 7); return `${r.bed} · ${qty} · ${r.days < 7 ? `${r.days} ${r.days === 1 ? 'dia' : 'dies'}` : `${w} ${w === 1 ? 'setmana' : 'setmanes'}`} per collir`; }
-      return `${r.bed} · ${qty} · plantat ${hnShortDate(r.c.plantDate)}`;
-    }
+    const chaSub = r => `Plantat: ${hnShortDate(r.date)}${r.of.length > 1 ? ` · ${r.of.length} plantacions` : ''}`;
     function chaOpen() {
       chaSel = new Map(); chaGrowOpen = false; chaCats.clear();
       chaDate = isoLocalDate(new Date());
@@ -3765,87 +3778,117 @@
         body.innerHTML = sec('pick', 'En collita', '', shown.filter(r => r.sec === 'pick'))
           + sec('ready', 'Ja toca', '', shown.filter(r => r.sec === 'ready'))
           + sec('grow', 'Creixent', '', shown.filter(r => r.sec === 'grow'), true);
-        body.querySelectorAll('.cha-units').forEach(g => initStdGroup(g));
+        chaFields(body);
       }
       chaSavePaint();
+    }
+    const chaOf = (r, st) => `de ${r.left} ${r.left === 1 ? 'planta' : 'plantes'}${st.n >= r.left && r.left > 1 ? ' · <b>totes</b>' : ''}`;
+    // Fills the scroll fields of the open cards inside el (the same control as Collir's). Must run while they are visible.
+    function chaFields(el) {
+      el.querySelectorAll('[data-sfd]').forEach(h => { if (h.offsetParent) chaField(+h.dataset.sfd, h); });
+    }
+    function chaField(idx, host) {
+      const r = chaRows[idx], st = chaSel.get(r.k), desc = `cha-of-${idx}`;
+      if (host) {
+        st.field = scrollField(host, `cha-s-${idx}`);
+        const g = host.closest('.cha-fg'), u = g.querySelector('[data-sfu]');
+        g.append(host.querySelector('.sfd-k')); // the keyboard button has its own place in the card
+        if (u) scrollField(u, `cha-u-${idx}`).set({ values: HV_UNITS, value: st.unit, label: `Unitat, ${r.name}`, desc, fixed: true,
+          onChange: v => { if (v !== st.unit) chaUnit(idx, v); } });
+      }
+      if (r.type === 'unica') return st.field.set({
+        values: Array.from({ length: Math.max(1, r.left) }, (_, i) => String(i + 1)), value: String(st.n), label: `Plantes collides, ${r.name}`, desc, mode: 'numeric',
+        clean: t => t.replace(/\D/g, '').slice(0, 4), parse: t => t === '' ? null : String(Math.max(1, Math.min(r.left, +t))),
+        onChange: v => { st.n = +v; const of = document.getElementById(desc); if (of) of.innerHTML = chaOf(r, st); }
+      });
+      const kg = st.unit === 'kg';
+      st.field.set({
+        values: ['–', ...Array.from({ length: kg ? 200 : 999 }, (_, i) => String((i + 1) * (kg ? 0.5 : 1)).replace('.', ','))], value: st.amt || '–',
+        label: `Quantitat collida (opcional), ${r.name}`, desc, mode: 'decimal',
+        clean: hvAmtClean, parse: t => { const a = hvAmt(t); return a ? String(a).replace('.', ',') : '–'; },
+        onChange: v => { st.amt = v === '–' ? '' : v; }
+      });
+    }
+    // The controls of a ticked card
+    function chaFieldHtml(r) {
+      const st = chaSel.get(r.k), idx = chaRows.indexOf(r);
+      let field;
+      if (r.ll) field = `<p class="cha-ll">Sense quantitat</p>`;
+      else if (r.type === 'unica') field = `<div class="cha-fg">
+          <div class="cha-fh">Plantes collides, <span id="cha-of-${idx}">${chaOf(r, st)}</span></div>
+          <div class="cha-sfs"><div class="sfd-row" data-sfd="${idx}"></div></div></div>`;
+      else field = `<div class="cha-fg">
+          <div class="cha-fh" id="cha-of-${idx}">Quantitat (opcional)</div>
+          <div class="cha-sfs"><div class="sfd-row" data-sfd="${idx}"></div><div class="sfd-row" data-sfu="${idx}"></div></div></div>`;
+      return `<div class="cha-f">${field}</div>`;
     }
     function chaRowHtml(r) {
-      const st = chaSel.get(r.k), on = !!st, idx = chaRows.indexOf(r);
-      let field = '';
-      if (on) {
-        if (r.ll) field = `<p class="cha-ll">Sense quantitat</p>`;
-        else if (r.type === 'unica') field = `
-          <div class="cha-step" role="group" aria-label="Plantes collides">
-            <button type="button" class="cha-rb" aria-label="Una menys" ${st.n <= 1 ? 'aria-disabled="true"' : ''} onpointerdown="stepHold(event, () => chaStep(${idx}, -1))" onclick="if (event.detail === 0) chaStep(${idx}, -1)"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button>
-            <span class="cha-n" id="cha-n-${idx}" aria-live="polite">${st.n}</span>
-            <button type="button" class="cha-rb" aria-label="Una més" ${st.n >= r.left ? 'aria-disabled="true"' : ''} onpointerdown="stepHold(event, () => chaStep(${idx}, 1))" onclick="if (event.detail === 0) chaStep(${idx}, 1)"><span class="material-symbols-outlined" aria-hidden="true">add</span></button>
-            <span class="cha-of">de ${r.left} ${r.left === 1 ? 'planta' : 'plantes'}${st.n >= r.left ? ' · <b>l’última</b>' : ''}</span>
-          </div>`;
-        else field = `
-          <div class="cha-amt-row">
-            <div class="of-field cha-amt"><label class="of-label" for="cha-a-${idx}">Quantitat</label>
-              <input id="cha-a-${idx}" class="cha-amt-in" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional" value="${escHtml(st.amt)}" oninput="chaAInput(${idx}, this)"></div>
-            <div class="std-group gb-connected cha-units" role="group" aria-label="Unitat">${HV_UNITS.map(u =>
-              `<button type="button" class="gb gb-toggle" aria-pressed="${u === st.unit}" onclick="chaUnit(${idx}, '${u}')">${u}</button>`).join('')}</div>
-          </div>`;
-      }
-      return `<div class="cha-it${on ? ' on' : ''}" data-k="${escHtml(r.k)}">
-        <button type="button" class="cha-hd" role="checkbox" aria-checked="${on}" onclick="chaTick(${idx})">
-          <span class="cha-ck" aria-hidden="true"><span class="material-symbols-outlined">check</span></span>
+      const on = chaSel.has(r.k), idx = chaRows.indexOf(r);
+      return `<div class="cha-it${on ? ' on open' : ''}" data-k="${escHtml(r.k)}">
+        <div class="cha-hd" onclick="chaTap(event, ${idx})">
+          <button type="button" class="cha-ckb" role="checkbox" aria-checked="${on}" aria-label="${escHtml(`${r.name}, ${chaSub(r)}`)}"><span class="cha-ck" aria-hidden="true"><span class="material-symbols-outlined">check</span></span></button>
           <span class="qpa-av" style="--av:40px" aria-hidden="true"><span>${escHtml(r.emoji)}</span></span>
           <span class="cha-tx"><span class="cha-nm">${escHtml(r.name)}</span><span class="cha-sb">${chaSub(r)}</span></span>
-        </button>${on ? `<div class="cha-f">${field}</div>` : ''}</div>`;
+        </div>${on ? chaFieldHtml(r) : ''}</div>`;
     }
-    // Re-renders one row in place (keeps the scroll position and the other rows' state)
-    function chaRowPaint(idx, focusSel) {
-      const r = chaRows[idx]; if (!r) return;
-      const el = document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`); if (!el) return;
-      el.outerHTML = chaRowHtml(r);
-      const nel = document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`);
-      nel.querySelectorAll('.cha-units').forEach(g => initStdGroup(g));
-      if (focusSel) { const f = nel.querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
-      chaSavePaint();
+    // Slides el from one height to another; what is below follows
+    function chaSlide(el, from, to, done) {
+      if (el._slide) el._slide.cancel();
+      el._slide = null;
+      if (sfdCalm.matches) { done(); return; }
+      el.classList.add('moving');
+      const a = el._slide = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: qpaMs(to > from ? '--md-sys-motion-duration-long2' : '--md-sys-motion-duration-medium4'), easing: qpaCss('--md-sys-motion-easing-standard') });
+      a.onfinish = () => { el._slide = null; el.classList.remove('moving'); done(); };
     }
+    function chaFade(el, show) {
+      if (!el || sfdCalm.matches) return;
+      const o = getComputedStyle(el).opacity;
+      el.animate(show ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: o }, { opacity: 0 }],
+        { duration: qpaMs(show ? '--md-sys-motion-duration-medium2' : '--md-sys-motion-duration-short4'), delay: show ? qpaMs('--md-sys-motion-duration-short2') : 0, easing: 'linear', fill: show ? 'backwards' : 'forwards' });
+    }
+    function chaTap(e, idx) {
+      const it = e.currentTarget.parentElement;
+      if (it.classList.contains('on') && getComputedStyle(it).display === 'flex' && !e.target.closest('.cha-ckb')) return;
+      chaTick(idx);
+    }
+    // Ticks or unticks a card in place, so its colours, corners and height all move from where they are
     function chaTick(idx) {
-      const r = chaRows[idx]; if (!r) return;
-      if (chaSel.has(r.k)) chaSel.delete(r.k);
-      else chaSel.set(r.k, { n: 1, amt: '', unit: hvUnitOf(r.name) });
-      chaRowPaint(idx, '.cha-hd');
-    }
-    function chaStep(idx, d) {
-      const r = chaRows[idx], st = r && chaSel.get(r.k); if (!st) return false;
-      const next = Math.max(1, Math.min(r.left, st.n + d)); if (next === st.n) return false;
-      st.n = next;
-      // Only the number and the disabled states change: update them in place so holding the button keeps working
-      const el = document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`);
-      if (el) {
-        el.querySelector('.cha-n').textContent = next;
-        const [mi, pl] = el.querySelectorAll('.cha-rb');
-        if (next <= 1) mi.setAttribute('aria-disabled', 'true'); else mi.removeAttribute('aria-disabled');
-        if (next >= r.left) pl.setAttribute('aria-disabled', 'true'); else pl.removeAttribute('aria-disabled');
-        el.querySelector('.cha-of').innerHTML = `de ${r.left} ${r.left === 1 ? 'planta' : 'plantes'}${next >= r.left ? ' · <b>l’última</b>' : ''}`;
+      const r = chaRows[idx], el = r && document.querySelector(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"]`); if (!el) return;
+      const on = !chaSel.has(r.k), from = el.offsetHeight, old = el.querySelector('.cha-f');
+      if (el._slide) { el._slide.cancel(); el._slide = null; }
+      el.classList.toggle('on', on);
+      el.querySelector('.cha-ckb').setAttribute('aria-checked', on);
+      if (on) {
+        chaSel.set(r.k, { n: 1, amt: '', unit: hvUnitOf(r.name) });
+        if (old) old.remove(); // ticked again while it was closing
+        el.classList.add('open');
+        el.insertAdjacentHTML('beforeend', chaFieldHtml(r));
+        chaFields(el);
+        chaFade(el.querySelector('.cha-f'), true);
+        chaSlide(el, from, el.offsetHeight, () => {});
+      } else {
+        chaSel.delete(r.k);
+        old.inert = true; chaFade(old, false);
+        old.hidden = true; el.classList.remove('open'); // measure it closed
+        const to = el.offsetHeight;
+        old.hidden = false; el.classList.add('open');
+        chaSlide(el, from, to, () => { old.remove(); el.classList.remove('open'); });
       }
-      return true;
-    }
-    function chaAInput(idx, el) {
-      const r = chaRows[idx], st = r && chaSel.get(r.k); if (!st) return;
-      let v = el.value.replace(/\./g, ',').replace(/[^\d,]/g, '');
-      const i = v.indexOf(',');
-      if (i >= 0) v = v.slice(0, i).slice(0, 4) + ',' + v.slice(i + 1).replace(/,/g, '').slice(0, 2); else v = v.slice(0, 4);
-      if (v !== el.value) el.value = v;
-      st.amt = v;
+      chaSavePaint();
     }
     function chaUnit(idx, u) {
       const r = chaRows[idx], st = r && chaSel.get(r.k); if (!st) return;
-      st.unit = u;
-      document.querySelectorAll(`#cha-body .cha-it[data-k="${CSS.escape(r.k)}"] .cha-units .gb`).forEach(b => b.setAttribute('aria-pressed', b.textContent === u));
+      st.field.commit(); st.unit = u; chaField(idx); // kg go in steps of 0,5; peces and manats in steps of 1
     }
     function chaToggleGrow() {
-      chaGrowOpen = !chaGrowOpen;
       const sec = document.getElementById('cha-s-grow'), l = document.getElementById('cha-l-grow'); if (!sec || !l) return;
-      sec.classList.toggle('open', chaGrowOpen); l.hidden = !chaGrowOpen;
+      const from = l.hidden ? 0 : l.offsetHeight;
+      chaGrowOpen = !sec.classList.contains('open');
+      sec.classList.toggle('open', chaGrowOpen);
       sec.querySelector('.cha-sh-btn').setAttribute('aria-expanded', chaGrowOpen);
-      if (chaGrowOpen) l.querySelectorAll('.cha-units').forEach(g => initStdGroup(g));
+      if (l._slide) { l._slide.cancel(); l._slide = null; }
+      if (chaGrowOpen) { l.hidden = false; chaFields(l); chaSlide(l, from, l.offsetHeight, () => {}); }
+      else chaSlide(l, from, 0, () => { l.hidden = true; });
     }
     function chaDateSet(v) { if (v) chaDate = v; chaRender(); }
     function chaClearSearch() { const s = document.getElementById('cha-search'); s.value = ''; chaRender(); s.focus(); }
@@ -3862,21 +3905,29 @@
       if (!chaSel.size) return;
       const date = chaDate || isoLocalDate(new Date());
       const done = [], closed = [], before = {};
-      chaSel.forEach((st, k) => {
-        const cut = k.lastIndexOf('|'), key = k.slice(0, cut), i = +k.slice(cut + 1);
-        const c = (appData.cellSides[key] || [])[i]; if (!c || !c.plantName) return;
-        if (!(key in before)) before[key] = JSON.parse(JSON.stringify(appData.cellSides[key] || []));
-        const ll = isLl(c), type = hvType(c.plantName);
-        const entry = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date, kind: 'h' };
-        let last = false;
-        if (!ll && type === 'unica') { const left = hvLeft(c), n = Math.max(1, Math.min(left, st.n)); entry.plants = n; last = n >= left; }
-        else if (!ll) {
-          const a = hvAmt(st.amt);
-          if (a > 0) { entry.amount = a; entry.unit = st.unit; const cp = catFind(c.plantName); if (cp && cp.harvestUnit !== st.unit) cp.harvestUnit = st.unit; }
-        }
+      const cards = new Map(chaCollect().map(r => [r.k, r]));
+      const add = (o, more) => {
+        const c = appData.cellSides[o.key][o.i], type = hvType(c.plantName);
+        if (!(o.key in before)) before[o.key] = JSON.parse(JSON.stringify(appData.cellSides[o.key]));
+        const entry = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date, kind: 'h', ...more };
         c.harvests = [...hvList(c), entry];
         done.push({ c, id: entry.id });
-        if (last) closed.push({ key, c, rec: hvMakeRecord(c, type, null, date) });
+        if (more.plants && more.plants >= o.left) closed.push({ key: o.key, c, rec: hvMakeRecord(c, type, null, date) });
+      };
+      let n = 0;
+      chaSel.forEach((st, k) => {
+        const r = cards.get(k); if (!r) return;
+        if (st.field) st.field.commit(); // a number still being typed counts
+        n++;
+        if (r.ll) return add(r.of[0], {});
+        if (r.type === 'unica') { // taken bed by bed until the number is reached
+          let todo = Math.max(1, Math.min(r.left, st.n));
+          r.of.forEach(o => { const t = Math.min(todo, o.left); if (t > 0) { add(o, { plants: t }); todo -= t; } });
+          return;
+        }
+        const a = hvAmt(st.amt);
+        add(r.of[0], a > 0 ? { amount: a, unit: st.unit } : {});
+        const cp = a > 0 && catFind(r.name); if (cp && cp.harvestUnit !== st.unit) cp.harvestUnit = st.unit;
       });
       // Plantings whose last plants were picked move to Historial (removed by reference once every entry is added)
       closed.forEach(x => {
@@ -3890,7 +3941,6 @@
       if (done.length) buzz(HAPTIC_DONE);
       Object.keys(before).forEach(key => renderGridAfterEdit(key, before[key]));
       qpaClose({ focus: true });
-      const n = done.length;
       const msg = `${n === 1 ? 'S’ha desat 1 collita' : `S’han desat ${n} collites`}${closed.length ? ` · ${closed.length} a l’Historial` : ''}`;
       showSnackbar(msg, 'Desfer', () => {
         const prev = {};
