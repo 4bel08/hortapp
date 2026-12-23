@@ -2167,10 +2167,12 @@
     .cb { width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .cb-m { border: 0; margin: 0; padding: 4px 0; min-width: 0; background: none; color: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(22px + var(--up) * var(--st)) 30px calc(22px + var(--dn) * var(--st)); justify-items: center; align-items: center;
       border-radius: var(--md-sys-shape-corner-full); transition: background-color var(--md-sys-motion-duration-medium2) linear; }
-    .cb-m > span { width: min(100% - 5px, 32px); height: 100%; display: flex; align-items: flex-end; justify-content: center; } .cb-m > .h { align-items: flex-start; }
+    .cb-m > span { width: min(100% - 3px, 32px); height: 100%; display: flex; align-items: flex-end; justify-content: center; } .cb-m > .h { align-items: flex-start; }
     .cb .bar { box-sizing: border-box; width: 100%; height: calc(22px + var(--n) * var(--st)); padding: 3px 0; display: flex; align-items: flex-start; justify-content: center; border-radius: var(--md-sys-shape-corner-full); transform-origin: 50% 100%; font: var(--md-sys-typescale-label-medium);
       background: color-mix(in srgb, rgb(var(--md-sys-color-primary)) 35%, rgb(var(--md-sys-color-primary-container))); color: rgb(var(--md-sys-color-on-primary-container)); transition: background-color var(--md-sys-motion-duration-medium2) linear, color var(--md-sys-motion-duration-medium2) linear; }
     .cb .h .bar { align-items: flex-end; transform-origin: 50% 0; background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) 35%, rgb(var(--md-sys-color-harvest-container))); color: rgb(var(--md-sys-color-on-harvest-container)); }
+    .cb .bar i { width: min(100% - 2px, 28px); aspect-ratio: 1; margin: -2px 0; display: grid; place-items: center; clip-path: var(--fl); font-style: normal; font-weight: 700; background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
+    .cb .h .bar i { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
     .cb .nul .bar { width: 8px; height: 8px; padding: 0; margin: 4px 0; background: rgb(var(--md-sys-color-tertiary) / 0.25); }
     .cb-m b { font: var(--md-sys-typescale-label-medium); font-size: 12px; } .cb-m.now b { font-weight: 800; }
     .cb-m[aria-pressed="true"] { background: rgb(var(--md-sys-color-surface) / 0.75); }
@@ -2179,7 +2181,7 @@
     @media (hover: hover) { .cb-m:not([aria-pressed="true"]):hover { background: rgb(var(--md-sys-color-surface) / 0.4); } }
     .cb.grow .bar { animation: cb-grow var(--md-sys-motion-duration-long4) var(--app-motion-spring-gentle) calc(120ms + var(--i) * 30ms) backwards; }
     @keyframes cb-grow { from { transform: scaleY(0); } }
-    @container (min-width: 560px) { .cb-m b { font-size: 14px; } }
+    @container (min-width: 560px) { .cb-m b { font-size: 14px; } .cb .bar i { margin: -1px 0; } }
     @container (max-width: 340px) { .cy-nm h3 { font: var(--md-sys-typescale-display-small); } .cb-m b { font-size: 11px; } }
     .cb-m:focus-visible, .cy-nm button:focus-visible { outline: 3px solid rgb(var(--md-sys-color-primary)); outline-offset: 2px; }
     .cy-it:focus-visible { outline: 3px solid rgb(var(--md-sys-color-primary)); outline-offset: 2px; }
@@ -7232,12 +7234,13 @@
       const name = m => `${MONTHS_FULL[m]}: ${ins[m].length} per plantar o sembrar, ${outs[m].length} per collir`;
       // A bar is as long as its number of plants; both directions share one scale and always fit the same height
       const up = Math.max(1, ...ins.map(l => l.length)), dn = Math.max(1, ...outs.map(l => l.length)), step = Math.min(28, 212 / Math.max(1, up + dn - 2));
-      const bar = (l, c) => `<span class="${c}${l.length ? '' : ' nul'}"><span class="bar" style="--n:${Math.max(0, l.length - 1)}">${l.length || ''}</span></span>`;
+      // The fullest months of each direction carry their number in a flower
+      const bar = (l, c, top) => `<span class="${c}${l.length ? '' : ' nul'}"><span class="bar" style="--n:${Math.max(0, l.length - 1)}">${l.length > 1 && l.length === top ? `<i>${l.length}</i>` : l.length || ''}</span></span>`;
       box.innerHTML = `<div class="cy"><section class="cy-year${fresh ? ' enter-rise' : ''}" style="--i:0" aria-label="L'any mes a mes">
           <div class="cy-nm"><button type="button" onclick="calStep(-1)" aria-label="Mes anterior"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
             <h3 aria-live="polite"></h3><button type="button" onclick="calStep(1)" aria-label="Mes següent"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button></div>
           <p class="cb-k p"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar i sembrar</p>
-          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--st:${step.toFixed(2)}px;--up:${up - 1};--dn:${dn - 1}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p')}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h')}</button>`).join('')}</div>
+          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)};--st:${step.toFixed(2)}px;--up:${up - 1};--dn:${dn - 1}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}</div>
           <p class="cb-k h"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</p></section><div class="cy-lists"></div></div>`;
       box.querySelectorAll('.cy-year [data-m]').forEach(b => { b.onclick = () => calPick(+b.dataset.m); });
       calMonthLists = { ins, outs };
