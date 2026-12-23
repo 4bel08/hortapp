@@ -895,24 +895,12 @@
 
     /* --- Contents (item 40), sections straight on the layer: 1 "Per plantar a <mes>" + 2 "Properes 3 setmanes" --- */
     .qpa-inner { container-type: inline-size; }
-    .qpa-grid { display: grid; gap: 32px var(--app-space-24); align-items: start; }
-    @container (min-width: 900px) { .qpa-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .qpa-grid { grid-template-rows: auto 1fr; } .qpa-grid > .qpa-card:first-child { grid-row: 1 / span 2; } }
-    /* Nothing for this month: that section becomes one row across the top, the other two share the width */
-    @container (min-width: 900px) { .qpa-grid.no-now { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qpa-grid.no-now > .qpa-card:first-child { grid-column: 1 / -1; grid-row: auto; } }
+    .qpa-grid { display: grid; gap: 40px var(--app-space-16); align-items: stretch; }
     .qpa-card { min-width: 0; }
-    .qpa-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--app-space-12); margin: 0 0 var(--app-space-12); }
     .qpa-h { font: var(--md-sys-typescale-title-large); margin: 0; }
     .qpa-sub { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); margin-top: var(--app-space-4); }
     .qpa-count { flex-shrink: 0; font: var(--md-sys-typescale-label-medium); font-weight: 700; padding: 5px 10px; border-radius: var(--md-sys-shape-corner-full);
       background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); white-space: nowrap; }
-    /* Empty section: one card with a cookie icon (or the next plant and its countdown); no subtitle or count above it */
-    .qpa-none { display: flex; align-items: center; gap: var(--app-space-16); min-height: 88px; padding: var(--app-space-16); border-radius: var(--md-sys-shape-corner-extra-large);
-      background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
-    .qpa-none .qpa-av { --av: 56px; color: rgb(var(--md-sys-color-on-secondary-container)); }
-    .qpa-none .qpa-av .material-symbols-outlined { font-size: 28px; }
-    .qpa-none-t { flex: 1; min-width: 0; font: var(--md-sys-typescale-title-medium); }
-    .qpa-none-t small { display: block; font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .qpa-none .qpa-pc { color: rgb(var(--md-sys-color-primary)); }
     /* Nothing to plant in any section: a quiet-month card and the next plant as the hero */
     .qpa-quiet { grid-column: 1 / -1; display: grid; gap: var(--app-space-16); }
     .qpa-qm { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: var(--app-space-24); overflow: hidden;
@@ -931,7 +919,6 @@
     .qpa-quiet .qpa-hero { margin: 0; padding: var(--app-space-24); border-radius: var(--md-sys-shape-corner-extra-large-increased); display: flex; flex-direction: column; justify-content: space-between; gap: var(--app-space-24); }
     .qpa-quiet .qpa-hero-lb { margin: 0; font: var(--md-sys-typescale-body-large); opacity: 1; }
     .qpa-quiet .qpa-hero-bs { font: var(--md-sys-typescale-label-large); opacity: 1; margin: 0; }
-    .qpa-quiet .qpa-big { margin-top: 0; }
     .qpa-quiet .qpa-big small { font-size: 0.26em; margin-left: 8px; }
     @container (min-width: 720px) { .qpa-quiet:not(.one) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .qpa-quiet > * { min-height: clamp(340px, 56vh, 520px); } }
     /* cookie avatar (filled 9-sided cookie) */
@@ -939,78 +926,108 @@
     .qpa-av::before { content: ''; position: absolute; inset: 0; background: var(--av-bg, rgb(var(--md-sys-color-secondary-container)));
       -webkit-mask: var(--cookie-mask) center / contain no-repeat; mask: var(--cookie-mask) center / contain no-repeat; }
     .qpa-av > span { position: relative; }
-    /* 12-month success ribbon: one bar per month (height = average success of plantings made that month) */
-    .qpa-rb { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
-    .qpa-rb i { flex: 1; min-width: 0; border-radius: 4px; background: rgb(var(--md-sys-color-outline-variant)); }
-    .qpa-rb i.nul { background: rgb(var(--md-sys-color-outline-variant) / 0.45); }
-    .qpa-rb i.best { background: rgb(var(--md-sys-color-tertiary)); }
-    .qpa-rb i.now { background: rgb(var(--md-sys-color-primary)); outline: 2px solid rgb(var(--md-sys-color-surface-container)); }
-    .qpa-rl { display: flex; gap: 3px; margin-top: 3px; }
-    .qpa-rl b { flex: 1; text-align: center; font: var(--md-sys-typescale-label-small); font-size: 8px; line-height: 12px; opacity: 0.6; }
-    .qpa-rl b.now { opacity: 1; color: rgb(var(--md-sys-color-primary)); }
-    /* chips: 3 copies of similar length, spark only on "Moment adequat" */
-    .qpa-chip { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; padding: 0 12px; border-radius: var(--md-sys-shape-corner-full);
-      font: var(--md-sys-typescale-label-medium); font-weight: 700; white-space: nowrap; }
-    .qpa-chip svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
-    .qpa-chip.ok { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); padding-left: 9px; }
-    .qpa-chip.late { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
-    .qpa-chip.early { background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); }
-    .qpa-chip.none { border: 1px solid rgb(var(--md-sys-color-outline)); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    /* hero (#1) */
-    .qpa-hero { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); border-radius: var(--md-sys-shape-corner-extra-large);
-      padding: var(--app-space-16) var(--app-space-16) var(--app-space-16); margin-bottom: var(--app-space-8); }
+    /* The next plant in a quiet month (solid container beside the quiet card) */
+    .qpa-hero { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
     .qpa-hero .qpa-av { --av: 64px; --av-bg: rgb(var(--md-sys-color-primary-container)); }
     .qpa-hero-top { display: flex; align-items: center; gap: var(--app-space-12); }
-    .qpa-hero-nm { font: var(--md-sys-typescale-title-large); line-height: 1.15; }
-    .qpa-hero-bs { font: var(--md-sys-typescale-body-small); opacity: 0.85; margin-top: 2px; }
-    .qpa-big { font: 800 clamp(72px, 24cqi, 112px)/0.9 'Roboto Flex', sans-serif; letter-spacing: -0.065em; margin: var(--app-space-8) 0 2px; }
-    .qpa-big small { font-size: 0.36em; letter-spacing: 0; font-weight: 700; margin-left: 2px; }
-    .qpa-hero-lb { font: var(--md-sys-typescale-body-small); opacity: 0.85; margin-bottom: var(--app-space-12); }
-    .qpa-hero .qpa-rb i { background: rgb(var(--md-sys-color-on-primary) / 0.28); }
-    .qpa-hero .qpa-rb i.nul { background: rgb(var(--md-sys-color-on-primary) / 0.14); }
-    .qpa-hero .qpa-rb i.best { background: rgb(var(--md-sys-color-tertiary-container)); }
-    .qpa-hero .qpa-rb i.now { background: rgb(var(--md-sys-color-on-primary)); outline-color: rgb(var(--md-sys-color-primary)); }
-    .qpa-hero .qpa-rl b { opacity: 0.7; } .qpa-hero .qpa-rl b.now { color: inherit; opacity: 1; }
-    .qpa-hero .qpa-chip.ok { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .qpa-hero .qpa-chip.none { border-color: rgb(var(--md-sys-color-on-primary) / 0.6); color: inherit; }
-    .qpa-hero-ft { margin-top: var(--app-space-12); }
-    /* rows (#2…) */
-    .qpa-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--app-space-4) var(--app-space-12); align-items: center;
-      padding: var(--app-space-12); border-radius: var(--md-sys-shape-corner-extra-large); margin-bottom: var(--app-space-8); background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
-    .qpa-nm { font: var(--md-sys-typescale-title-medium); font-weight: 700; }
-    .qpa-bs { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .qpa-pc { font: 800 40px/1 'Roboto Flex', sans-serif; letter-spacing: -0.06em; text-align: right; }
-    .qpa-pc small { font-size: 16px; letter-spacing: 0; }
-    .qpa-pc.hi { color: rgb(var(--md-sys-color-primary)); } .qpa-pc.mid { color: rgb(var(--md-sys-color-tertiary)); } .qpa-pc.lo { color: rgb(var(--md-sys-color-error)); }
-    .qpa-full { grid-column: 1 / -1; display: flex; gap: var(--app-space-12); align-items: flex-end; }
-    .qpa-full .qpa-rbw { flex: 1; min-width: 0; }
-    .qpa-full .qpa-chip { flex: none; width: 158px; padding: 0 8px; } /* fixed width: every row's ribbon ends up the same width */
-    /* card 2: countdown tiles */
-    .qpa-cd { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--app-space-8); }
-    .qpa-cdt { position: relative; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-large); padding: var(--app-space-12) var(--app-space-12) var(--app-space-12);
-      background: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
-    .qpa-cdt.first { background: rgb(var(--md-sys-color-tertiary)); color: rgb(var(--md-sys-color-on-tertiary)); }
-    .qpa-cdt .n { font: 800 clamp(48px, 17cqi, 72px)/0.85 'Roboto Flex', sans-serif; letter-spacing: -0.06em; }
-    .qpa-cdt .u { font: var(--md-sys-typescale-label-medium); font-weight: 700; margin: 2px 0 10px; }
-    .qpa-cdt .nm { font: var(--md-sys-typescale-title-small); font-weight: 700; position: relative; }
-    .qpa-cdt .bs { font: var(--md-sys-typescale-label-small); opacity: 0.85; margin-top: 2px; position: relative; }
-    /* card 3: llavors tiles (weeks to harvest instead of success) */
-    .qpa-cd.ll { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
-    .qpa-lh { font: var(--md-sys-typescale-label-large); font-weight: 700; color: rgb(var(--md-sys-color-on-surface-variant)); margin: var(--app-space-16) 0 var(--app-space-8); }
-    .qpa-hd + .qpa-lh { margin-top: 0; }
-    .qpa-llt { border-radius: var(--md-sys-shape-corner-extra-large); padding: var(--app-space-12);
-      background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .qpa-llt.soon { background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
-    .qpa-llt .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--app-space-8); margin-bottom: var(--app-space-12); }
-    .qpa-llt .qpa-av { --av: 38px; --av-bg: rgb(var(--md-sys-color-surface)); }
-    .qpa-llt .tag { font: var(--md-sys-typescale-label-small); font-weight: 700; padding: 3px 9px; border-radius: var(--md-sys-shape-corner-full);
-      background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); white-space: nowrap; }
-    .qpa-llt.soon .tag { background: none; border: 1px solid rgb(var(--md-sys-color-outline)); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .qpa-llt .n { font: 800 clamp(44px, 15cqi, 64px)/0.85 'Roboto Flex', sans-serif; letter-spacing: -0.06em; }
-    .qpa-llt .u { font: var(--md-sys-typescale-label-small); font-weight: 700; margin: 4px 0 var(--app-space-12); opacity: 0.85; }
-    .qpa-llt .nm { font: var(--md-sys-typescale-title-small); font-weight: 700; }
-    .qpa-llt .bs { font: var(--md-sys-typescale-label-small); opacity: 0.85; margin-top: 2px; }
-    .qpa-cdt .gh { position: absolute; right: -10px; bottom: -14px; font-size: 76px; line-height: 1; opacity: 0.18; }
+    .qpa-hero-nm { font: var(--md-sys-typescale-headline-small); }
+    .qpa-big { font: 400 clamp(72px, 12cqi, 104px)/1 'Faculty Glyphic', serif; }
+    /* Morphing shapes: every shape is a polygon with the same number of points (qpaShape), so clip-path can animate between them */
+    .qpa-shp { display: grid; place-items: center; line-height: 1; transition: clip-path var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop), background-color var(--md-sys-motion-duration-medium2) linear; }
+    /* Now: what to plant (tonal container) and what to sow (solid container), side by side when there is room */
+    .qpa-now, .qpa-sow { min-width: 0; border-radius: var(--md-sys-shape-corner-extra-large-increased); padding: var(--app-space-24); }
+    .qpa-now { container-type: inline-size; background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); }
+    .qpa-now-g { display: grid; gap: var(--app-space-24); }
+    .qpa-pair { display: grid; gap: var(--app-space-16); }
+    @container (min-width: 900px) { .qpa-pair:not(.one) { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+    .qpa-now .qpa-art { width: 232px; height: 168px; }
+    .qpa-art > .m { left: 0; top: 0; width: 168px; height: 168px; font-size: 84px; background: rgb(var(--md-sys-color-tertiary)); }
+    /* The big shape turns slowly (one turn in 40 s); the plant inside turns the other way, so it stays upright */
+    .qpa-art > .m { animation: qpa-pop var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop) both, qpa-turn 40s linear infinite; }
+    .qpa-art > .m > span { animation: qpa-turn 40s linear infinite reverse; }
+    /* The big seed shape turns at the same speed, the other way */
+    .qpa-art > .n0 { animation: qpa-pop var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop) both, qpa-turn 40s linear infinite reverse; }
+    .qpa-art > .n0 > span { animation: qpa-turn 40s linear infinite; }
+    /* Quiet and empty cards: only the cookie turns, the season icon stays still */
+    .qpa-art > .a::before { animation: qpa-turn 40s linear infinite; }
+    @keyframes qpa-turn { to { rotate: 360deg; } }
+    @media (prefers-reduced-motion: reduce) { .qpa-art > .m, .qpa-art > .m > span, .qpa-art > .n0, .qpa-art > .n0 > span, .qpa-art > .a::before { animation: none; } }
+    .qpa-art > .p { left: 142px; top: 84px; width: 88px; height: 80px; rotate: 8deg; border-radius: 26px; background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); font: var(--md-sys-typescale-headline-medium); animation-delay: 90ms; }
+    .qpa-art > .s { left: 164px; top: 20px; width: 48px; height: 48px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); animation-delay: 180ms; }
+    .qpa-art > .s.late { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
+    .qpa-ey { margin: 0; font: var(--md-sys-typescale-title-medium); }
+    .qpa-now h3 { margin: 0; font: var(--md-sys-typescale-display-medium); overflow-wrap: anywhere; text-wrap: balance; }
+    /* The plant's year: a pill per month (height = success), a dot where there is no data, a flower on the best month */
+    .qpa-yr { --bw: 20px; min-width: 0; display: flex; flex-direction: column; gap: var(--app-space-12); }
+    .qpa-yr-c { text-align: center; font: var(--md-sys-typescale-label-large); }
+    .qpa-yr-b { flex: 1 0 148px; display: flex; justify-content: space-between; }
+    .qpa-mo { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; width: var(--bw); font: var(--md-sys-typescale-label-medium); }
+    .qpa-mo-t { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+    .qpa-mo i { position: relative; display: block; width: 100%; height: var(--h, 0%); min-height: var(--bw); border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-tertiary) / 0.55);
+      transition: height var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop), background-color var(--md-sys-motion-duration-medium2) linear; }
+    .qpa-mo.nul i { background: rgb(var(--md-sys-color-tertiary) / 0.16); }
+    .qpa-mo.best i { background: rgb(var(--md-sys-color-tertiary)); }
+    .qpa-mo.now i { background: rgb(var(--md-sys-color-primary)); } .qpa-mo.now.nul i { background: rgb(var(--md-sys-color-primary) / 0.3); }
+    .qpa-mo i::after { content: ''; position: absolute; left: 2px; right: 2px; top: 2px; aspect-ratio: 1; background: rgb(var(--md-sys-color-tertiary-container)); clip-path: var(--fl); scale: 0; transition: scale var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop); }
+    .qpa-mo.best i::after { scale: 1; }
+    .qpa-mo.now b { display: grid; place-items: center; width: 20px; margin: 0 -4px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    .qpa-mo b { font-weight: 500; }
+    /* The month's other plants: tap a shape and it becomes the big one */
+    .qpa-pk { display: flex; gap: var(--app-space-4); margin: 0 calc(var(--app-space-24) * -1) calc(var(--app-space-8) * -1); padding: 0 var(--app-space-12); overflow-x: auto; scrollbar-width: none; }
+    .qpa-pk button { display: grid; justify-items: center; align-content: start; flex: none; gap: 6px; width: 78px; padding: var(--app-space-8) 2px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: var(--md-sys-shape-corner-large); font: var(--md-sys-typescale-label-large); }
+    .qpa-pk .qpa-shp { width: 60px; height: 60px; font-size: 30px; background: rgb(var(--md-sys-color-surface) / 0.7); transition: background-color var(--md-sys-motion-duration-medium2) linear, scale var(--md-sys-motion-duration-medium4) var(--app-motion-spring-pop), rotate var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop); }
+    .qpa-pk button[aria-pressed="true"] .qpa-shp { background: rgb(var(--md-sys-color-tertiary)); scale: 1.1; rotate: 20deg; }
+    .qpa-pk .qpa-shp > span { transition: rotate var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop); }
+    .qpa-pk button[aria-pressed="true"] .qpa-shp > span { rotate: -20deg; }
+    .qpa-pk button[aria-pressed="true"] { font-weight: 700; }
+    .qpa-pk button:active .qpa-shp { scale: 0.92; }
+    .qpa-pk button:focus-visible { outline: 3px solid rgb(var(--md-sys-color-primary)); }
+    @media (hover: hover) { .qpa-pk button:hover { background: rgb(var(--md-sys-color-on-tertiary-container) / 0.08); } }
+    .qpa-pk-n { max-width: 100%; text-align: center; text-wrap: balance; overflow-wrap: anywhere; line-height: 18px; }
+    @container (min-width: 540px) {
+      .qpa-now-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } .qpa-pk { grid-column: 1 / -1; flex-wrap: wrap; }
+      .qpa-yr { --bw: 22px; grid-row: 1 / span 2; grid-column: 2; } .qpa-yr-b { flex-basis: 220px; }
+    }
+    .qpa-sow { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    .qpa-sow .qpa-art { width: 232px; height: 150px; }
+    .qpa-sow .qpa-art > span { background: rgb(var(--md-sys-color-primary-container)); }
+    .qpa-sow .qpa-art > .n0 { left: 0; top: 0; width: 136px; height: 136px; font-size: 68px; }
+    .qpa-sow .qpa-art > .n1 { left: 122px; top: 58px; width: 92px; height: 92px; font-size: 44px; background: rgb(var(--md-sys-color-tertiary-container)); animation-delay: 90ms; }
+    .qpa-sow .qpa-art > .n2 { left: 140px; top: 0; width: 56px; height: 56px; font-size: 28px; background: rgb(var(--md-sys-color-secondary-container)); animation-delay: 180ms; }
+    .qpa-sow h3 { margin: 0 0 var(--app-space-16); font: var(--md-sys-typescale-display-small); text-wrap: balance; }
+    .qpa-sow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--app-space-12); }
+    .qpa-sow li b { display: block; font: var(--md-sys-typescale-title-large); }
+    .qpa-sow li { font: var(--md-sys-typescale-body-medium); text-wrap: balance; }
+    /* Full width but under the plant (tablets, narrow windows): shapes on the left, title and seeds in columns beside them */
+    @container (min-width: 480px) and (max-width: 899.98px) {
+      .qpa-sow { flex-direction: row; justify-content: flex-start; align-items: center; }
+      .qpa-sow .qpa-art { flex: none; }
+      .qpa-sow > div:last-child { flex: 1; min-width: 0; }
+      .qpa-sow ul { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--app-space-16); }
+    }
+    /* Soon: plants and seeds on one path, nearest first; straight on the page */
+    .qpa-soon h3 { margin: 0; font: var(--md-sys-typescale-headline-medium); }
+    .qpa-soon > p { margin: 0 0 var(--app-space-16); font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .qpa-path { --sz: 104px; position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--app-space-16); }
+    .qpa-path::before { content: ''; position: absolute; left: calc(var(--sz) / 2 - 8px); top: 0; bottom: 0; width: 16px; background: rgb(var(--md-sys-color-primary) / 0.45);
+      -webkit-mask: var(--wave-v) center top / 16px 48px repeat-y; mask: var(--wave-v) center top / 16px 48px repeat-y; }
+    .qpa-path li { position: relative; display: grid; grid-template-columns: var(--sz) minmax(0, 1fr); gap: var(--app-space-16); align-items: center; }
+    .qpa-st { position: relative; display: grid; place-items: center; }
+    .qpa-st .qpa-shp { width: var(--s); height: var(--s); font-size: calc(var(--s) * 0.5); background: rgb(var(--md-sys-color-primary-container)); }
+    .qpa-path li.seed .qpa-shp { background: rgb(var(--md-sys-color-tertiary-container)); }
+    .qpa-path li:first-child .qpa-shp { background: rgb(var(--md-sys-color-primary)); } .qpa-path li.seed:first-child .qpa-shp { background: rgb(var(--md-sys-color-tertiary)); }
+    .qpa-dd { font: var(--md-sys-typescale-headline-small); }
+    .qpa-dn { font: var(--md-sys-typescale-title-medium); }
+    .qpa-ds { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    @container (min-width: 720px) {
+      /* The wave is drawn stop by stop in whole periods ("round"), so it joins up and a long path can go on in a second row */
+      .qpa-path { --sz: 112px; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--app-space-24) 0; }
+      .qpa-path::before { content: none; }
+      .qpa-path li::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--sz) / 2 - 8px); height: 16px; background: rgb(var(--md-sys-color-primary) / 0.45); -webkit-mask: var(--wave-h) left center / 48px 16px round no-repeat; mask: var(--wave-h) left center / 48px 16px round no-repeat; }
+      .qpa-path li { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--sz) auto; gap: var(--app-space-8); text-align: center; align-items: start; }
+      .qpa-st { height: var(--sz); }
+    }
+    @media (prefers-reduced-motion: reduce) { .qpa-shp, .qpa-pk .qpa-shp, .qpa-pk .qpa-shp > span, .qpa-mo i, .qpa-mo i::after { transition: none; } }
 
     /* MD3 indicator pill: circle collapses / grows from centre + hover state layer */
     /* M3 Expressive flexible navigation bar (phones): 64px + safe area, no elevation */
@@ -3646,12 +3663,10 @@
     // Success of a planting = harvestQty / plantQty (only plantings with a planted quantity count), the same figure Historial and Calendari use.
     // Card 1 is by calendar month (years pooled). Card 2 looks at the real calendar: each past planting's day-of-year is projected onto its next occurrence, and the next 21 days from today count (wrapping over the year end).
     // A plant's best month = highest average success among months with at least 2 plantings; with none it shows "Poques dades" instead.
-    const QPA_SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 7 17 12 22 12C17 12 12 17 12 22C12 17 7 12 2 12C7 12 12 7 12 2Z"/></svg>';
     const qpaMonthL = m => MONTHS_FULL[m].toLowerCase();
     const qpaVowel = m => /^[aeiouàèéíòóú]/i.test(MONTHS_FULL[m]);
     const qpaIn = m => (qpaVowel(m) ? "a l'" : 'al ') + qpaMonthL(m);            // "a l'octubre", "al març"
     const qpaOf = m => (qpaVowel(m) ? "d'" : 'de ') + qpaMonthL(m);               // "d'octubre", "de novembre"
-    const qpaBand = p => p >= 80 ? 'hi' : p >= 50 ? 'mid' : 'lo';
     // Days from today (t0 = today's UTC date) to the next occurrence of a past month/day on the real calendar (0 = today)
     function qpaDaysTo(now, t0, m, dayRaw) {
       const occ = y => Date.UTC(y, m, Math.min(dayRaw, new Date(y, m + 1, 0).getDate()));
@@ -3722,19 +3737,44 @@
       card2.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'ca'));
       return { curM, card1, card2, nextUp, ll: qpaComputeLl(now, curM, t0) };
     }
-    function qpaRibbon(r, curM) {
-      const bars = r.avg.map((v, i) => `<i class="${i === curM ? 'now ' : ''}${r.best && i === r.best.m ? 'best ' : ''}${v === null ? 'nul' : ''}" style="height:${Math.max(3, (v || 0) / 100 * 34)}px"></i>`).join('');
-      const lbl = r.avg.map((v, i) => v === null ? '' : `${MONTHS_FULL[i].toLowerCase()} ${Math.round(v)}%`).filter(Boolean).join(', ');
-      return `<div role="img" aria-label="Èxit per mes de plantació: ${escHtml(lbl)}"><div class="qpa-rb">${bars}</div><div class="qpa-rl" aria-hidden="true">${[...'GFMAMJJASOND'].map((c, i) => `<b class="${i === curM ? 'now' : ''}">${c}</b>`).join('')}</div></div>`;
+    // Material shapes as polygons with the same number of points, so any one can morph into another
+    const qpaShape = (() => {
+      const N = 144, wave = (n, a, t0 = 0) => t => (1 + a * Math.cos(n * t + t0)) / (1 + a);
+      const forms = [wave(9, 0.055), wave(4, 0.15), t => 0.74 + 0.26 * Math.pow(Math.abs(Math.cos(4 * t)), 0.8), wave(6, 0.08),
+        t => Math.pow(Math.cos(t) ** 4 + Math.sin(t) ** 4, -0.25) / 1.1892, wave(12, 0.05), wave(5, 0.1, Math.PI / 2), wave(8, 0.1)];
+      const css = forms.map(f => 'polygon(' + Array.from({ length: N }, (_, i) => {
+        const t = i / N * 2 * Math.PI, d = 50 * f(t); return `${(50 + d * Math.cos(t)).toFixed(2)}% ${(50 + d * Math.sin(t)).toFixed(2)}%`;
+      }).join(',') + ')');
+      return i => css[i % css.length];
+    })();
+    const qpaShp = (i, emoji, cls = '', style = '') => `<span class="qpa-shp ${cls}" style="clip-path:${qpaShape(i)};${style}" aria-hidden="true"><span>${escHtml(emoji)}</span></span>`;
+    const QPA_WAVE = v => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${v ? '16 48' : '48 16'}'><path d='${v ? 'M8 -12Q-4 0 8 12T8 36T8 60' : 'M-12 8Q0 -4 12 8T36 8T60 8'}' fill='none' stroke='#000' stroke-width='4'/></svg>`)}")`;
+    // The line above the plant's name: whether this is a good month for it
+    function qpaSay(r, curM, first) {
+      if (r.state === 'late') return `Una mica tard ${qpaIn(curM)}`;
+      if (r.state === 'early') return `Encara és aviat ${qpaIn(curM)}`;
+      if (!r.state) return `Poques dades ${qpaIn(curM)}`;
+      return first ? `El millor per plantar ${qpaIn(curM)}` : `Bon moment ${qpaIn(curM)}`;
     }
-    function qpaChip(state) {
-      if (state === 'ok') return `<span class="qpa-chip ok">${QPA_SPARK}Moment adequat</span>`;
-      if (state === 'late') return '<span class="qpa-chip late">Plantació tardana</span>';
-      if (state === 'early') return '<span class="qpa-chip early">Plantació avançada</span>';
-      return '<span class="qpa-chip none">Poques dades</span>';
+    const QPA_ST = { ok: 'check', late: 'hourglass_bottom', early: 'hourglass_top', none: 'question_mark' };
+    let qpaNow = null; // { list, curM }: the plants of the month, for the picker
+    // Shows plant i of the month in the big container; the parts are updated in place so they morph
+    function qpaPick(i) {
+      const box = document.querySelector('#qpa-body .qpa-now'), r = qpaNow && qpaNow.list[i]; if (!box || !r) return;
+      const { curM } = qpaNow, q = c => box.querySelector(c), st = r.state || 'none';
+      q('.m').style.clipPath = qpaShape(i); q('.m > span').textContent = r.emoji;
+      q('.p').textContent = Math.round(r.s) + '%';
+      q('.s').className = 's ' + st; q('.s > span').textContent = QPA_ST[st];
+      q('.qpa-ey').textContent = qpaSay(r, curM, i === 0);
+      q('h3').textContent = r.name;
+      box.querySelectorAll('.qpa-mo').forEach((el, m) => {
+        const v = r.avg[m];
+        el.className = `qpa-mo${m === curM ? ' now' : ''}${v === null ? ' nul' : ''}${r.best && m === r.best.m ? ' best' : ''}`;
+        el.querySelector('i').style.setProperty('--h', (v || 0) + '%');
+      });
+      q('.qpa-yr-b').setAttribute('aria-label', 'Èxit per mes de plantació: ' + r.avg.map((v, m) => v === null ? '' : `${qpaMonthL(m)} ${Math.round(v)}%`).filter(Boolean).join(', '));
+      box.querySelectorAll('.qpa-pk button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     }
-    const qpaBest = r => r.best ? `Millor: ${Math.round(r.best.v)}% · ${qpaMonthL(r.best.m)}` : 'Poques dades';
-    const qpaNone = (icon, text) => `<div class="qpa-none"><span class="qpa-av" aria-hidden="true"><span class="material-symbols-outlined">${icon}</span></span><div class="qpa-none-t">${text}</div></div>`;
     // "a l'11 de setembre", "al 12 de gener": the day d days from now
     function qpaDateIn(now, d) {
       const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d), n = t.getDate();
@@ -3743,47 +3783,38 @@
     const qpaSeason = m => ['ac_unit', 'ac_unit', 'local_florist', 'local_florist', 'local_florist', 'sunny', 'sunny', 'sunny', 'eco', 'eco', 'eco', 'ac_unit'][m];
     // Nothing to show in any section: one message, plus the next plant when the history has one
     function qpaQuiet(now, curM, nextUp) {
-      const art = icon => `<div class="qpa-art" aria-hidden="true"><span class="a"><span class="material-symbols-outlined">${icon}</span></span><span class="b"><span class="material-symbols-outlined">potted_plant</span></span><span class="c"></span></div>`;
-      if (!nextUp) return `<div class="qpa-quiet one"><section class="qpa-qm enter-rise" style="--i:0">${art('eco')}<div><h3>Encara no hi ha recomanacions</h3><p>Quan tinguis més collites a l'historial, aquí veuràs què et funciona millor cada mes.</p></div></section></div>`;
-      return `<div class="qpa-quiet"><section class="qpa-qm enter-rise" style="--i:0">${art(qpaSeason(curM))}<div><h3>Un ${qpaMonthL(curM)} tranquil</h3><p>Segons el teu historial, no toca plantar ni sembrar res fins ${qpaDateIn(now, 21)}.</p></div></section>
+      if (!nextUp) return `<div class="qpa-quiet one"><section class="qpa-qm enter-rise" style="--i:0">${qpaArt('eco')}<div><h3>Encara no hi ha recomanacions</h3><p>Quan tinguis més collites a l'historial, aquí veuràs què et funciona millor cada mes.</p></div></section></div>`;
+      return `<div class="qpa-quiet"><section class="qpa-qm enter-rise" style="--i:0">${qpaArt(qpaSeason(curM))}<div><h3>Un ${qpaMonthL(curM)} tranquil</h3><p>Segons el teu historial, no toca plantar ni sembrar res fins ${qpaDateIn(now, 21)}.</p></div></section>
         <section class="qpa-hero enter-rise" style="--i:1" aria-label="Pròxima planta"><div class="qpa-hero-top"><span class="qpa-av" aria-hidden="true"><span>${nextUp.emoji}</span></span><div><div class="qpa-hero-bs">Pròxima planta</div><div class="qpa-hero-nm">${escHtml(nextUp.name)}</div></div></div>
           <div><div class="qpa-big">${nextUp.days}<small>dies</small></div><div class="qpa-hero-lb">Cap ${qpaDateIn(now, nextUp.days)}</div></div></section></div>`;
     }
+    const qpaArt = icon => `<div class="qpa-art" aria-hidden="true"><span class="a"><span class="material-symbols-outlined">${icon}</span></span><span class="b"><span class="material-symbols-outlined">potted_plant</span></span><span class="c"></span></div>`;
     function qpaRender() {
       const now = new Date(), { curM, card1, card2, nextUp, ll } = qpaCompute(now);
       const body = document.getElementById('qpa-body'); if (!body) return;
-      body.classList.toggle('no-now', !card1.length);
-      const n1 = card1.length, n2 = card2.length, plur = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-      // Card 1
-      let c1;
-      if (!n1) c1 = qpaNone('calendar_month', `Encara no has plantat res ${qpaIn(curM)}`);
-      else {
-        const hero = card1[0];
-        c1 = `<div class="qpa-hero"><div class="qpa-hero-top"><span class="qpa-av" aria-hidden="true"><span>${hero.emoji}</span></span><div><div class="qpa-hero-nm">${escHtml(hero.name)}</div><div class="qpa-hero-bs">${qpaBest(hero)}</div></div></div>
-          <div class="qpa-big">${Math.round(hero.s)}<small>%</small></div><div class="qpa-hero-lb">èxit plantant ${qpaIn(curM)}</div>${qpaRibbon(hero, curM)}<div class="qpa-hero-ft">${qpaChip(hero.state)}</div></div>`
-          + card1.slice(1).map(r => `<div class="qpa-row"><span class="qpa-av" aria-hidden="true"><span>${r.emoji}</span></span><div style="min-width:0"><div class="qpa-nm">${escHtml(r.name)}</div><div class="qpa-bs">${qpaBest(r)}</div></div>
-            <div class="qpa-pc ${qpaBand(r.s)}">${Math.round(r.s)}<small>%</small></div><div class="qpa-full"><div class="qpa-rbw">${qpaRibbon(r, curM)}</div>${qpaChip(r.state)}</div></div>`).join('');
-      }
-      // Card 2
-      let c2;
-      if (n2) c2 = '<div class="qpa-cd">' + card2.map((r, i) => `<div class="qpa-cdt${i === 0 ? ' first' : ''}"><div class="gh" aria-hidden="true">${r.emoji}</div><div class="n">${r.days}</div><div class="u">${r.days === 1 ? 'dia' : 'dies'}</div>
-          <div class="nm">${escHtml(r.name)}</div><div class="bs">${Math.round(r.s)}% d'èxit</div><div class="bs">${r.best ? `Millor: ${Math.round(r.best.v)}% · ${qpaMonthL(r.best.m)}` : 'Poques dades'}</div></div>`).join('') + '</div>';
-      else c2 = nextUp
-        ? `<div class="qpa-none"><span class="qpa-av" aria-hidden="true"><span>${nextUp.emoji}</span></span><div class="qpa-none-t">${escHtml(nextUp.name)}<small>Pròxima planta, cap ${qpaDateIn(now, nextUp.days)}</small></div><div class="qpa-pc">${nextUp.days}<small> dies</small></div></div>`
-        : qpaNone('event_upcoming', 'Cap planta nova a la vista');
-      // Card 3: llavors (no percentages)
-      const nL = ll.now.length + ll.soon.length;
-      const llTile = (r, soon) => `<div class="qpa-llt${soon ? ' soon' : ''}"><div class="top"><span class="qpa-av" aria-hidden="true"><span>${r.emoji}</span></span><span class="tag">${soon ? `en ${r.days} ${r.days === 1 ? 'dia' : 'dies'}` : 'Ara'}</span></div>
-        <div class="n">${r.weeks === null ? '—' : r.weeks}</div><div class="u">${r.weeks === null ? 'sense dades de collita' : (r.weeks === 1 ? 'setmana fins a la collita' : 'setmanes fins a la collita')}</div>
-        <div class="nm">${escHtml(r.name)}</div><div class="bs">${r.times === 1 ? '1 sembra' : r.times + ' sembres'} ${qpaIn(soon ? r.m : curM)}</div><div class="bs">Sol ser cap al dia ${r.day} ${qpaOf(soon ? r.m : curM)}</div></div>`;
-      let c3 = '';
-      if (ll.now.length) c3 += `<div class="qpa-lh">Aquest mes</div><div class="qpa-cd ll">${ll.now.map(r => llTile(r, false)).join('')}</div>`;
-      if (ll.soon.length) c3 += `<div class="qpa-lh">Properes 3 setmanes</div><div class="qpa-cd ll">${ll.soon.map(r => llTile(r, true)).join('')}</div>`;
-      if (!nL) c3 = qpaNone('grain', 'Cap llavor per sembrar ara');
-      if (!n1 && !n2 && !nL) { body.innerHTML = qpaQuiet(now, curM, nextUp); return; }
-      body.innerHTML = `<section class="qpa-card enter-rise" style="--i:0" aria-labelledby="qpa-h1"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h1">Per plantar ${qpaIn(curM)}</h3>${n1 ? '<div class="qpa-sub">Per èxit</div>' : ''}</div>${n1 ? `<span class="qpa-count">${plur(n1, 'planta', 'plantes')}</span>` : ''}</div>${c1}</section>
-        <section class="qpa-card enter-rise" style="--i:1" aria-labelledby="qpa-h2"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h2">Properes 3 setmanes</h3>${n2 ? `<div class="qpa-sub">Fins ${qpaDateIn(now, 21)}</div>` : ''}</div>${n2 ? `<span class="qpa-count">${plur(n2, 'planta', 'plantes')}</span>` : ''}</div>${c2}</section>
-        <section class="qpa-card enter-rise" style="--i:2" aria-labelledby="qpa-h3"><div class="qpa-hd"><div><h3 class="qpa-h" id="qpa-h3">Llavors per sembrar</h3>${nL ? '<div class="qpa-sub">Per cops sembrades</div>' : ''}</div>${nL ? `<span class="qpa-count">${plur(nL, 'planta', 'plantes')}</span>` : ''}</div>${c3}</section>`;
+      body.style.setProperty('--fl', qpaShape(2)); body.style.setProperty('--wave-h', QPA_WAVE(false)); body.style.setProperty('--wave-v', QPA_WAVE(true));
+      qpaNow = { list: card1, curM };
+      if (!card1.length && !card2.length && !ll.now.length && !ll.soon.length) { body.innerHTML = qpaQuiet(now, curM, nextUp); return; }
+      // Now: the month's plants, one in the big container and the rest as shapes to pick from
+      const plant = card1.length ? `<section class="qpa-now enter-rise" style="--i:0"><div class="qpa-now-g">
+          <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m"><span></span></span><span class="p"></span><span class="s"><span class="material-symbols-outlined"></span></span></div>
+          <div aria-live="polite"><p class="qpa-ey"></p><h3></h3></div>
+          <div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació:</div><div class="qpa-yr-b" role="img">${[...'GFMAMJJASOND'].map(c => `<div class="qpa-mo"><div class="qpa-mo-t"><i></i></div><b>${c}</b></div>`).join('')}</div></div>
+          ${card1.length > 1 ? `<div class="qpa-pk" role="group" aria-label="Per plantar ${qpaIn(curM)}">${card1.map((r, i) => `<button type="button" onclick="qpaPick(${i})">${qpaShp(i, r.emoji)}<span class="qpa-pk-n">${escHtml(r.name)}</span></button>`).join('')}</div>` : ''}
+        </div></section>`
+        : `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(qpaSeason(curM))}<div><h3>Encara no has plantat res ${qpaIn(curM)}</h3></div></section>`;
+      // Now: seeds to sow, with the month they are usually picked
+      const pickM = r => r.weeks === null ? '' : `, collita ${qpaIn(new Date(now.getFullYear(), now.getMonth(), now.getDate() + r.weeks * 7).getMonth())}`;
+      const sow = ll.now.length ? `<section class="qpa-sow enter-rise" style="--i:1"><div class="qpa-art" aria-hidden="true">${ll.now.slice(0, 3).map((r, i) => qpaShp([3, 1, 5][i], r.emoji, 'n' + i)).join('')}</div>
+          <div><h3>Llavors per sembrar</h3><ul>${ll.now.map(r => `<li><b>${escHtml(r.name)}</b>Sols sembrar cap al dia ${r.day}${pickM(r)}</li>`).join('')}</ul></div></section>` : '';
+      // Soon: plants and seeds together, nearest first; with none, the next plant further ahead
+      const soon = [...card2.map(r => ({ ...r, sub: `${Math.round(r.s)}% d'èxit` })), ...ll.soon.map(r => ({ ...r, seed: true, sub: 'Llavor per sembrar' }))].sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'ca'));
+      const far = !soon.length && nextUp, stops = far ? [{ ...nextUp, sub: `Cap ${qpaDateIn(now, nextUp.days)}` }] : soon;
+      const path = stops.length ? `<section class="qpa-soon enter-rise" style="--i:2"><h3>${far ? 'Més endavant' : 'Properes 3 setmanes'}</h3><p>${far ? 'La pròxima planta segons el teu historial' : `Fins ${qpaDateIn(now, 21)}`}</p>
+          <ol class="qpa-path">${stops.map((r, i) => `<li class="${r.seed ? 'seed' : ''}"><div class="qpa-st">${qpaShp(i + 1, r.emoji, '', `--s:${Math.round(104 - Math.min(r.days, 21) / 21 * 36)}px`)}</div>
+            <div><div class="qpa-dd">${r.days} ${r.days === 1 ? 'dia' : 'dies'}</div><div class="qpa-dn">${escHtml(r.name)}</div><div class="qpa-ds">${r.sub}</div></div></li>`).join('')}</ol></section>` : '';
+      body.innerHTML = `<div class="qpa-pair${sow ? '' : ' one'}">${plant}${sow}</div>${path}`;
+      qpaPick(0);
     }
 
     document.addEventListener('keydown', e => {
