@@ -957,8 +957,7 @@
     .qpa-art > .s { left: 164px; top: 20px; width: 48px; height: 48px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); animation-delay: 180ms; }
     .qpa-art > .s.late { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
     .qpa-ey { margin: 0; font: var(--md-sys-typescale-title-medium); }
-    .qpa-now h3 { margin: 0 0 var(--app-space-8); font: var(--md-sys-typescale-display-medium); overflow-wrap: anywhere; text-wrap: balance; }
-    .qpa-now p.t { margin: 0; max-width: 40ch; font: var(--md-sys-typescale-body-large); }
+    .qpa-now h3 { margin: 0; font: var(--md-sys-typescale-display-medium); overflow-wrap: anywhere; text-wrap: balance; }
     /* The plant's year: a pill per month (height = success), a dot where there is no data, a flower on the best month */
     .qpa-yr { --bw: 20px; min-width: 0; display: flex; flex-direction: column; gap: var(--app-space-12); }
     .qpa-yr-c { font: var(--md-sys-typescale-label-large); }
@@ -3744,13 +3743,12 @@
     })();
     const qpaShp = (i, emoji, cls = '', style = '') => `<span class="qpa-shp ${cls}" style="clip-path:${qpaShape(i)};${style}" aria-hidden="true"><span>${escHtml(emoji)}</span></span>`;
     const QPA_WAVE = v => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${v ? '16 48' : '48 16'}'><path d='${v ? 'M8 -12Q-4 0 8 12T8 36T8 60' : 'M-12 8Q0 -4 12 8T36 8T60 8'}' fill='none' stroke='#000' stroke-width='4'/></svg>`)}")`;
-    // What the history says about planting r this month, as a sentence
-    function qpaSay(r, curM) {
-      const pct = Math.round(r.s), here = `n'has collit el ${pct}%`, best = r.best && `${qpaIn(r.best.m)}, el ${Math.round(r.best.v)}%`;
-      if (r.state === 'ok') return `És un bon moment: plantant ${qpaIn(curM)} ${here}.`;
-      if (r.state === 'late') return `Una mica tard: plantant ${qpaIn(curM)} ${here}; ${best}.`;
-      if (r.state === 'early') return `Encara és aviat: plantant ${qpaIn(curM)} ${here}; ${best}.`;
-      return `Encara hi ha poques dades: plantant ${qpaIn(curM)} ${here}.`;
+    // The line above the plant's name: whether this is a good month for it
+    function qpaSay(r, curM, first) {
+      if (r.state === 'late') return `Una mica tard ${qpaIn(curM)}`;
+      if (r.state === 'early') return `Encara és aviat ${qpaIn(curM)}`;
+      if (!r.state) return `Poques dades ${qpaIn(curM)}`;
+      return first ? `El millor per plantar ${qpaIn(curM)}` : `Bon moment ${qpaIn(curM)}`;
     }
     const QPA_ST = { ok: 'check', late: 'hourglass_bottom', early: 'hourglass_top', none: 'question_mark' };
     let qpaNow = null; // { list, curM }: the plants of the month, for the picker
@@ -3761,8 +3759,8 @@
       q('.m').style.clipPath = qpaShape(i); q('.m > span').textContent = r.emoji;
       q('.p').textContent = Math.round(r.s) + '%';
       q('.s').className = 's ' + st; q('.s > span').textContent = QPA_ST[st];
-      q('.qpa-ey').textContent = i === 0 ? `El millor per plantar ${qpaIn(curM)}` : `Per plantar ${qpaIn(curM)}`;
-      q('h3').textContent = r.name; q('p.t').textContent = qpaSay(r, curM);
+      q('.qpa-ey').textContent = qpaSay(r, curM, i === 0);
+      q('h3').textContent = r.name;
       box.querySelectorAll('.qpa-mo').forEach((el, m) => {
         const v = r.avg[m];
         el.className = `qpa-mo${m === curM ? ' now' : ''}${v === null ? ' nul' : ''}${r.best && m === r.best.m ? ' best' : ''}`;
@@ -3794,7 +3792,7 @@
       // Now: the month's plants, one in the big container and the rest as shapes to pick from
       const plant = card1.length ? `<section class="qpa-now enter-rise" style="--i:0"><div class="qpa-now-g">
           <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m"><span></span></span><span class="p"></span><span class="s"><span class="material-symbols-outlined"></span></span></div>
-          <div aria-live="polite"><p class="qpa-ey"></p><h3></h3><p class="t"></p></div>
+          <div aria-live="polite"><p class="qpa-ey"></p><h3></h3></div>
           <div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació</div><div class="qpa-yr-b" role="img">${[...'GFMAMJJASOND'].map(c => `<div class="qpa-mo"><div class="qpa-mo-t"><i></i></div><b>${c}</b></div>`).join('')}</div></div>
           ${card1.length > 1 ? `<div class="qpa-pk" role="group" aria-label="Per plantar ${qpaIn(curM)}">${card1.map((r, i) => `<button type="button" onclick="qpaPick(${i})">${qpaShp(i, r.emoji)}<span class="qpa-pk-n">${escHtml(r.name)}</span></button>`).join('')}</div>` : ''}
         </div></section>`
