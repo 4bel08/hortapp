@@ -1779,8 +1779,6 @@
     @container (min-width: 600px) { .nc { --nc-sz: 96px; } }
     .nc.near { --nc-bg: var(--md-sys-color-tertiary-container); --nc-fg: var(--md-sys-color-on-tertiary-container); --nc-shp: var(--md-sys-color-tertiary); }
     .nc.ready { --nc-bg: var(--md-sys-color-primary); --nc-fg: var(--md-sys-color-on-primary); }
-    .nc.ready:nth-child(3n + 2) { --nc-shp: var(--md-sys-color-tertiary-container); }
-    .nc.ready:nth-child(3n) { --nc-shp: var(--md-sys-color-secondary-container); }
     /* A different filled shape on each tile. It fills up from the bottom as the harvest gets closer (--p); full once it's time */
     .nc-shp { width: var(--nc-sz); height: var(--nc-sz); margin-bottom: 4px; display: grid; place-items: center; font-size: calc(var(--nc-sz) * 0.5); line-height: 1;
       background: linear-gradient(to top, rgb(var(--nc-shp)) var(--p, 100%), rgb(var(--nc-shp) / 0.45) var(--p, 100%)); }
