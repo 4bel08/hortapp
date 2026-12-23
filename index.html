@@ -2283,8 +2283,7 @@
     .ct-n small { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .ct-tr { --h: 34px; --s: 26px; --f: 14px; position: relative; display: block; height: var(--h); overflow: hidden; }
     .ct-w, .ct-s, .ct-e { position: absolute; left: var(--a); }
-    /* Taller than the planting shapes, so a harvest still shows around one planted at the same time */
-    .ct-e { top: 0; width: max(calc(var(--s) * 0.75), var(--w)); height: var(--h); border-radius: calc(var(--h) / 2); background: rgb(var(--cal-pick)); }
+    .ct-e { top: calc((var(--h) - var(--s)) / 2); width: max(var(--s), var(--w)); height: var(--s); border-radius: calc(var(--s) / 2); background: rgb(var(--cal-pick)); }
     .ct-e.in { border-top-left-radius: 0; border-bottom-left-radius: 0; }
     .ct-e.out { border-top-right-radius: 0; border-bottom-right-radius: 0; }
     .ct-s { left: clamp(var(--s) / 2, var(--a), 100% - var(--s) / 2); top: calc((var(--h) - var(--s)) / 2); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); }
