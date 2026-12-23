@@ -1760,7 +1760,8 @@
 
     /* ===== Propera collita (item 41): countdown tiles in an M3 uncontained carousel, Resum only =====
        Same-size items, 8dp apart, 28dp corners; they start in line with the title, run out to the edge of the page (--cs-bleed, set by
-       ncBleed in the script) with no fades, and stop anywhere (no snapping). */
+       ncBleed in the script) with no fades, and stop anywhere (no snapping). Parallax: near the edges a card is masked to a narrower
+       one (--m on each side, --x keeps the 8dp gaps; see ncParallax). Its text stays at the visible edge and fades, its shape trails. */
     #summary-harvest[hidden] { display: none; }
     #summary-harvest .rg-h { margin-bottom: var(--app-space-8); }
     #summary-harvest .cs::before, #summary-harvest .cs::after { content: none; }
@@ -1768,10 +1769,14 @@
     #summary-harvest .cs-r { right: calc(16px - var(--cs-bleed)); }
     .nc-row { align-items: stretch; }
     .nc { --nc-bg: var(--md-sys-color-surface-container); --nc-fg: var(--md-sys-color-on-surface); --nc-shp: var(--md-sys-color-primary-container); --nc-sz: 80px;
-      flex: 0 0 172px; min-width: 0; display: flex; flex-direction: column; gap: 6px;
+      flex: 0 0 172px; min-width: 0; display: grid; color: rgb(var(--nc-fg)); }
+    .nc-in { min-width: 0; display: flex; flex-direction: column; gap: 6px;
       padding: 14px; border-radius: var(--md-sys-shape-corner-extra-large);
-      background: rgb(var(--nc-bg)); color: rgb(var(--nc-fg)); }
-    @container (min-width: 600px) { .nc { --nc-sz: 96px; flex-basis: 192px; padding: 20px; } }
+      background: rgb(var(--nc-bg)); }
+    .nc-in.mask { translate: var(--x) 0; clip-path: inset(0 var(--m) round var(--md-sys-shape-corner-extra-large)); }
+    .nc-in.mask > * { translate: var(--m) 0; opacity: var(--o); }
+    .nc-in.mask > .nc-shp { translate: calc(var(--m) * 1.6) 0; opacity: 1; }
+    @container (min-width: 600px) { .nc { --nc-sz: 96px; flex-basis: 192px; } .nc-in { padding: 20px; } }
     .nc.near { --nc-bg: var(--md-sys-color-tertiary-container); --nc-fg: var(--md-sys-color-on-tertiary-container); --nc-shp: var(--md-sys-color-tertiary); }
     .nc.ready { --nc-bg: var(--md-sys-color-primary); --nc-fg: var(--md-sys-color-on-primary); }
     .nc.ready:nth-child(3n + 2) { --nc-shp: var(--md-sys-color-tertiary-container); }
@@ -6401,7 +6406,35 @@
       const cs = document.querySelector('#summary-harvest .cs'), page = qpaPage();
       if (!cs || !page || !cs.offsetWidth) return;
       cs.style.setProperty('--cs-bleed', Math.max(0, (page.clientWidth - cs.offsetWidth) / 2) + 'px');
+      ncParallax();
     }
+    // Material's uncontained parallax (the "keylines" of its carousel library): cards are full size in the middle; the one entering on the
+    // right and the one leaving on the left get narrower, and so move slower than the scroll. Sizes and centres change in step, so gaps stay even.
+    function ncParallax() {
+      const row = document.getElementById('nc-row'), first = row && row.firstElementChild;
+      if (!first || !row.clientWidth) return;
+      const cards = [...row.children].map(el => el.firstElementChild), GAP = 8, XS = 40 + GAP;
+      const W = row.clientWidth, S = first.offsetWidth + GAP, x = row.scrollLeft, max = row.scrollWidth - W, lead = parseFloat(getComputedStyle(row).paddingLeft);
+      if (max <= 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) { cards.forEach(c => c.classList.remove('mask')); return; }
+      const n = Math.max(1, Math.floor((W - lead) / S)), rest = W - lead - n * S;
+      let M = Math.max(rest * 1.5, XS); if (M > S * 0.85) M = Math.max(S * 0.85, rest * 1.2); M = Math.min(S, M);
+      const A = Math.max(XS, M / 2), last = lead + (n - 0.5) * S;
+      const D = 2 * S, k = Math.min(1, max / D) * Math.min(1, Math.max(0, (max - x) / Math.min(D, max))); // the right side opens up at the end, so the last card is whole
+      cards.forEach((c, i) => {
+        const u = lead + (i + 0.5) * S - x; let size = S, at = u; // where the card is without the effect (its centre)
+        if (u < S / 2) { const f = Math.min(1, (S / 2 - u) / S); size = S - f * (S - A); at = u < -S / 2 ? u : S / 2 - f * (S + A) / 2; }
+        else if (u > last) {
+          const a = Math.min(1, (u - last) / S), b = Math.max(0, Math.min(1, (u - last) / S - 1)), far = Math.max(0, (u - last) / S - 2);
+          size = S - a * (S - M) - b * (M - XS); at = last + a * (S + M) / 2 + b * (M + XS) / 2 + far * XS;
+          size = S + (size - S) * k; at = u + (at - u) * k;
+        }
+        const m = (S - size) / 2, on = m > 0.05 || Math.abs(at - u) > 0.05;
+        c.classList.toggle('mask', on);
+        if (on) { c.style.setProperty('--x', (at - u).toFixed(2) + 'px'); c.style.setProperty('--m', m.toFixed(2) + 'px'); c.style.setProperty('--o', Math.max(0, Math.min(1, 1 - (m - 12) / 56)).toFixed(3)); }
+      });
+    }
+    let ncRaf = 0;
+    document.getElementById('nc-row').addEventListener('scroll', () => { if (!ncRaf) ncRaf = requestAnimationFrame(() => { ncRaf = 0; ncParallax(); }); }, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(ncBleed).observe(qpaPage());
     // Per plant (units and llavors kept apart): the planting→harvest gap comes from the history. Plantings from the same planting month
     // or an adjacent one count when there are at least 2 of them, otherwise the overall average. No past harvest = no estimate = no tile.
@@ -6485,13 +6518,13 @@
         const big = ready ? 'Ja' : t.days, unit = ready ? 'toca' : (t.days === 1 ? 'dia' : 'dies');
         const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : ''; // only when there are several plantings
         const aria = `${t.name}${t.ll ? ' (llavor)' : ''}: ${ready ? 'ja toca collir' : 'collita prevista el ' + date + ', d’aquí a ' + t.days + (t.days === 1 ? ' dia' : ' dies')}`;
-        return `<div class="nc${ready ? ' ready' : near ? ' near' : ''}${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}">
+        return `<div class="nc${ready ? ' ready' : near ? ' near' : ''}${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}"><div class="nc-in">
           ${ncShp(i, t.emoji, t.prog)}
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
           <div class="nc-sub">${sub}</div>
           ${t.ll || first ? `<div class="nc-lb">${t.ll ? '<span class="nc-ll"><span class="material-symbols-outlined" aria-hidden="true">grain</span>Llavor</span>' : ''}${first ? `<span>${first}</span>` : ''}</div>` : ''}
-        </div>`;
+        </div></div>`;
       }).join('');
       const cs = sec.querySelector('.cs'); row.scrollLeft = 0;
       requestAnimationFrame(() => { ncBleed(); csUpdate(cs); });
@@ -6505,13 +6538,13 @@
       const sub = t.since === 0 ? 'collit avui' : 'des de l’última'; // option A: no counts
       const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : '';
       const aria = `${t.name}: en collita, ${t.picks} ${col}, ${t.since === 0 ? 'l’última avui' : `l’última fa ${t.since} ${t.since === 1 ? 'dia' : 'dies'}`}`;
-      return `<div class="nc ready picking${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}">
+      return `<div class="nc ready picking${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}"><div class="nc-in">
           ${ncShp(i, t.emoji, 1)}
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
           <div class="nc-sub">${sub}</div>
           <div class="nc-lb"><span class="nc-ll nc-pick"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>En collita</span>${first ? `<span>${first}</span>` : ''}</div>
-        </div>`;
+        </div></div>`;
     }
     // Harvest line of a plant card: wavy progress from planting to the expected harvest (E1)
     function rcHarvest(nc) {
