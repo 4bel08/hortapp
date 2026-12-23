@@ -949,8 +949,10 @@
     /* The big seed shape turns at the same speed, the other way */
     .qpa-art > .n0 { animation: qpa-pop var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop) both, qpa-turn 40s linear infinite reverse; }
     .qpa-art > .n0 > span { animation: qpa-turn 40s linear infinite; }
+    /* Quiet and empty cards: only the cookie turns, the season icon stays still */
+    .qpa-art > .a::before { animation: qpa-turn 40s linear infinite; }
     @keyframes qpa-turn { to { rotate: 360deg; } }
-    @media (prefers-reduced-motion: reduce) { .qpa-art > .m, .qpa-art > .m > span, .qpa-art > .n0, .qpa-art > .n0 > span { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .qpa-art > .m, .qpa-art > .m > span, .qpa-art > .n0, .qpa-art > .n0 > span, .qpa-art > .a::before { animation: none; } }
     .qpa-art > .p { left: 142px; top: 84px; width: 88px; height: 80px; rotate: 8deg; border-radius: 26px; background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); font: var(--md-sys-typescale-headline-medium); animation-delay: 90ms; }
     .qpa-art > .s { left: 164px; top: 20px; width: 48px; height: 48px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); animation-delay: 180ms; }
     .qpa-art > .s.late { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
