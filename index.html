@@ -1015,8 +1015,10 @@
     .qpa-dn { font: var(--md-sys-typescale-title-medium); }
     .qpa-ds { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     @container (min-width: 720px) {
-      .qpa-path { --sz: 112px; grid-auto-flow: column; grid-auto-columns: minmax(124px, 1fr); overflow-x: auto; scrollbar-width: none; }
-      .qpa-path::before { left: 0; right: 0; top: calc(var(--sz) / 2 - 8px); bottom: auto; width: auto; height: 16px; -webkit-mask: var(--wave-h) left center / 48px 16px repeat-x; mask: var(--wave-h) left center / 48px 16px repeat-x; }
+      /* The wave is drawn stop by stop in whole periods ("round"), so it joins up and a long path can go on in a second row */
+      .qpa-path { --sz: 112px; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--app-space-24) 0; }
+      .qpa-path::before { content: none; }
+      .qpa-path li::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--sz) / 2 - 8px); height: 16px; background: rgb(var(--md-sys-color-primary) / 0.45); -webkit-mask: var(--wave-h) left center / 48px 16px round no-repeat; mask: var(--wave-h) left center / 48px 16px round no-repeat; }
       .qpa-path li { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--sz) auto; gap: var(--app-space-8); text-align: center; align-items: start; }
       .qpa-st { height: var(--sz); }
     }
