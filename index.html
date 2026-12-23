@@ -2151,8 +2151,8 @@
     }
     /* --cal-idle: how strong the bars of the other months are; --cal-ink-*: their numbers, dark in both themes.
        --cal-sand: the month's scroll field, same sand as Collita d'avui. --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
-    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; --cal-sand: var(--md-sys-color-surface-dim); }
-    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-idle: 62%; --cal-sand: var(--md-sys-color-surface-bright); } }
+    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-pick: 255 205 172; --cal-plant: var(--md-sys-color-primary-container); --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; --cal-sand: var(--md-sys-color-surface-dim); }
+    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-pick: 98 54 24; --cal-plant: 52 118 78; --cal-idle: 62%; --cal-sand: var(--md-sys-color-surface-bright); } }
 
     /* Per mes */
     .cy { display: grid; gap: var(--app-space-16); }
@@ -2281,17 +2281,26 @@
     .ct-row:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
     .ct-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--app-space-8); padding: 0 var(--app-space-8); font: var(--md-sys-typescale-title-medium); overflow-wrap: anywhere; }
     .ct-n small { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .ct-tr { position: relative; display: block; height: calc(var(--ln) * 36px); overflow: hidden; }
-    .ct-w, .ct-s, .ct-e { position: absolute; top: calc(var(--k) * 36px); }
-    .ct-w { left: var(--a); width: var(--w); height: 36px; background: rgb(var(--md-sys-color-primary)); -webkit-mask: var(--wave-h) left center / 36px 12px repeat-x; mask: var(--wave-h) left center / 36px 12px repeat-x; }
-    .ct-s { left: var(--a); width: 32px; height: 32px; margin: 2px 0 0 -16px; }
-    .ct-s .qpa-shp { width: 100%; height: 100%; font-size: 17px; background: rgb(var(--md-sys-color-primary-container)); }
+    .ct-tr { --h: 34px; --s: 26px; --f: 14px; position: relative; display: block; height: var(--h); overflow: hidden; }
+    .ct-w, .ct-s, .ct-e { position: absolute; left: var(--a); }
+    .ct-e { top: calc((var(--h) - var(--s)) / 2); width: max(var(--s), var(--w)); height: var(--s); border-radius: calc(var(--s) / 2); background: rgb(var(--cal-pick)); }
+    .ct-e.in { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .ct-e.out { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .ct-s { left: clamp(var(--s) / 2, var(--a), 100% - var(--s) / 2); top: calc((var(--h) - var(--s)) / 2); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); }
+    .ct-s .qpa-shp { width: 100%; height: 100%; font-size: var(--f); background: rgb(var(--cal-plant)); }
     .ct-s.seed .qpa-shp { background: rgb(var(--cal-seed)); }
-    .ct-e { left: var(--a); width: max(16px, calc(var(--w) + 16px)); height: 16px; margin: 10px 0 0 -8px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-harvest)); }
+    /* The growing time shows on the row you point at or open */
+    .ct-w { --fl: #000; --fr: #000; top: 0; width: calc(var(--w) + 4px); height: var(--h); background: rgb(var(--md-sys-color-primary)); opacity: 0; transition: opacity var(--md-sys-motion-duration-medium2) linear;
+      -webkit-mask: var(--wave-h) left center / 36px 12px repeat-x, linear-gradient(90deg, var(--fl), #000 40px calc(100% - 40px), var(--fr)); -webkit-mask-composite: source-in; mask: var(--wave-h) left center / 36px 12px repeat-x, linear-gradient(90deg, var(--fl), #000 40px calc(100% - 40px), var(--fr)); mask-composite: intersect; }
+    .ct-w.in { --fl: transparent; }
+    .ct-w.out { --fr: transparent; }
+    .ct-row[aria-expanded="true"] .ct-w { opacity: 0.7; }
+    @media (hover: hover) { .ct-row:hover .ct-w { opacity: 0.7; } }
     .ct-now { position: absolute; top: 0; bottom: 0; left: calc(var(--nm) + (100% - var(--nm)) * var(--t)); width: 2px; margin-left: -1px; border-radius: 1px; background: rgb(var(--md-sys-color-primary)); pointer-events: none; }
     @container (min-width: 720px) {
       .ct { --nm: 176px; }
-      .ct-row { display: grid; grid-template-columns: var(--nm) minmax(0, 1fr); align-items: center; }
+      .ct-row { display: grid; grid-template-columns: var(--nm) minmax(0, 1fr); align-items: center; padding: var(--app-space-4) 0; }
+      .ct-tr { --h: 38px; --s: 32px; --f: 17px; }
       .ct-n { flex-direction: column; }
     }
     /* The opened plant */
@@ -7457,25 +7466,23 @@
         r.forEach(x => { if (!g || x.at - g[0].at > 35 / 365) out.push(g = []); g.push(x); });
       }
       const res = out.map(g => { const a = calMid(g.map(x => x.at)) % 1, f = calAvg(g.map(x => x.first)), l = calAvg(g.map(x => x.last)); return { a, b: f === null ? null : a + Math.min(f, 340) / 365, c: l === null ? null : a + Math.min(l, 340) / 365 }; });
-      // Lanes: stretches that would touch go on separate lines
-      const lanes = [], pad = 0.045;
-      res.sort((x, y) => x.a - y.a).forEach(s => {
-        const x0 = s.a - pad, x1 = Math.max(s.a, s.b ?? 0, s.c ?? 0) + pad / 2;
-        const hits = o => [-1, 0, 1].some(k => x0 < o[1] + k && x1 > o[0] + k);
-        let k = lanes.findIndex(l => !l.some(hits)); if (k < 0) { k = lanes.length; lanes.push([]); }
-        lanes[k].push([x0, x1]); s.k = k;
-      });
-      return { list: res, lanes: Math.max(1, lanes.length) };
+      return res.sort((x, y) => x.a - y.a);
     }
-    function calTrack(e, st) {
-      const pc = v => (v * 100).toFixed(2) + '%';
-      const wave = (a, b, cls, k) => { const o = []; if (b > a) { o.push([a, Math.min(b, 1)]); if (b > 1) o.push([0, b - 1]); } return o.map(([x, y]) => `<span class="${cls}" style="--a:${pc(x)};--w:${pc(y - x)};--k:${k}"></span>`).join(''); };
-      return st.list.map(s => {
-        const seed = e.seed ? ' seed' : '';
-        const end = s.b === null ? '' : ((x, y) => y > 1 && x <= 1 ? wave(x, y, 'ct-e', s.k) : `<span class="ct-e" style="--a:${pc(x % 1)};--w:${pc(y - x)};--k:${s.k}"></span>`)(s.b, Math.max(s.b, s.c ?? s.b));
-        const edge = Math.min(Math.max(s.a, 0.045), 0.955); // the planting shape is never cut by the page edge
-        return wave(s.a, s.b ?? s.a, 'ct-w', s.k) + end + `<span class="ct-s${seed}" style="--a:${pc(edge)};--k:${s.k}">${qpaShp(calKind(e), e.emoji)}</span>`;
-      }).join('');
+    // Merges [from, to] pieces that touch, once those past 31 December are brought back to January
+    function calMerge(list) {
+      const cut = list.flatMap(([a, b]) => b <= 1 ? [[a, b]] : a >= 1 ? [[a - 1, b - 1]] : [[a, 1], [0, b - 1]]).sort((x, y) => x[0] - y[0]), out = [];
+      cut.forEach(([a, b]) => { const l = out[out.length - 1]; if (l && a <= l[1] + 0.012) l[1] = Math.max(l[1], b); else out.push([a, b]); });
+      return out;
+    }
+    // One line per plant: harvests as calm bands, plantings as green shapes on top, the growing time as a wave
+    function calTrack(e, list) {
+      const pc = v => (v * 100).toFixed(2) + '%', kind = calKind(e);
+      const span = (cls, l) => l.map(([a, b]) => `<span class="${cls}${a <= 0 ? ' in' : ''}${b >= 1 ? ' out' : ''}" style="--a:${pc(a)};--w:${pc(b - a)}"></span>`).join('');
+      const picked = calMerge(list.filter(s => s.b !== null).map(s => [s.b, Math.max(s.b, s.c ?? s.b)])), grow = calMerge(list.filter(s => s.b !== null).map(s => [s.a, s.b]));
+      const names = l => [...new Set(l)].sort((a, b) => a - b).map(m => qpaMonthL(m)).join(', '), mo = v => Math.min(11, Math.floor((v % 1) * 12));
+      const inM = picked.flatMap(([a, b]) => Array.from({ length: mo(Math.min(b, 0.9999)) - mo(a) + 1 }, (_, i) => mo(a) + i));
+      return `<span class="ct-tr" role="img" aria-label="Plantar: ${names(list.map(s => mo(s.a)))}.${inM.length ? ` Collir: ${names(inM)}.` : ''}">${span('ct-w', grow)}${span('ct-e', picked)}${list.map(s =>
+        `<span class="ct-s${e.seed ? ' seed' : ''}" style="--a:${pc(s.a)}">${qpaShp(kind, e.emoji)}</span>`).join('')}</span>`;
     }
     // The opened plant: its best month, usual figures and success by month
     function calDetail(e) {
@@ -7511,14 +7518,14 @@
           <button type="button" class="hx-btn" onclick="calClearFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button></div>`;
         return;
       }
-      const rows = shown.map(e => { const st = calStretches(e); return { e, st, at: Math.min(...st.list.map(s => s.a), 1) }; })
+      const rows = shown.map(e => { const st = calStretches(e); return { e, st, at: Math.min(...st.map(s => s.a), 1) }; })
         .sort((a, b) => a.at - b.at || a.e.name.localeCompare(b.e.name, 'ca'));
       calRows = new Map(rows.map(r => [r.e.k, r]));
       const sw = (c, l) => `<span><i style="background:${c}"></i>${l}</span>`;
-      box.innerHTML = `<div class="ct"><div class="ct-key">${sw('rgb(var(--md-sys-color-primary))', 'De plantar a collir')}${sw('rgb(var(--md-sys-color-harvest))', 'Collita')}</div>
+      box.innerHTML = `<div class="ct"><div class="ct-key">${sw('rgb(var(--cal-plant))', 'Plantar')}${sw('rgb(var(--cal-pick))', 'Collir')}</div>
         <div class="ct-hd" aria-hidden="true">${MONTHS_FULL.map((n, m) => `<b class="${m === t.m ? 'now' : ''}">${n[0]}</b>`).join('')}</div>
         <div class="ct-rows"><span class="ct-now" style="--t:${calAt(t.m, t.day).toFixed(4)}" aria-hidden="true"></span>${rows.map((r, i) => `<div class="ct-it${fresh ? ' enter-rise' : ''}" data-k="${escHtml(r.e.k)}" style="--i:${Math.min(i, 9)}">
-          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-n">${escHtml(r.e.name)}${r.e.seed ? '<small>Llavor</small>' : ''}</span><span class="ct-tr" style="--ln:${r.st.lanes}">${calTrack(r.e, r.st)}</span></button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
+          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-n">${escHtml(r.e.name)}${r.e.seed ? '<small>Llavor</small>' : ''}</span>${calTrack(r.e, r.st)}</button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
           </div></div>`;
       box.querySelectorAll('.ct-row').forEach(b => { b.onclick = () => calToggle(b.parentElement.dataset.k); });
     }
