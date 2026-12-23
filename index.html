@@ -2166,12 +2166,15 @@
        name in its own colour and with the icon of its list, so the colours need no other key. */
     .cb-k { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--app-space-8); margin: 0; padding: 6px 14px 6px 10px; border-radius: var(--md-sys-shape-corner-full); font: var(--md-sys-typescale-label-large);
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    .cb-k.p { margin-top: var(--app-space-16); }
     .cb-k.h { background: rgb(var(--md-sys-color-harvest)); color: rgb(var(--md-sys-color-on-harvest)); }
     .cb-k .material-symbols-outlined { font-size: 20px; }
     .cb { width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .cb-m { border: 0; margin: 0; padding: 4px 0; min-width: 0; background: none; color: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(22px + var(--up) * var(--st)) 30px calc(22px + var(--dn) * var(--st)); justify-items: center; align-items: center;
       border-radius: var(--md-sys-shape-corner-full); transition: background-color var(--md-sys-motion-duration-medium2) linear; }
-    .cb-m > span { width: min(100% - 3px, 32px); height: 100%; display: flex; align-items: flex-end; justify-content: center; } .cb-m > .h { align-items: flex-start; }
+    .cb-m > .p, .cb-m > .h { width: min(100% - 3px, 32px); height: 100%; display: flex; align-items: flex-end; justify-content: center; } .cb-m > .h { align-items: flex-start; }
+    /* The press ripple fills the whole column, behind the bars and the month */
+    .cb-m { position: relative; isolation: isolate; } .cb-m > .ripple-host { z-index: -1; }
     .cb .bar { box-sizing: border-box; width: 100%; height: calc(22px + var(--n) * var(--st)); padding: 3px 0; display: flex; align-items: flex-start; justify-content: center; border-radius: var(--md-sys-shape-corner-full); transform-origin: 50% 100%; font: var(--md-sys-typescale-label-medium);
       background: color-mix(in srgb, rgb(var(--md-sys-color-primary)) 35%, rgb(var(--md-sys-color-primary-container))); color: rgb(var(--md-sys-color-on-primary-container)); transition: background-color var(--md-sys-motion-duration-medium2) linear, color var(--md-sys-motion-duration-medium2) linear; }
     .cb .h .bar { align-items: flex-end; transform-origin: 50% 0; background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) 35%, rgb(var(--md-sys-color-harvest-container))); color: rgb(var(--md-sys-color-on-harvest-container)); }
@@ -2185,6 +2188,7 @@
     @media (hover: hover) { .cb-m:not([aria-pressed="true"]):hover { background: rgb(var(--md-sys-color-surface) / 0.4); } }
     .cb.grow .bar { animation: cb-grow var(--md-sys-motion-duration-long4) var(--app-motion-spring-gentle) calc(120ms + var(--i) * 30ms) backwards; }
     @keyframes cb-grow { from { transform: scaleY(0); } }
+    @container (min-width: 420px) { .cb { column-gap: 4px; } }
     @container (min-width: 560px) { .cb-m b { font-size: 14px; } .cb .bar i { margin: -1px 0; } }
     @container (max-width: 340px) { .cy-nm h3 { font: var(--md-sys-typescale-display-small); } .cb-m b { font-size: 11px; } }
     .cb-m:focus-visible, .cy-nm button:focus-visible { outline: 3px solid rgb(var(--md-sys-color-primary)); outline-offset: 2px; }
