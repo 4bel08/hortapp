@@ -2206,8 +2206,7 @@
     .cy-sh { position: relative; align-self: center; display: grid; place-items: center; transition: scale var(--md-sys-motion-duration-medium4) var(--app-motion-spring-pop); }
     .cy-it:active .cy-sh { scale: 0.92; }
     .cy-sh .qpa-shp { width: var(--s); height: var(--s); font-size: calc(var(--s) * 0.5); background: rgb(var(--md-sys-color-surface) / 0.7); }
-    .cy-in .cy-it.top .qpa-shp { background: rgb(var(--md-sys-color-primary)); }
-    .cy-in .cy-it.seed .qpa-shp { background: rgb(var(--md-sys-color-tertiary-container)); }
+    .cy-in .cy-it.seed .qpa-shp { background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) 25%, rgb(var(--md-sys-color-harvest-container))); }
     .cy-it b { display: block; font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; text-wrap: balance; }
     .cy-it .big { display: block; font: var(--md-sys-typescale-title-large); }
     .cy-it .l { display: block; text-wrap: balance; }
@@ -2242,7 +2241,7 @@
     .ct-w { left: var(--a); width: var(--w); height: 36px; background: rgb(var(--md-sys-color-primary)); -webkit-mask: var(--wave-h) left center / 36px 12px repeat-x; mask: var(--wave-h) left center / 36px 12px repeat-x; }
     .ct-s { left: var(--a); width: 32px; height: 32px; margin: 2px 0 0 -16px; }
     .ct-s .qpa-shp { width: 100%; height: 100%; font-size: 17px; background: rgb(var(--md-sys-color-primary-container)); }
-    .ct-s.seed .qpa-shp { background: rgb(var(--md-sys-color-tertiary-container)); }
+    .ct-s.seed .qpa-shp { background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) 25%, rgb(var(--md-sys-color-harvest-container))); }
     .ct-e { left: var(--a); width: max(16px, calc(var(--w) + 16px)); height: 16px; margin: 10px 0 0 -8px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-harvest)); }
     .ct-now { position: absolute; top: 0; bottom: 0; left: calc(var(--nm) + (100% - var(--nm)) * var(--t)); width: 2px; margin-left: -1px; border-radius: 1px; background: rgb(var(--md-sys-color-primary)); pointer-events: none; }
     @container (min-width: 720px) {
@@ -7335,10 +7334,10 @@
       box.querySelector('h3').textContent = MONTHS_FULL[m];
       const s = qpaSeason(m);
       const ins = calMonthLists.ins[m], outs = calMonthLists.outs[m], el = box.querySelector('.cy-lists');
-      const btn = (e, cls, s, big, l) => `<button type="button" class="cy-it ${cls}${e.seed ? ' seed' : ''}" data-k="${escHtml(e.k)}"><span class="cy-sh" style="--s:${s}px">${qpaShp(calKind(e), e.emoji)}</span><span><b>${escHtml(e.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span class="l">${l}</span></span></button>`;
-      const inHtml = ins.map((r, i) => btn(r.e, r.succ !== null && i === 0 ? 'top' : '', r.succ === null ? 72 : Math.round(56 + Math.max(0, r.succ - 40) / 60 * 40),
+      const btn = (e, s, big, l) => `<button type="button" class="cy-it${e.seed ? ' seed' : ''}" data-k="${escHtml(e.k)}"><span class="cy-sh" style="--s:${s}px">${qpaShp(calKind(e), e.emoji)}</span><span><b>${escHtml(e.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span class="l">${l}</span></span></button>`;
+      const inHtml = ins.map(r => btn(r.e, r.succ === null ? 72 : Math.round(56 + Math.max(0, r.succ - 40) / 60 * 40),
         r.succ === null ? '' : Math.round(r.succ) + '%', (r.e.seed ? 'Llavor, ' : '') + `${r.e.seed ? 'cap' : 'Cap'} ${calCap(r.day)}`)).join('');
-      const outHtml = outs.map(r => btn(r.e, '', 80, '', `Cap ${calCap(r.day)}`)).join('');
+      const outHtml = outs.map(r => btn(r.e, 80, '', `Cap ${calCap(r.day)}`)).join('');
       el.className = 'cy-lists' + (ins.length > outs.length ? ' oe' : '');
       el.innerHTML = !ins.length && !outs.length
         ? `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(s)}<div><h3>Un ${qpaMonthL(m)} tranquil</h3><p>Segons el teu historial, no toca plantar ni collir res.</p></div></section>`
