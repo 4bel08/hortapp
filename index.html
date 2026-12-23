@@ -1758,28 +1758,32 @@
       .sh-p { min-width: 92px; text-align: right; }
     }
 
-    /* ===== Propera collita strip (item 41): countdown tiles in a chip-row scroller, Resum only ===== */
+    /* ===== Propera collita (item 41): countdown tiles in an M3 carousel, Resum only =====
+       Large cards, then a medium and a small one, always whole and inside the page column (8dp gaps, 28dp corners). While it scrolls, cards
+       grow and shrink from one size to the next and their content adapts: large = everything, medium = shape + "18 dies", small = shape + "18".
+       The row only scrolls an empty track; the cards sit on a stage that stays put, and ncPaint (script) places them all in the same frame. */
     #summary-harvest[hidden] { display: none; }
     #summary-harvest .rg-h { margin-bottom: var(--app-space-8); }
-    .nc-row { scroll-snap-type: x proximity; align-items: stretch; }
-    .nc { --nc-bg: var(--md-sys-color-surface-container); --nc-fg: var(--md-sys-color-on-surface); --nc-ring: var(--md-sys-color-primary);
-      flex: 0 0 156px; scroll-snap-align: start; min-width: 0; display: flex; flex-direction: column; gap: 6px;
-      padding: 14px; border-radius: var(--md-sys-shape-corner-extra-large);
-      background: rgb(var(--nc-bg)); color: rgb(var(--nc-fg)); }
-    .nc.near { --nc-bg: var(--md-sys-color-tertiary-container); --nc-fg: var(--md-sys-color-on-tertiary-container); --nc-ring: var(--md-sys-color-on-tertiary-container); }
-    .nc.ready { --nc-bg: var(--md-sys-color-primary); --nc-fg: var(--md-sys-color-on-primary); --nc-ring: var(--md-sys-color-on-primary); }
-    .nc-top { position: relative; width: 52px; height: 52px; }
-    .nc-ring { position: absolute; inset: 0; width: 52px; height: 52px; transform: rotate(-90deg); }
-    .nc-ring circle { fill: none; stroke-width: 4; }
-    .nc-ring .tr { stroke: rgb(var(--nc-fg) / 0.16); }
-    .nc.ll .nc-ring .tr { stroke-dasharray: 1.5 5.2; stroke-linecap: round; stroke: rgb(var(--nc-fg) / 0.45); } /* llavors: dotted track */
-    .nc-ring { overflow: visible; }
-    .nc-ring .tr { stroke-width: 3; }
-    .nc-ring .pr { fill: none; stroke: rgb(var(--nc-ring)); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-    .nc-av { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; line-height: 1; }
-    .nc-av > span { position: relative; }
+    #summary-harvest .cs::before, #summary-harvest .cs::after { content: none; }
+    #summary-harvest .cs-l { left: 8px; }
+    #summary-harvest .cs-r { right: 8px; }
+    #nc-row { display: block; margin: 0; padding: 0; scroll-padding: 0; scroll-snap-type: x mandatory; }
+    .nc-track { position: relative; display: flex; }
+    .nc-track > i { flex: none; width: var(--step); scroll-snap-align: start; }
+    .nc-stage { position: sticky; left: 0; flex: none; width: var(--w, 100%); margin-right: calc(-1 * var(--w, 0px)); display: grid; justify-items: start; overflow: hidden; }
+    .nc { --nc-bg: var(--md-sys-color-surface-container); --nc-fg: var(--md-sys-color-on-surface); --nc-shp: var(--md-sys-color-primary-container); --nc-sz: 80px;
+      grid-area: 1 / 1; width: var(--l, 192px); display: grid; color: rgb(var(--nc-fg)); will-change: translate; }
+    .nc-in { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; background: rgb(var(--nc-bg)); clip-path: inset(0 round var(--md-sys-shape-corner-extra-large)); }
+    .nc-in > * { transform-origin: 0 0; }
+    .nc-shp, .nc-n { will-change: transform; }
+    @container (min-width: 600px) { .nc { --nc-sz: 96px; } }
+    .nc.near { --nc-bg: var(--md-sys-color-tertiary-container); --nc-fg: var(--md-sys-color-on-tertiary-container); --nc-shp: var(--md-sys-color-tertiary); }
+    .nc.ready { --nc-bg: var(--md-sys-color-primary); --nc-fg: var(--md-sys-color-on-primary); }
+    /* A different filled shape on each tile. It fills up from the bottom as the harvest gets closer (--p); full once it's time */
+    .nc-shp { width: var(--nc-sz); height: var(--nc-sz); margin-bottom: 4px; display: grid; place-items: center; font-size: calc(var(--nc-sz) * 0.5); line-height: 1;
+      background: linear-gradient(to top, rgb(var(--nc-shp)) var(--p, 100%), rgb(var(--nc-shp) / 0.45) var(--p, 100%)); }
     /* Resum refresh: the number and its unit ("11 dies", "Ja toca") are one phrase, same font and size */
-    .nc-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--app-space-8); margin-top: 4px; }
+    .nc-n { display: flex; align-items: baseline; gap: 0 var(--app-space-8); margin-top: 4px; white-space: nowrap; }
     .nc-n b, .nc-n i { font-family: 'Faculty Glyphic', serif; font-style: normal; font-weight: 400; font-size: 36px; line-height: 1.05; } /* proportional digits: tabular ones space "11" apart in this font */
     .nc-name { font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; }
     .nc-sub { font: var(--md-sys-typescale-body-small); opacity: .85; }
@@ -3000,7 +3004,7 @@
               <h3 class="rg-h" id="nc-h"><span class="material-symbols-outlined" aria-hidden="true">event_upcoming</span>Propera collita</h3>
               <div class="cs">
                 <button type="button" class="cs-arr cs-l" tabindex="-1" aria-hidden="true" onclick="csScroll(this, -1)"><span class="material-symbols-outlined">chevron_left</span></button>
-                <div class="cs-row nc-row" id="nc-row" role="list"></div>
+                <div class="cs-row nc-row" id="nc-row"><div class="nc-track" id="nc-track"><div class="nc-stage" id="nc-stage" role="list"></div></div></div>
                 <button type="button" class="cs-arr cs-r" tabindex="-1" aria-hidden="true" onclick="csScroll(this, 1)"><span class="material-symbols-outlined">chevron_right</span></button>
               </div>
             </section>
@@ -6285,9 +6289,87 @@
 
 
     // ===== Propera collita (item 41) =====
-    // Per plant (units and llavors kept apart): the planting→harvest gap comes from the history. Plantings from the same planting month
-    // or an adjacent one count when there are at least 2 of them, otherwise the overall average. No past harvest = no estimate = no tile.
-    // One tile per plant: the planting that will be ready first (its units are shown, with "1a plantació" when there are several).
+    const ncShp = (i, emoji, prog) => `<span class="nc-shp" style="clip-path:${qpaShape(i)};--p:${Math.round(Math.max(0, Math.min(1, prog)) * 100)}%" aria-hidden="true"><span>${escHtml(emoji)}</span></span>`;
+    // Material's multi-browse carousel. nc.p = how many cards have gone by; at every whole number the sizes add up to the full width, and in
+    // between each card's size is interpolated, so the row always fills the page column exactly and the gaps stay even.
+    const NC_GAP = 8, NC_MIN = 177; // narrowest large card: "128 dies" on one line
+    const nc = { cards: [], n: 1, max: 0, step: 1, W: 0, L: 0, M: 0, S: 0, H: 0, p: 0, raf: 0, t: 0 };
+    const ncStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ncLayout() {
+      const row = document.getElementById('nc-row'), track = document.getElementById('nc-track'), stage = document.getElementById('nc-stage');
+      const W = row.clientWidth, N = stage.children.length; if (!W || !N) return;
+      let n = N, L = Math.min(192, (W - NC_GAP * (N - 1)) / N), M = 0, S = 0;
+      if (L < NC_MIN) {
+        S = 56; const fit = k => (W - 1.5 * S - NC_GAP * (k + 1)) / (k + 0.5); // k large cards, a small one, and a medium one halfway between
+        n = 1; while (fit(n + 1) >= NC_MIN) n++;
+        L = fit(n); M = (L + S) / 2;
+        if (L < NC_MIN) { L = NC_MIN; S = 48; M = Math.max(S, W - L - S - 2 * NC_GAP); }
+        if (N === n + 1) { S = 0; L = (W - NC_GAP * n) / (n + 0.6); M = 0.6 * L; } // only one card left over: no small one
+      }
+      Object.assign(nc, { W, L, M, S, n, max: N - n, step: Math.round(L) + NC_GAP });
+      track.style.setProperty('--w', W + 'px'); track.style.setProperty('--l', L + 'px'); track.style.setProperty('--step', nc.step + 'px');
+      track.style.width = W + nc.max * nc.step + 'px';
+      track.querySelectorAll(':scope > i').forEach(e => e.remove());
+      track.insertAdjacentHTML('beforeend', '<i></i>'.repeat(nc.max + 1));
+      track.lastElementChild.style.width = W + 'px';
+      nc.H = stage.offsetHeight;
+      nc.cards = [...stage.children].map(el => {
+        const box = el.firstElementChild, [shp, num, ...rest] = box.children, [b, unit] = num.children;
+        return { el, box, shp, num, unit, rest, sz: shp.offsetWidth, sx: shp.offsetLeft - box.offsetLeft, sy: shp.offsetTop - box.offsetTop, nx: num.offsetLeft - box.offsetLeft, ny: num.offsetTop - box.offsetTop,
+          nh: num.offsetHeight, bw: b.offsetWidth, nw: unit.textContent ? unit.offsetLeft + unit.offsetWidth - b.offsetLeft : b.offsetWidth };
+      });
+      nc.p = Math.min(nc.max, nc.p); row.scrollLeft = nc.p * nc.step;
+      ncPaint(); csUpdate(row.closest('.cs'));
+    }
+    // Width (gap included) of card i once q cards have gone by: large ×n, medium, small; at the end the small and medium ones are on the left
+    function ncSize(i, q) {
+      const r = i - q, left = nc.max - q; let w = 0;
+      if (r >= 0 && r < nc.n) w = nc.L;
+      else if (!nc.S) w = nc.max && (r === nc.n || r === -1) ? nc.M : 0;
+      else if (left >= 2) w = r === nc.n ? nc.M : r === nc.n + 1 ? nc.S : 0;
+      else if (left === 1) w = r === nc.n ? nc.M : r === -1 ? nc.S : 0;
+      else w = r === -1 ? nc.M : r === -2 ? nc.S : 0;
+      return w && w + NC_GAP;
+    }
+    function ncPaint() {
+      const { L, S, H } = nc, q = Math.min(nc.max, Math.floor(nc.p)), f = nc.p - q, lerp = (a, b, t) => a + (b - a) * t;
+      const ramp = (v, a, b) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const mid = nc.M || L, low = S || Math.min(56, mid); let x = 0;
+      nc.cards.forEach((c, i) => {
+        const out = f ? lerp(ncSize(i, q), ncSize(i, q + 1), f) : ncSize(i, q), w = Math.max(0, out - NC_GAP), shown = w > 0.5;
+        c.el.style.visibility = shown ? '' : 'hidden';
+        if (shown) {
+          c.el.style.translate = x.toFixed(2) + 'px 0';
+          c.box.style.clipPath = w > L - 0.05 ? '' : `inset(0 ${(L - w).toFixed(2)}px 0 0 round ${Math.min(28, w / 2).toFixed(2)}px)`;
+          c.box.style.opacity = Math.min(1, w / (low * 0.8)).toFixed(3);
+          const a = L > mid ? Math.max(0, Math.min(1, (L - w) / (L - mid))) : 0; // 0 large … 1 medium
+          const b = mid > low ? 1 - ramp(w, low, mid) : 0; // 0 medium … 1 small
+          c.rest.forEach(e => { e.style.opacity = (1 - ramp(a, 0, 0.4)).toFixed(3); });
+          // Shape: shrinks to a 40px one, centred in the pill
+          const k = lerp(lerp(1, Math.min(1, (mid - 24) / c.sz, 0.8), a), 40 / c.sz, b);
+          const sx = lerp(lerp(c.sx, 12, a), (w - c.sz * k) / 2, b), sy = lerp(lerp(c.sy, 12, a), 8, b);
+          c.shp.style.transform = `translate(${(sx - c.sx).toFixed(2)}px, ${(sy - c.sy).toFixed(2)}px) scale(${k.toFixed(4)})`;
+          // Number: goes down to the bottom as the details fade; the small card drops the unit
+          const kn = lerp(lerp(1, Math.min(1, (mid - 28) / c.nw), a), Math.min(0.72, (low - 12) / c.bw), b);
+          const nx = lerp(lerp(c.nx, 14, a), (w - c.bw * kn) / 2, b * b), ny = lerp(c.ny, H - 14 - c.nh * kn, ramp(a, 0.2, 1));
+          c.num.style.transform = `translate(${(nx - c.nx).toFixed(2)}px, ${(ny - c.ny).toFixed(2)}px) scale(${kn.toFixed(4)})`;
+          c.unit.style.opacity = (1 - ramp(b, 0, 0.25)).toFixed(3);
+        }
+        x += out;
+      });
+    }
+    // The cards glide after the scroll position (about 70 ms behind), which irons out wheel notches and uneven touch events.
+    // With reduced motion they change from one arrangement to the next without moving.
+    function ncTick(t) {
+      const to = Math.max(0, Math.min(nc.max, document.getElementById('nc-row').scrollLeft / nc.step)), dt = Math.min(50, nc.t ? t - nc.t : 16);
+      nc.t = t; nc.p = ncStill() ? Math.round(to) : nc.p + (to - nc.p) * (1 - Math.exp(-dt / 70));
+      if (Math.abs(to - nc.p) < 0.0008) nc.p = to;
+      ncPaint();
+      if (nc.p !== to && !ncStill()) nc.raf = requestAnimationFrame(ncTick); else { nc.raf = 0; nc.t = 0; }
+    }
+    document.getElementById('nc-row').addEventListener('scroll', () => { if (!nc.raf) nc.raf = requestAnimationFrame(ncTick); }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(ncLayout).observe(document.getElementById('nc-row'));
+    if (document.fonts) document.fonts.ready.then(ncLayout);
     const NC_MON = ['gen', 'febr', 'març', 'abr', 'maig', 'juny', 'jul', 'ag', 'set', 'oct', 'nov', 'des'];
     // Planting → first-harvest gaps per plant ('U|name' units, 'L|name' llavors), from the history and (item 43) from
     // plantings still in the beds whose first harvest has happened. Shared by Propera collita and Collita d'avui.
@@ -6354,12 +6436,12 @@
       return out.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'ca'));
     }
     function renderHarvestStrip(list) {
-      const sec = document.getElementById('summary-harvest'), row = document.getElementById('nc-row');
-      if (!sec || !row) return;
+      const sec = document.getElementById('summary-harvest'), row = document.getElementById('nc-row'), stage = document.getElementById('nc-stage');
+      if (!sec || !row || !stage) return;
       sec.hidden = !list.length;
-      const curY = new Date().getFullYear(), R = 24, C = 2 * Math.PI * R;
-      row.innerHTML = list.map(t => {
-        if (t.picking) return ncPickTile(t);
+      const curY = new Date().getFullYear();
+      stage.innerHTML = list.map((t, i) => {
+        if (t.picking) return ncPickTile(t, i);
         const ready = t.days <= 0, near = !ready && t.days <= 14;
         const date = `${t.d} ${NC_MON[t.m]}${t.y !== curY ? ' ' + t.y : ''}`;
         const col = t.n === 1 ? 'collita' : 'collites';
@@ -6367,35 +6449,33 @@
         const big = ready ? 'Ja' : t.days, unit = ready ? 'toca' : (t.days === 1 ? 'dia' : 'dies');
         const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : ''; // only when there are several plantings
         const aria = `${t.name}${t.ll ? ' (llavor)' : ''}: ${ready ? 'ja toca collir' : 'collita prevista el ' + date + ', d’aquí a ' + t.days + (t.days === 1 ? ' dia' : ' dies')}`;
-        return `<div class="nc${ready ? ' ready' : near ? ' near' : ''}${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}">
-          <div class="nc-top"><svg class="nc-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22.5"/><path class="pr wv-r" data-p="${Math.max(0, Math.min(1, t.prog)).toFixed(3)}"/></svg>
-            <span class="nc-av" aria-hidden="true"><span>${escHtml(t.emoji)}</span></span></div>
+        return `<div class="nc${ready ? ' ready' : near ? ' near' : ''}${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}"><div class="nc-in">
+          ${ncShp(i, t.emoji, t.prog)}
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
           <div class="nc-sub">${sub}</div>
           ${t.ll || first ? `<div class="nc-lb">${t.ll ? '<span class="nc-ll"><span class="material-symbols-outlined" aria-hidden="true">grain</span>Llavor</span>' : ''}${first ? `<span>${first}</span>` : ''}</div>` : ''}
-        </div>`;
+        </div></div>`;
       }).join('');
-      const cs = sec.querySelector('.cs'); row.scrollLeft = 0;
-      requestAnimationFrame(() => csUpdate(cs));
+      nc.p = 0; row.scrollLeft = 0;
+      ncLayout();
     }
 
 
     // Item 43: a plant already being picked — big number = days since the last harvest, "En collita" label
-    function ncPickTile(t) {
-      const R = 24, C = 2 * Math.PI * R, col = t.picks === 1 ? 'collita' : 'collites';
+    function ncPickTile(t, i) {
+      const col = t.picks === 1 ? 'collita' : 'collites';
       const big = t.since === 0 ? 'Avui' : t.since, unit = t.since === 0 ? '' : (t.since === 1 ? 'dia' : 'dies');
       const sub = t.since === 0 ? 'collit avui' : 'des de l’última'; // option A: no counts
       const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : '';
       const aria = `${t.name}: en collita, ${t.picks} ${col}, ${t.since === 0 ? 'l’última avui' : `l’última fa ${t.since} ${t.since === 1 ? 'dia' : 'dies'}`}`;
-      return `<div class="nc ready picking${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}">
-          <div class="nc-top"><svg class="nc-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22.5"/><path class="pr wv-r" data-p="1"/></svg>
-            <span class="nc-av" aria-hidden="true"><span>${escHtml(t.emoji)}</span></span></div>
+      return `<div class="nc ready picking${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}"><div class="nc-in">
+          ${ncShp(i, t.emoji, 1)}
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
           <div class="nc-sub">${sub}</div>
           <div class="nc-lb"><span class="nc-ll nc-pick"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>En collita</span>${first ? `<span>${first}</span>` : ''}</div>
-        </div>`;
+        </div></div>`;
     }
     // Harvest line of a plant card: wavy progress from planting to the expected harvest (E1)
     function rcHarvest(nc) {
@@ -6412,7 +6492,7 @@
     }
 
 
-    // ===== E1 (2026-12-14): wavy progress on Resum. Linear (.rc-wv) and circular (.nc-ring .wv-r) paths are redrawn each frame with a
+    // ===== E1 (2026-12-14): wavy progress on Resum. The .rc-wv paths are redrawn each frame with a
     // slowly drifting phase while Resum is the open page and the tab is visible; the loop stops otherwise and restarts on render. =====
     let wvRaf = 0;
     function wvPaint(ph) {
@@ -6425,11 +6505,6 @@
         l.setAttribute('d', d);
         const xs = x1 + 8; tr.setAttribute('d', xs < W - 8 ? `M${xs} 8L${W - 8} 8` : '');
         dot.setAttribute('cx', W - 2); dot.style.display = p >= 1 ? 'none' : '';
-      });
-      document.querySelectorAll('#view-summary .nc-ring .wv-r').forEach(el => {
-        const end = (+el.dataset.p || 0) * 360; let d = '';
-        for (let a = 0; a <= end; a += 3) { const t = a * Math.PI / 180, r = 22.5 + 1.6 * Math.sin(10 * t + ph); d += `${a ? 'L' : 'M'}${(26 + r * Math.cos(t)).toFixed(2)} ${(26 + r * Math.sin(t)).toFixed(2)}`; }
-        el.setAttribute('d', end >= 360 ? d + 'Z' : d);
       });
     }
     function wvStart() {
