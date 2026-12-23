@@ -7,7 +7,8 @@ const CDN_CACHE = 'hort-cdn-' + CACHE_VERSION;
 const SHELL_FILES = [
   './',
   'index.html',
-  'manifest.json',
+  'manifest.json?v=2',
+  'manifest-dark.json?v=2',
   'favicon.png',
   'icon-512.png',
   'icon-512m.png',

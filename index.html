@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json?v=2">
+  <script>
+    /* A manifest can't hold a light and a dark colour, so there are two that differ only in background_color
+       (launch screen and, in some Chrome versions, Android's navigation bar). No theme_color: it would fix the bar to one colour.
+       When either file changes, raise ?v= here, above and in sw.js: the service worker answers with the cached copy first. */
+    (() => {
+      const dark = matchMedia('(prefers-color-scheme: dark)');
+      const link = document.querySelector('link[rel="manifest"]');
+      const pick = () => { link.href = dark.matches ? 'manifest-dark.json?v=2' : 'manifest.json?v=2'; };
+      pick();
+      dark.addEventListener('change', pick);
+    })();
+  </script>
   <meta name="theme-color" content="#FFF8F5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#19120C" media="(prefers-color-scheme: dark)">
   <title>Gestor de l'hort</title>
