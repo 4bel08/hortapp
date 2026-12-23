@@ -2220,15 +2220,19 @@
         grid-template-rows: auto calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)) auto; }
       .cy-year, .cy-lists { display: contents; }
       .cy-nm, .cb-k { display: none; }
-      .cy-in, .cy-out { grid-column: 1 / -1; display: grid; grid-template-columns: calc(var(--nk) - 32px) minmax(0, 1fr); align-items: center; box-sizing: border-box; min-height: calc(var(--ls) * 160px + 12px); padding: var(--app-space-8) var(--app-space-16) var(--app-space-8) 32px; animation: none; }
-      .cy-in { --ls: var(--lp, 1); grid-row: 1; border-radius: var(--r) var(--r) 0 var(--r); }
-      .cy-out { --ls: var(--lh, 1); grid-row: 5; border-radius: var(--r) 0 var(--r) var(--r); }
+      .cy-in, .cy-out { grid-column: 1 / -1; display: grid; grid-template-columns: calc(var(--nk) - 32px) minmax(0, 1fr); align-items: center; box-sizing: border-box; height: 172px; padding: var(--app-space-8) var(--app-space-16) var(--app-space-8) 32px; animation: none; }
+      .cy-in { grid-row: 1; border-radius: var(--r) var(--r) 0 var(--r); }
+      .cy-out { grid-row: 5; border-radius: var(--r) 0 var(--r) var(--r); }
       .cy-lists h4 { margin: 0; padding: 0; font: var(--md-sys-typescale-headline-large); }
       .cy-lists h4 .material-symbols-outlined { font-size: 32px; }
       .cy-lists .none { padding: 0 var(--app-space-12); }
-      .cy-its { display: flex; flex-wrap: wrap; gap: var(--app-space-4) 0; animation: enter-fade var(--md-sys-motion-duration-medium2) linear; }
-      .cy-it { width: 100px; grid-template-rows: 80px auto; gap: 4px; padding-top: 0; }
-      .cy-sh { zoom: 0.82; }
+      .cs.cy-cs::before, .cs.cy-cs::after { content: none; }
+      .cy-cs .cy-its { display: flex; align-items: flex-start; gap: 0; margin: 0; padding: 0; scroll-padding: 0; animation: enter-fade var(--md-sys-motion-duration-medium2) linear; }
+      .cy-cs .cy-its.over { scroll-snap-type: x mandatory; }
+      .cy-it { flex: none; width: var(--iw); grid-template-rows: calc(var(--iz) * 98px) auto; gap: 4px; padding-top: 0; scroll-snap-align: start; }
+      .cy-it b { overflow-wrap: normal; }
+      .cy-it:focus-visible { outline-offset: -3px; }
+      .cy-sh { zoom: var(--iz); }
       .cy-its .cy-sh { animation: cy-pop var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
       .cy-bg { position: relative; grid-column: 2; }
       .cy-bg.p { grid-row: 2; background: rgb(var(--md-sys-color-primary-container)); border-radius: 0 0 var(--r) var(--r); }
@@ -7363,20 +7367,39 @@
       calMonthLists = { data, ins, outs };
       calPick(calM, true);
       calField = calGoal = null;
-      if (calWide) { calMonthField(box.querySelector('.cy-sf')); calRoom(); }
+      if (calWide) { calMonthField(box.querySelector('.cy-sf')); }
     }
     // Wide screens: the month is a scroll field in its own card, and the lists share one shape with their bars
     let calWide = false, calField = null, calGoal = null, calWait = 0;
     const calIsWide = () => document.getElementById('cal-body').clientWidth >= 820;
-    // Room for the fullest month of the year, so the scroll field stays put while the months go by
-    function calRoom() {
-      const cy = document.querySelector('#cal-body .cy'), per = Math.max(1, Math.floor((cy.clientWidth - 248) / 100));
-      [['--lp', calMonthLists.ins], ['--lh', calMonthLists.outs]].forEach(([k, l]) => cy.style.setProperty(k, Math.max(1, Math.ceil(Math.max(...l.map(x => x.length)) / per))));
+    // Wide screens keep each list on one row: a full month gets smaller plants, and past that the row scrolls sideways
+    const CAL_IT_W = 100, CAL_IT_MIN = 84; // width of a plant: usual, smallest
+    function calFitRows() { document.querySelectorAll('#cal-body .cy-cs').forEach(calFitRow); }
+    function calFitRow(cs) {
+      const row = cs.querySelector('.cs-row'), n = row.children.length, W = row.clientWidth; if (!W) return;
+      let w = Math.min(CAL_IT_W, W / n); const over = w < CAL_IT_MIN;
+      if (over) w = W / (Math.max(1, Math.floor(W / CAL_IT_MIN - 0.5)) + 0.5); // half a plant shows that there is more
+      row.classList.toggle('over', over);
+      row.style.setProperty('--iw', w.toFixed(2) + 'px'); row.style.setProperty('--iz', (0.82 * Math.min(1, w / CAL_IT_W)).toFixed(3));
+      calRowEdges(cs);
     }
-    window.addEventListener('resize', () => {
-      if (!document.querySelector('#cal-body .cy') || currentView !== 'calendar') return;
-      if (calIsWide() !== calWide) calMonthsRender(calMonthLists.data, false); else if (calWide) calRoom();
-    });
+    // A plant that reaches the edge shrinks into the room it has left, so its shape is never cut (as in Propera collita)
+    function calRowEdges(cs) {
+      const row = cs.querySelector('.cs-row'), W = row.clientWidth, x0 = row.scrollLeft, over = row.classList.contains('over'), iz = parseFloat(row.style.getPropertyValue('--iz'));
+      [...row.children].forEach((b, i) => {
+        const w = b.offsetWidth, l = i * w - x0, a = Math.max(0, l), z = Math.min(W, l + w), f = Math.max(0, Math.min(1, (z - a) / w)), whole = !over || f > 0.995;
+        const [sh, tx] = b.children;
+        sh.style.transform = whole ? '' : `translateX(${((a + z) / 2 - l - w / 2).toFixed(1)}px) scale(${Math.max(0.01, Math.min(1, (z - a - 2) / (parseFloat(sh.style.getPropertyValue('--s')) * iz))).toFixed(3)})`;
+        sh.style.opacity = whole ? '' : Math.min(1, f * 3).toFixed(2);
+        tx.style.opacity = whole ? '' : Math.max(0, (f - 0.7) / 0.3).toFixed(2);
+      });
+      csUpdate(cs);
+    }
+    new ResizeObserver(() => { // window, menu or view changes
+      const box = document.getElementById('cal-body');
+      if (!box.clientWidth || !box.querySelector('.cy')) return;
+      if (calIsWide() !== calWide) calMonthsRender(calMonthLists.data, false); else if (calWide) calFitRows();
+    }).observe(document.getElementById('cal-body'));
     function calMonthField(host) {
       calField = scrollField(host, 'cal-month');
       // The lists follow once the field rests on a month; while it travels to a bar that was tapped, the months it passes don't count
@@ -7402,12 +7425,15 @@
       const inHtml = ins.map(r => btn(r.e, r.succ === null ? 72 : Math.round(56 + Math.max(0, r.succ - 40) / 60 * 40),
         r.succ === null ? '' : Math.round(r.succ) + '%', (r.e.seed ? 'Llavor, ' : '') + `${r.e.seed ? 'cap' : 'Cap'} ${calCap(r.day)}`)).join('');
       const outHtml = outs.map(r => btn(r.e, 80, '', `Cap ${calCap(r.day)}`)).join('');
+      const arr = (c, d, i) => `<button type="button" class="cs-arr cs-${c}" tabindex="-1" aria-hidden="true" onclick="csScroll(this, ${d})"><span class="material-symbols-outlined">${i}</span></button>`;
+      const list = h => calWide ? `<div class="cs cy-cs">${arr('l', -1, 'chevron_left')}<div class="cy-its cs-row">${h}</div>${arr('r', 1, 'chevron_right')}</div>` : `<div class="cy-its">${h}</div>`;
       el.className = 'cy-lists' + (ins.length > outs.length ? ' oe' : '');
       el.innerHTML = !calWide && !ins.length && !outs.length
         ? `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(s)}<div><h3>Un ${qpaMonthL(m)} tranquil</h3><p>Segons el teu historial, no toca plantar ni collir res.</p></div></section>`
-        : `<section class="cy-in enter-rise" style="--i:${still ? 1 : 0}"><h4><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</h4>${inHtml ? `<div class="cy-its">${inHtml}</div>` : '<p class="none">Res aquest mes</p>'}</section>
-           <section class="cy-out enter-rise" style="--i:${still ? 2 : 1}"><h4><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</h4>${outHtml ? `<div class="cy-its">${outHtml}</div>` : '<p class="none">Res aquest mes</p>'}</section>`;
+        : `<section class="cy-in enter-rise" style="--i:${still ? 1 : 0}"><h4><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</h4>${inHtml ? list(inHtml) : '<p class="none">Res aquest mes</p>'}</section>
+           <section class="cy-out enter-rise" style="--i:${still ? 2 : 1}"><h4><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</h4>${outHtml ? list(outHtml) : '<p class="none">Res aquest mes</p>'}</section>`;
       el.querySelectorAll('.cy-it').forEach(b => { b.onclick = () => calShowPlant(b.dataset.k); });
+      el.querySelectorAll('.cy-cs').forEach(cs => { calFitRow(cs); cs.querySelector('.cs-row').addEventListener('scroll', () => calRowEdges(cs), { passive: true }); });
     }
     function calShowPlant(k) {
       calCats.clear(); document.getElementById('calendar-search').value = '';
