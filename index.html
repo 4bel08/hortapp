@@ -2151,8 +2151,8 @@
     }
     /* --cal-idle: how strong the bars of the other months are; --cal-ink-*: their numbers, dark in both themes.
        --cal-sand: the month's scroll field, same sand as Collita d'avui. --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
-    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-pick: 255 205 172; --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; --cal-sand: var(--md-sys-color-surface-dim); }
-    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-pick: 112 62 26; --cal-idle: 62%; --cal-sand: var(--md-sys-color-surface-bright); } }
+    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-pick: 255 205 172; --cal-plant: var(--md-sys-color-primary-container); --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; --cal-sand: var(--md-sys-color-surface-dim); }
+    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-pick: 98 54 24; --cal-plant: 52 118 78; --cal-idle: 62%; --cal-sand: var(--md-sys-color-surface-bright); } }
 
     /* Per mes */
     .cy { display: grid; gap: var(--app-space-16); }
@@ -2276,35 +2276,32 @@
     .ct-rows::before { content: ''; position: absolute; inset: 0 0 0 var(--nm); border-radius: var(--md-sys-shape-corner-large-increased);
       background: repeating-linear-gradient(90deg, rgb(var(--md-sys-color-surface-container-low)) 0 calc(100% / 12), rgb(var(--md-sys-color-surface-container-high) / 0.75) calc(100% / 12) calc(100% / 6)); }
     .ct-it { position: relative; }
-    .ct-row { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 0 var(--app-space-8); width: 100%; padding: var(--app-space-8) 0; border: 0; background: none; color: rgb(var(--md-sys-color-on-surface)); text-align: left; cursor: pointer; border-radius: var(--md-sys-shape-corner-large); }
-    .ct-em { width: 28px; height: 28px; margin-left: var(--app-space-4); }
-    .ct-em .qpa-shp { width: 100%; height: 100%; font-size: 15px; background: rgb(var(--md-sys-color-primary-container)); }
-    .ct-em.seed .qpa-shp { background: rgb(var(--cal-seed)); }
+    .ct-row { position: relative; display: block; width: 100%; padding: var(--app-space-8) 0; border: 0; background: none; color: rgb(var(--md-sys-color-on-surface)); text-align: left; cursor: pointer; border-radius: var(--md-sys-shape-corner-large); }
     @media (hover: hover) { .ct-row:hover { background: rgb(var(--md-sys-color-on-surface) / 0.08); } }
     .ct-row:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
-    .ct-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--app-space-8); padding: 0 var(--app-space-4); font: var(--md-sys-typescale-title-medium); overflow-wrap: anywhere; }
+    .ct-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--app-space-8); padding: 0 var(--app-space-8); font: var(--md-sys-typescale-title-medium); overflow-wrap: anywhere; }
     .ct-n small { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .ct-tr { --h: 32px; position: relative; grid-column: 1 / -1; display: block; height: var(--h); overflow: hidden; }
+    .ct-tr { --h: 34px; --s: 26px; --f: 14px; position: relative; display: block; height: var(--h); overflow: hidden; }
     .ct-w, .ct-s, .ct-e { position: absolute; left: var(--a); }
     /* Taller than the planting shapes, so a harvest still shows around one planted at the same time */
-    .ct-e { top: calc((var(--h) - 28px) / 2); width: max(28px, var(--w)); height: 28px; border-radius: 14px; background: rgb(var(--cal-pick)); }
+    .ct-e { top: 0; width: max(calc(var(--s) * 0.75), var(--w)); height: var(--h); border-radius: calc(var(--h) / 2); background: rgb(var(--cal-pick)); }
     .ct-e.in { border-top-left-radius: 0; border-bottom-left-radius: 0; }
     .ct-e.out { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-    .ct-s { top: calc((var(--h) - 22px) / 2); width: 22px; height: 22px; margin-left: -11px; background: rgb(var(--md-sys-color-primary)); }
+    .ct-s { left: clamp(var(--s) / 2, var(--a), 100% - var(--s) / 2); top: calc((var(--h) - var(--s)) / 2); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); }
+    .ct-s .qpa-shp { width: 100%; height: 100%; font-size: var(--f); background: rgb(var(--cal-plant)); }
+    .ct-s.seed .qpa-shp { background: rgb(var(--cal-seed)); }
     /* The growing time shows on the row you point at or open */
     .ct-w { --fl: #000; --fr: #000; top: 0; width: calc(var(--w) + 4px); height: var(--h); background: rgb(var(--md-sys-color-primary)); opacity: 0; transition: opacity var(--md-sys-motion-duration-medium2) linear;
       -webkit-mask: var(--wave-h) left center / 36px 12px repeat-x, linear-gradient(90deg, var(--fl), #000 40px calc(100% - 40px), var(--fr)); -webkit-mask-composite: source-in; mask: var(--wave-h) left center / 36px 12px repeat-x, linear-gradient(90deg, var(--fl), #000 40px calc(100% - 40px), var(--fr)); mask-composite: intersect; }
     .ct-w.in { --fl: transparent; }
     .ct-w.out { --fr: transparent; }
-    .ct-row[aria-expanded="true"] .ct-w, body[data-ct="2"] .ct-w { opacity: 0.7; }
+    .ct-row[aria-expanded="true"] .ct-w { opacity: 0.7; }
     @media (hover: hover) { .ct-row:hover .ct-w { opacity: 0.7; } }
     .ct-now { position: absolute; top: 0; bottom: 0; left: calc(var(--nm) + (100% - var(--nm)) * var(--t)); width: 2px; margin-left: -1px; border-radius: 1px; background: rgb(var(--md-sys-color-primary)); pointer-events: none; }
     @container (min-width: 720px) {
-      .ct { --nm: 208px; }
-      .ct-row { grid-template-columns: 32px calc(var(--nm) - 48px) minmax(0, 1fr); padding: var(--app-space-4) 0; }
-      .ct-em { width: 32px; height: 32px; }
-      .ct-em .qpa-shp { font-size: 17px; }
-      .ct-tr { --h: 36px; grid-column: 3; }
+      .ct { --nm: 176px; }
+      .ct-row { display: grid; grid-template-columns: var(--nm) minmax(0, 1fr); align-items: center; padding: var(--app-space-4) 0; }
+      .ct-tr { --h: 38px; --s: 32px; --f: 17px; }
       .ct-n { flex-direction: column; }
     }
     /* The opened plant */
@@ -7486,7 +7483,7 @@
       const names = l => [...new Set(l)].sort((a, b) => a - b).map(m => qpaMonthL(m)).join(', '), mo = v => Math.min(11, Math.floor((v % 1) * 12));
       const inM = picked.flatMap(([a, b]) => Array.from({ length: mo(Math.min(b, 0.9999)) - mo(a) + 1 }, (_, i) => mo(a) + i));
       return `<span class="ct-tr" role="img" aria-label="Plantar: ${names(list.map(s => mo(s.a)))}.${inM.length ? ` Collir: ${names(inM)}.` : ''}">${span('ct-w', grow)}${span('ct-e', picked)}${list.map(s =>
-        `<span class="ct-s" style="--a:${pc(Math.min(Math.max(s.a, 0.03), 0.97))};clip-path:${qpaShape(kind)}"></span>`).join('')}</span>`;
+        `<span class="ct-s${e.seed ? ' seed' : ''}" style="--a:${pc(s.a)}">${qpaShp(kind, e.emoji)}</span>`).join('')}</span>`;
     }
     // The opened plant: its best month, usual figures and success by month
     function calDetail(e) {
@@ -7526,10 +7523,10 @@
         .sort((a, b) => a.at - b.at || a.e.name.localeCompare(b.e.name, 'ca'));
       calRows = new Map(rows.map(r => [r.e.k, r]));
       const sw = (c, l) => `<span><i style="background:${c}"></i>${l}</span>`;
-      box.innerHTML = `<div class="ct"><div class="ct-key">${sw('rgb(var(--md-sys-color-primary))', 'Plantar')}${sw('rgb(var(--cal-pick))', 'Collir')}</div>
+      box.innerHTML = `<div class="ct"><div class="ct-key">${sw('rgb(var(--cal-plant))', 'Plantar')}${sw('rgb(var(--cal-pick))', 'Collir')}</div>
         <div class="ct-hd" aria-hidden="true">${MONTHS_FULL.map((n, m) => `<b class="${m === t.m ? 'now' : ''}">${n[0]}</b>`).join('')}</div>
         <div class="ct-rows"><span class="ct-now" style="--t:${calAt(t.m, t.day).toFixed(4)}" aria-hidden="true"></span>${rows.map((r, i) => `<div class="ct-it${fresh ? ' enter-rise' : ''}" data-k="${escHtml(r.e.k)}" style="--i:${Math.min(i, 9)}">
-          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-em${r.e.seed ? ' seed' : ''}" aria-hidden="true">${qpaShp(calKind(r.e), r.e.emoji)}</span><span class="ct-n">${escHtml(r.e.name)}${r.e.seed ? '<small>Llavor</small>' : ''}</span>${calTrack(r.e, r.st)}</button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
+          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-n">${escHtml(r.e.name)}${r.e.seed ? '<small>Llavor</small>' : ''}</span>${calTrack(r.e, r.st)}</button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
           </div></div>`;
       box.querySelectorAll('.ct-row').forEach(b => { b.onclick = () => calToggle(b.parentElement.dataset.k); });
     }
