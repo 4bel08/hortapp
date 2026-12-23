@@ -2212,13 +2212,49 @@
     .cy-it b { display: block; font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; text-wrap: balance; }
     .cy-it .big { display: block; font: var(--md-sys-typescale-title-large); }
     .cy-it .l { display: block; text-wrap: balance; }
+    /* Wide screens: two interlocking shapes. Green holds the plants to put in and their bars, orange the harvest and its bars;
+       the months run between them and the month's scroll field sits in the notch they leave on the left. */
     @container (min-width: 820px) {
-      .cy { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-      .cy-year { padding: var(--app-space-24); align-self: start; position: sticky; top: 88px; }
-      .cy-lists { grid-template-rows: auto 1fr; }
-      .cy-lists.oe { grid-template-rows: 1fr auto; }
-      .cy-in, .cy-out { padding: var(--app-space-24); }
+      .cy { --nk: 232px; --r: 32px; position: relative; gap: 0; grid-template-columns: var(--nk) minmax(0, 1fr);
+        grid-template-rows: auto calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)) auto; }
+      .cy-year, .cy-lists { display: contents; }
+      .cy-nm, .cb-k { display: none; }
+      .cy-in, .cy-out { grid-column: 1 / -1; display: grid; grid-template-columns: calc(var(--nk) - 32px) minmax(0, 1fr); align-items: center; box-sizing: border-box; min-height: calc(var(--ls) * 160px + 12px); padding: var(--app-space-8) var(--app-space-16) var(--app-space-8) 32px; animation: none; }
+      .cy-in { --ls: var(--lp, 1); grid-row: 1; border-radius: var(--r) var(--r) 0 var(--r); }
+      .cy-out { --ls: var(--lh, 1); grid-row: 5; border-radius: var(--r) 0 var(--r) var(--r); }
+      .cy-lists h4 { margin: 0; padding: 0; font: var(--md-sys-typescale-headline-large); }
+      .cy-lists h4 .material-symbols-outlined { font-size: 32px; }
+      .cy-lists .none { padding: 0 var(--app-space-12); }
+      .cy-its { display: flex; flex-wrap: wrap; gap: var(--app-space-4) 0; animation: enter-fade var(--md-sys-motion-duration-medium2) linear; }
+      .cy-it { width: 100px; grid-template-rows: 80px auto; gap: 4px; padding-top: 0; }
+      .cy-sh { zoom: 0.82; }
+      .cy-its .cy-sh { animation: cy-pop var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
+      .cy-bg { position: relative; grid-column: 2; }
+      .cy-bg.p { grid-row: 2; background: rgb(var(--md-sys-color-primary-container)); border-radius: 0 0 var(--r) var(--r); }
+      .cy-bg.h { grid-row: 4; background: rgb(var(--md-sys-color-harvest-container)); border-radius: var(--r) var(--r) 0 0; }
+      /* The inner corner of each shape is rounded too */
+      .cy-bg::before { content: ''; position: absolute; right: 100%; width: var(--r); height: var(--r); }
+      .cy-bg.p::before { top: 0; background: radial-gradient(circle at 0 100%, transparent calc(var(--r) - 0.5px), rgb(var(--md-sys-color-primary-container)) var(--r)); }
+      .cy-bg.h::before { bottom: 0; background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), rgb(var(--md-sys-color-harvest-container)) var(--r)); }
+      .cb { position: relative; grid-column: 2; grid-row: 2 / span 3; box-sizing: border-box; padding: 0 var(--app-space-16); column-gap: 0; }
+      .cb-m { grid-template-rows: calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)); padding: 0; z-index: 1; color: rgb(var(--md-sys-color-on-surface)); }
+      .cb-m > .p, .cb-m > .h { box-sizing: border-box; padding: 8px 0; width: 32px; }
+      .cb-m > .ripple-host, .cb-m::before { inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); }
+      .cb-m::before { content: ''; position: absolute; z-index: -1; }
+      .cb-m[aria-pressed="true"], .cb-m:not([aria-pressed="true"]):hover { background: none; }
+      .cb-m[aria-pressed="true"] { color: rgb(var(--md-sys-color-on-tertiary-container)); }
+      .cb-hl { position: absolute; top: 0; bottom: 0; left: var(--app-space-16); width: calc((100% - 2 * var(--app-space-16)) / 12); translate: calc(var(--m) * 100%); transition: translate var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
+      .cb-hl::before { content: ''; position: absolute; inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-tertiary-container)); }
+      .cy-sf { grid-column: 1; grid-row: 2 / span 3; margin: var(--app-space-16) var(--app-space-16) var(--app-space-16) 0; min-height: 0; }
+      .cy-sf::before { content: none; }
+      .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: rgb(var(--md-sys-color-tertiary-container)); }
+      .cy-sf .sfd::after { border-color: rgb(var(--md-sys-color-tertiary)); }
+      .cy-sf .sfd-s { box-sizing: border-box; padding: calc((34px + (var(--up) + var(--dn)) * var(--st)) / 2) 0; }
+      .cy-sf .sfd.w .sfd-i { font-size: 38px; color: rgb(var(--md-sys-color-on-tertiary-container) / 0.6); }
+      .cy-sf .sfd.w .sfd-i.on { color: rgb(var(--md-sys-color-on-tertiary-container)); }
     }
+    @media (hover: hover) { @container (min-width: 820px) { .cb-m:not([aria-pressed="true"]):hover::before { background: rgb(var(--md-sys-color-tertiary-container) / 0.5); } } }
+    @keyframes cy-pop { from { scale: 0.6; } }
 
     /* Per planta: every row shares the same 12 month columns */
     .ct { --nm: 0px; position: relative; }
@@ -2257,7 +2293,7 @@
     .ct-fx { display: flex; flex-wrap: wrap; gap: var(--app-space-12) var(--app-space-24); margin-top: var(--app-space-16); }
     .ct-fx div { font: var(--md-sys-typescale-body-medium); }
     .ct-fx b { display: block; font: var(--md-sys-typescale-headline-small); }
-    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m { transition: none; } .cb.grow .bar { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m, .cb-hl { transition: none; } .cy-its, .cy-its .cy-sh { animation: none !important; } .cb.grow .bar { animation: none; } }
 
     /* ===== Planter (item 17): plant catalogue =====
        Phones: M3 Expressive grouped list (2px gaps, 20dp outer / 4dp inner corners), avatar · name · usage.
@@ -5506,7 +5542,7 @@
       sc.addEventListener('click', e => {
         if (moved) { moved = false; return; }
         const y = e.clientY - sc.getBoundingClientRect().top;
-        if (y < 33) go(atIdx() - 1); else if (y > 87) go(atIdx() + 1); else startType();
+        const n = Math.round((y - sc.clientHeight / 2) / SFD_H); if (n) go(atIdx() + n); else startType();
       });
       // Touch: a flick rests on the stop value by itself (scroll-snap-stop); a long drag past it comes back to it on release
       // (checked on scroll too: the last movement can arrive after the finger has lifted)
@@ -5556,7 +5592,7 @@
         else if (e.key === 'Enter') { e.preventDefault(); startType(); }
         else if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); startType(e.key); }
       });
-      return { set, commit: () => endType(true) };
+      return { set, to: v => go(vals.indexOf(v)), commit: () => endType(true) };
     }
 
     // ===== Harvest inside the card (H2, reworked in item 43): Collir → orange surface ripples out from the button over the
@@ -7311,27 +7347,55 @@
     function calMonthsRender(data, fresh) {
       const nowM = new Date().getMonth(), ins = [], outs = [], box = document.getElementById('cal-body');
       for (let m = 0; m < 12; m++) { ins.push(calMonthIn(data, m)); outs.push(calMonthOut(data, m)); }
-      const name = m => `${MONTHS_FULL[m]}: ${ins[m].length} per plantar o sembrar, ${outs[m].length} per collir`;
+      const name = m => `${MONTHS_FULL[m]}: ${ins[m].length} per plantar, ${outs[m].length} per collir`;
       // A bar is as long as its number of plants; both directions share one scale and always fit the same height
-      const up = Math.max(1, ...ins.map(l => l.length)), dn = Math.max(1, ...outs.map(l => l.length)), step = Math.min(28, 212 / Math.max(1, up + dn - 2));
+      const up = Math.max(1, ...ins.map(l => l.length)), dn = Math.max(1, ...outs.map(l => l.length)), step = Math.min(calIsWide() ? 48 : 28, 212 / Math.max(1, up + dn - 2));
       // The fullest months of each direction carry their number in a flower
       const bar = (l, c, top) => `<span class="${c}${l.length ? '' : ' nul'}"><span class="bar" style="--n:${Math.max(0, l.length - 1)}">${l.length > 1 && l.length === top ? `<i>${l.length}</i>` : l.length || ''}</span></span>`;
-      box.innerHTML = `<div class="cy"><section class="cy-year${fresh ? ' enter-rise' : ''}" style="--i:0" aria-label="L'any mes a mes">
+      calWide = calIsWide();
+      box.innerHTML = `<div class="cy" style="--st:${step.toFixed(2)}px;--up:${up - 1};--dn:${dn - 1}"><section class="cy-year${fresh ? ' enter-rise' : ''}" style="--i:0" aria-label="L'any mes a mes">
           <div class="cy-nm"><button type="button" onclick="calStep(-1)" aria-label="Mes anterior"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
             <h3 aria-live="polite"></h3><button type="button" onclick="calStep(1)" aria-label="Mes següent"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button></div>
-          <p class="cb-k p"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar i sembrar</p>
-          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)};--st:${step.toFixed(2)}px;--up:${up - 1};--dn:${dn - 1}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}</div>
+          ${calWide ? '<span class="cy-bg p" aria-hidden="true"></span><span class="cy-bg h" aria-hidden="true"></span><div class="cy-sf sfd-row"></div>' : ''}
+          <p class="cb-k p"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</p>
+          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}${calWide ? '<span class="cb-hl" aria-hidden="true"></span>' : ''}</div>
           <p class="cb-k h"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</p></section><div class="cy-lists"></div></div>`;
       box.querySelectorAll('.cy-year [data-m]').forEach(b => { b.onclick = () => calPick(+b.dataset.m); });
-      calMonthLists = { ins, outs };
+      calMonthLists = { data, ins, outs };
       calPick(calM, true);
+      calField = calGoal = null;
+      if (calWide) { calMonthField(box.querySelector('.cy-sf')); calRoom(); }
+    }
+    // Wide screens: the month is a scroll field in its own card, and the lists share one shape with their bars
+    let calWide = false, calField = null, calGoal = null, calWait = 0;
+    const calIsWide = () => document.getElementById('cal-body').clientWidth >= 820;
+    // Room for the fullest month of the year, so the scroll field stays put while the months go by
+    function calRoom() {
+      const cy = document.querySelector('#cal-body .cy'), per = Math.max(1, Math.floor((cy.clientWidth - 248) / 100));
+      [['--lp', calMonthLists.ins], ['--lh', calMonthLists.outs]].forEach(([k, l]) => cy.style.setProperty(k, Math.max(1, Math.ceil(Math.max(...l.map(x => x.length)) / per))));
+    }
+    window.addEventListener('resize', () => {
+      if (!document.querySelector('#cal-body .cy') || currentView !== 'calendar') return;
+      if (calIsWide() !== calWide) calMonthsRender(calMonthLists.data, false); else if (calWide) calRoom();
+    });
+    function calMonthField(host) {
+      calField = scrollField(host, 'cal-month');
+      // The lists follow once the field rests on a month; while it travels to a bar that was tapped, the months it passes don't count
+      calField.set({ values: MONTHS_FULL, value: MONTHS_FULL[calM], label: 'Mes', desc: '', fixed: true, onChange: v => {
+        const m = MONTHS_FULL.indexOf(v);
+        if (calGoal !== null) { if (m === calGoal) calGoal = null; return; }
+        clearTimeout(calWait); calWait = setTimeout(() => { if (calField) calPick(m, false, true); }, 90);
+      } });
+      ['pointerdown', 'wheel', 'keydown'].forEach(t => host.addEventListener(t, () => { calGoal = null; }, { capture: true, passive: true }));
     }
     let calMonthLists = null;
     const calStep = d => calPick((calM + d + 12) % 12);
-    function calPick(m, still) {
+    function calPick(m, still, own) {
       const box = document.querySelector('#cal-body .cy'); if (!box) return;
       if (!still && m === calM) return;
-      calM = m;
+      calM = m; clearTimeout(calWait);
+      box.style.setProperty('--m', m);
+      if (calField && !still && !own) { calGoal = m; calField.to(MONTHS_FULL[m]); }
       box.querySelectorAll('.cy-year [data-m]').forEach(g => g.setAttribute('aria-pressed', String(+g.dataset.m === m)));
       box.querySelector('h3').textContent = MONTHS_FULL[m];
       const s = qpaSeason(m);
@@ -7341,9 +7405,9 @@
         r.succ === null ? '' : Math.round(r.succ) + '%', (r.e.seed ? 'Llavor, ' : '') + `${r.e.seed ? 'cap' : 'Cap'} ${calCap(r.day)}`)).join('');
       const outHtml = outs.map(r => btn(r.e, 80, '', `Cap ${calCap(r.day)}`)).join('');
       el.className = 'cy-lists' + (ins.length > outs.length ? ' oe' : '');
-      el.innerHTML = !ins.length && !outs.length
+      el.innerHTML = !calWide && !ins.length && !outs.length
         ? `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(s)}<div><h3>Un ${qpaMonthL(m)} tranquil</h3><p>Segons el teu historial, no toca plantar ni collir res.</p></div></section>`
-        : `<section class="cy-in enter-rise" style="--i:${still ? 1 : 0}"><h4><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar i sembrar</h4>${inHtml ? `<div class="cy-its">${inHtml}</div>` : '<p class="none">Res aquest mes</p>'}</section>
+        : `<section class="cy-in enter-rise" style="--i:${still ? 1 : 0}"><h4><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</h4>${inHtml ? `<div class="cy-its">${inHtml}</div>` : '<p class="none">Res aquest mes</p>'}</section>
            <section class="cy-out enter-rise" style="--i:${still ? 2 : 1}"><h4><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</h4>${outHtml ? `<div class="cy-its">${outHtml}</div>` : '<p class="none">Res aquest mes</p>'}</section>`;
       el.querySelectorAll('.cy-it').forEach(b => { b.onclick = () => calShowPlant(b.dataset.k); });
     }
