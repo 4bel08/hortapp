@@ -2149,9 +2149,10 @@
     .cal-view-group .gb-toggle[aria-pressed="true"] {
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); border-color: rgb(var(--md-sys-color-primary));
     }
-    /* --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
-    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; }
-    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; } }
+    /* --cal-idle: how strong the bars of the other months are; --cal-ink-*: their numbers, dark in both themes.
+       --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
+    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; }
+    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-idle: 62%; } }
 
     /* Per mes */
     .cy { display: grid; gap: var(--app-space-16); }
@@ -2178,8 +2179,8 @@
     /* The press ripple fills the whole column, behind the bars and the month */
     .cb-m { position: relative; isolation: isolate; } .cb-m > .ripple-host { z-index: -1; }
     .cb .bar { box-sizing: border-box; width: 100%; height: calc(22px + var(--n) * var(--st)); padding: 3px 0; display: flex; align-items: flex-start; justify-content: center; border-radius: var(--md-sys-shape-corner-full); transform-origin: 50% 100%; font: var(--md-sys-typescale-label-medium);
-      background: color-mix(in srgb, rgb(var(--md-sys-color-primary)) 35%, rgb(var(--md-sys-color-primary-container))); color: rgb(var(--md-sys-color-on-primary-container)); transition: background-color var(--md-sys-motion-duration-medium2) linear, color var(--md-sys-motion-duration-medium2) linear; }
-    .cb .h .bar { align-items: flex-end; transform-origin: 50% 0; background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) 35%, rgb(var(--md-sys-color-harvest-container))); color: rgb(var(--md-sys-color-on-harvest-container)); }
+      background: color-mix(in srgb, rgb(var(--md-sys-color-primary)) var(--cal-idle), rgb(var(--md-sys-color-primary-container))); color: rgb(var(--cal-ink-p)); transition: background-color var(--md-sys-motion-duration-medium2) linear, color var(--md-sys-motion-duration-medium2) linear; }
+    .cb .h .bar { align-items: flex-end; transform-origin: 50% 0; background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) var(--cal-idle), rgb(var(--md-sys-color-harvest-container))); color: rgb(var(--cal-ink-h)); }
     .cb .bar i { width: min(100% - 2px, 28px); aspect-ratio: 1; margin: -2px 0; display: grid; place-items: center; clip-path: var(--fl); font-style: normal; font-weight: 700; background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
     .cb .h .bar i { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
     .cb .nul .bar { width: 8px; height: 8px; padding: 0; margin: 4px 0; background: rgb(var(--md-sys-color-tertiary) / 0.25); }
@@ -2215,7 +2216,7 @@
     /* Wide screens: two interlocking shapes. Green holds the plants to put in and their bars, orange the harvest and its bars;
        the months run between them and the month's scroll field sits in the notch they leave on the left. */
     @container (min-width: 820px) {
-      .cy { --nk: 232px; --r: 32px; position: relative; gap: 0; grid-template-columns: var(--nk) minmax(0, 1fr);
+      .cy { --nk: 232px; --r: 32px; --hl: rgb(var(--md-sys-color-surface)); --hlt: rgb(var(--md-sys-color-on-surface)); --fb: rgb(var(--md-sys-color-tertiary-container)); --ft: rgb(var(--md-sys-color-on-tertiary-container)); --fi: rgb(var(--md-sys-color-on-tertiary-container) / 0.8); position: relative; gap: 0; grid-template-columns: var(--nk) minmax(0, 1fr);
         grid-template-rows: auto calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)) auto; }
       .cy-year, .cy-lists { display: contents; }
       .cy-nm, .cb-k { display: none; }
@@ -2242,18 +2243,18 @@
       .cb-m > .ripple-host, .cb-m::before { inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); }
       .cb-m::before { content: ''; position: absolute; z-index: -1; }
       .cb-m[aria-pressed="true"], .cb-m:not([aria-pressed="true"]):hover { background: none; }
-      .cb-m[aria-pressed="true"] { color: rgb(var(--md-sys-color-on-tertiary-container)); }
+      .cb-m[aria-pressed="true"] { color: var(--hlt); } .cb-m[aria-pressed="true"] b { font-weight: 800; }
       .cb-hl { position: absolute; top: 0; bottom: 0; left: var(--app-space-16); width: calc((100% - 2 * var(--app-space-16)) / 12); translate: calc(var(--m) * 100%); transition: translate var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
-      .cb-hl::before { content: ''; position: absolute; inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-tertiary-container)); }
+      .cb-hl::before { content: ''; position: absolute; inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); background: var(--hl); }
       .cy-sf { grid-column: 1; grid-row: 2 / span 3; margin: var(--app-space-16) var(--app-space-16) var(--app-space-16) 0; min-height: 0; }
       .cy-sf::before { content: none; }
-      .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: rgb(var(--md-sys-color-tertiary-container)); }
-      .cy-sf .sfd::after { border-color: rgb(var(--md-sys-color-tertiary)); }
+      .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: var(--fb); }
+      .cy-sf .sfd::after { border-color: rgb(var(--md-sys-color-secondary)); }
       .cy-sf .sfd-s { box-sizing: border-box; padding: calc((34px + (var(--up) + var(--dn)) * var(--st)) / 2) 0; }
-      .cy-sf .sfd.w .sfd-i { font-size: 38px; color: rgb(var(--md-sys-color-on-tertiary-container) / 0.6); }
-      .cy-sf .sfd.w .sfd-i.on { color: rgb(var(--md-sys-color-on-tertiary-container)); }
+      .cy-sf .sfd.w .sfd-i { font-size: 38px; color: var(--fi); }
+      .cy-sf .sfd.w .sfd-i.on { color: var(--ft); }
     }
-    @media (hover: hover) { @container (min-width: 820px) { .cb-m:not([aria-pressed="true"]):hover::before { background: rgb(var(--md-sys-color-tertiary-container) / 0.5); } } }
+    @media (hover: hover) { @container (min-width: 820px) { .cb-m:not([aria-pressed="true"]):hover::before { background: color-mix(in srgb, var(--hl) 50%, transparent); } } }
     @keyframes cy-pop { from { scale: 0.6; } }
 
     /* Per planta: every row shares the same 12 month columns */
