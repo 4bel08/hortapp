@@ -2150,9 +2150,9 @@
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); border-color: rgb(var(--md-sys-color-primary));
     }
     /* --cal-idle: how strong the bars of the other months are; --cal-ink-*: their numbers, dark in both themes.
-       --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
-    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; }
-    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-idle: 62%; } }
+       --cal-sand: the month's scroll field, same sand as Collita d'avui. --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
+    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; --cal-sand: var(--md-sys-color-surface-dim); }
+    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-idle: 62%; --cal-sand: var(--md-sys-color-surface-bright); } }
 
     /* Per mes */
     .cy { display: grid; gap: var(--app-space-16); }
@@ -2216,7 +2216,7 @@
     /* Wide screens: two interlocking shapes. Green holds the plants to put in and their bars, orange the harvest and its bars;
        the months run between them and the month's scroll field sits in the notch they leave on the left. */
     @container (min-width: 820px) {
-      .cy { --nk: 232px; --r: 32px; --hl: rgb(var(--md-sys-color-surface)); --hlt: rgb(var(--md-sys-color-on-surface)); --fb: rgb(var(--md-sys-color-tertiary-container)); --ft: rgb(var(--md-sys-color-on-tertiary-container)); --fi: rgb(var(--md-sys-color-on-tertiary-container) / 0.8); position: relative; gap: 0; grid-template-columns: var(--nk) minmax(0, 1fr);
+      .cy { --nk: 232px; --r: 32px; position: relative; gap: 0; grid-template-columns: var(--nk) minmax(0, 1fr);
         grid-template-rows: auto calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)) auto; }
       .cy-year, .cy-lists { display: contents; }
       .cy-nm, .cb-k { display: none; }
@@ -2243,18 +2243,16 @@
       .cb-m > .ripple-host, .cb-m::before { inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); }
       .cb-m::before { content: ''; position: absolute; z-index: -1; }
       .cb-m[aria-pressed="true"], .cb-m:not([aria-pressed="true"]):hover { background: none; }
-      .cb-m[aria-pressed="true"] { color: var(--hlt); } .cb-m[aria-pressed="true"] b { font-weight: 800; }
-      .cb-hl { position: absolute; top: 0; bottom: 0; left: var(--app-space-16); width: calc((100% - 2 * var(--app-space-16)) / 12); translate: calc(var(--m) * 100%); transition: translate var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
-      .cb-hl::before { content: ''; position: absolute; inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); background: var(--hl); }
+      .cb-m[aria-pressed="true"] b { padding: 5px 9px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
       .cy-sf { grid-column: 1; grid-row: 2 / span 3; margin: var(--app-space-16) var(--app-space-16) var(--app-space-16) 0; min-height: 0; }
       .cy-sf::before { content: none; }
-      .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: var(--fb); }
+      .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: rgb(var(--cal-sand)); }
       .cy-sf .sfd::after { border-color: rgb(var(--md-sys-color-secondary)); }
       .cy-sf .sfd-s { box-sizing: border-box; padding: calc((34px + (var(--up) + var(--dn)) * var(--st)) / 2) 0; }
-      .cy-sf .sfd.w .sfd-i { font-size: 38px; color: var(--fi); }
-      .cy-sf .sfd.w .sfd-i.on { color: var(--ft); }
+      .cy-sf .sfd.w .sfd-i { font-size: 38px; color: rgb(var(--md-sys-color-on-surface-variant)); }
+      .cy-sf .sfd.w .sfd-i.on { color: rgb(var(--md-sys-color-on-surface)); }
     }
-    @media (hover: hover) { @container (min-width: 820px) { .cb-m:not([aria-pressed="true"]):hover::before { background: color-mix(in srgb, var(--hl) 50%, transparent); } } }
+    @media (hover: hover) { @container (min-width: 820px) { .cb-m:not([aria-pressed="true"]):hover::before { background: rgb(var(--md-sys-color-on-surface) / 0.08); } } }
     @keyframes cy-pop { from { scale: 0.6; } }
 
     /* Per planta: every row shares the same 12 month columns */
@@ -2294,7 +2292,7 @@
     .ct-fx { display: flex; flex-wrap: wrap; gap: var(--app-space-12) var(--app-space-24); margin-top: var(--app-space-16); }
     .ct-fx div { font: var(--md-sys-typescale-body-medium); }
     .ct-fx b { display: block; font: var(--md-sys-typescale-headline-small); }
-    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m, .cb-hl { transition: none; } .cy-its, .cy-its .cy-sh { animation: none !important; } .cb.grow .bar { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m { transition: none; } .cy-its, .cy-its .cy-sh { animation: none !important; } .cb.grow .bar { animation: none; } }
 
     /* ===== Planter (item 17): plant catalogue =====
        Phones: M3 Expressive grouped list (2px gaps, 20dp outer / 4dp inner corners), avatar · name · usage.
@@ -7359,7 +7357,7 @@
             <h3 aria-live="polite"></h3><button type="button" onclick="calStep(1)" aria-label="Mes següent"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button></div>
           ${calWide ? '<span class="cy-bg p" aria-hidden="true"></span><span class="cy-bg h" aria-hidden="true"></span><div class="cy-sf sfd-row"></div>' : ''}
           <p class="cb-k p"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</p>
-          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}${calWide ? '<span class="cb-hl" aria-hidden="true"></span>' : ''}</div>
+          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}</div>
           <p class="cb-k h"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</p></section><div class="cy-lists"></div></div>`;
       box.querySelectorAll('.cy-year [data-m]').forEach(b => { b.onclick = () => calPick(+b.dataset.m); });
       calMonthLists = { data, ins, outs };
@@ -7395,7 +7393,6 @@
       const box = document.querySelector('#cal-body .cy'); if (!box) return;
       if (!still && m === calM) return;
       calM = m; clearTimeout(calWait);
-      box.style.setProperty('--m', m);
       if (calField && !still && !own) { calGoal = m; calField.to(MONTHS_FULL[m]); }
       box.querySelectorAll('.cy-year [data-m]').forEach(g => g.setAttribute('aria-pressed', String(+g.dataset.m === m)));
       box.querySelector('h3').textContent = MONTHS_FULL[m];
