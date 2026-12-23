@@ -943,6 +943,11 @@
     @container (min-width: 900px) { .qpa-pair:not(.one) { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
     .qpa-now .qpa-art { width: 232px; height: 168px; }
     .qpa-art > .m { left: 0; top: 0; width: 168px; height: 168px; font-size: 84px; background: rgb(var(--md-sys-color-tertiary)); }
+    /* The big shape turns slowly (one turn in 40 s); the plant inside turns the other way, so it stays upright */
+    .qpa-art > .m { animation: qpa-pop var(--md-sys-motion-duration-long4) var(--app-motion-spring-pop) both, qpa-turn 40s linear infinite; }
+    .qpa-art > .m > span { animation: qpa-turn 40s linear infinite reverse; }
+    @keyframes qpa-turn { to { rotate: 360deg; } }
+    @media (prefers-reduced-motion: reduce) { .qpa-art > .m, .qpa-art > .m > span { animation: none; } }
     .qpa-art > .p { left: 142px; top: 84px; width: 88px; height: 80px; rotate: 8deg; border-radius: 26px; background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); font: var(--md-sys-typescale-headline-medium); animation-delay: 90ms; }
     .qpa-art > .s { left: 164px; top: 20px; width: 48px; height: 48px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); animation-delay: 180ms; }
     .qpa-art > .s.late { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
