@@ -998,7 +998,14 @@
     .qpa-sow h3 { margin: 0 0 var(--app-space-16); font: var(--md-sys-typescale-display-small); text-wrap: balance; }
     .qpa-sow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--app-space-12); }
     .qpa-sow li b { display: block; font: var(--md-sys-typescale-title-large); }
-    .qpa-sow li { font: var(--md-sys-typescale-body-medium); }
+    .qpa-sow li { font: var(--md-sys-typescale-body-medium); text-wrap: balance; }
+    /* Full width but under the plant (tablets, narrow windows): shapes on the left, title and seeds in columns beside them */
+    @container (min-width: 480px) and (max-width: 899.98px) {
+      .qpa-sow { flex-direction: row; justify-content: flex-start; align-items: center; }
+      .qpa-sow .qpa-art { flex: none; }
+      .qpa-sow > div:last-child { flex: 1; min-width: 0; }
+      .qpa-sow ul { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--app-space-16); }
+    }
     /* Soon: plants and seeds on one path, nearest first; straight on the page */
     .qpa-soon h3 { margin: 0; font: var(--md-sys-typescale-headline-medium); }
     .qpa-soon > p { margin: 0 0 var(--app-space-16); font: var(--md-sys-typescale-body-large); color: rgb(var(--md-sys-color-on-surface-variant)); }
