@@ -960,7 +960,7 @@
     .qpa-now h3 { margin: 0; font: var(--md-sys-typescale-display-medium); overflow-wrap: anywhere; text-wrap: balance; }
     /* The plant's year: a pill per month (height = success), a dot where there is no data, a flower on the best month */
     .qpa-yr { --bw: 20px; min-width: 0; display: flex; flex-direction: column; gap: var(--app-space-12); }
-    .qpa-yr-c { font: var(--md-sys-typescale-label-large); }
+    .qpa-yr-c { text-align: center; font: var(--md-sys-typescale-label-large); }
     .qpa-yr-b { flex: 1 0 148px; display: flex; justify-content: space-between; }
     .qpa-mo { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; width: var(--bw); font: var(--md-sys-typescale-label-medium); }
     .qpa-mo-t { flex: 1; width: 100%; display: flex; align-items: flex-end; }
@@ -3793,7 +3793,7 @@
       const plant = card1.length ? `<section class="qpa-now enter-rise" style="--i:0"><div class="qpa-now-g">
           <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m"><span></span></span><span class="p"></span><span class="s"><span class="material-symbols-outlined"></span></span></div>
           <div aria-live="polite"><p class="qpa-ey"></p><h3></h3></div>
-          <div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació</div><div class="qpa-yr-b" role="img">${[...'GFMAMJJASOND'].map(c => `<div class="qpa-mo"><div class="qpa-mo-t"><i></i></div><b>${c}</b></div>`).join('')}</div></div>
+          <div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació:</div><div class="qpa-yr-b" role="img">${[...'GFMAMJJASOND'].map(c => `<div class="qpa-mo"><div class="qpa-mo-t"><i></i></div><b>${c}</b></div>`).join('')}</div></div>
           ${card1.length > 1 ? `<div class="qpa-pk" role="group" aria-label="Per plantar ${qpaIn(curM)}">${card1.map((r, i) => `<button type="button" onclick="qpaPick(${i})">${qpaShp(i, r.emoji)}<span class="qpa-pk-n">${escHtml(r.name)}</span></button>`).join('')}</div>` : ''}
         </div></section>`
         : `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(qpaSeason(curM))}<div><h3>Encara no has plantat res ${qpaIn(curM)}</h3></div></section>`;
