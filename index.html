@@ -2247,7 +2247,11 @@
       .cb-m > .ripple-host, .cb-m::before { inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); }
       .cb-m::before { content: ''; position: absolute; z-index: -1; }
       .cb-m[aria-pressed="true"], .cb-m:not([aria-pressed="true"]):hover { background: none; }
-      .cb-m[aria-pressed="true"] b { padding: 5px 9px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+      .cb-m b { transition: color var(--md-sys-motion-duration-short3) linear; } .cb-m[aria-pressed="true"] b { color: rgb(var(--md-sys-color-on-primary)); transition-delay: 100ms; }
+      /* The pill behind the chosen month's name slides from month to month */
+      .cb-pl { position: absolute; top: calc(38px + var(--up) * var(--st)); left: var(--app-space-16); width: calc((100% - 2 * var(--app-space-16)) / 12); height: 44px; display: grid; place-items: center; pointer-events: none;
+        translate: calc(var(--m) * 100%); transition: translate var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
+      .cb-pl::before { content: ''; width: min(100% - 2px, 46px); height: 28px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary)); }
       .cy-sf { grid-column: 1; grid-row: 2 / span 3; margin: var(--app-space-16) var(--app-space-16) var(--app-space-16) 0; min-height: 0; }
       .cy-sf::before { content: none; }
       .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: rgb(var(--cal-sand)); }
@@ -2296,7 +2300,7 @@
     .ct-fx { display: flex; flex-wrap: wrap; gap: var(--app-space-12) var(--app-space-24); margin-top: var(--app-space-16); }
     .ct-fx div { font: var(--md-sys-typescale-body-medium); }
     .ct-fx b { display: block; font: var(--md-sys-typescale-headline-small); }
-    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m { transition: none; } .cy-its, .cy-its .cy-sh { animation: none !important; } .cb.grow .bar { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m, .cb-m b, .cb-pl { transition: none; } .cy-its, .cy-its .cy-sh { animation: none !important; } .cb.grow .bar { animation: none; } }
 
     /* ===== Planter (item 17): plant catalogue =====
        Phones: M3 Expressive grouped list (2px gaps, 20dp outer / 4dp inner corners), avatar · name · usage.
@@ -7361,7 +7365,7 @@
             <h3 aria-live="polite"></h3><button type="button" onclick="calStep(1)" aria-label="Mes següent"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button></div>
           ${calWide ? '<span class="cy-bg p" aria-hidden="true"></span><span class="cy-bg h" aria-hidden="true"></span><div class="cy-sf sfd-row"></div>' : ''}
           <p class="cb-k p"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</p>
-          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}</div>
+          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}${calWide ? '<span class="cb-pl" aria-hidden="true"></span>' : ''}</div>
           <p class="cb-k h"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</p></section><div class="cy-lists"></div></div>`;
       box.querySelectorAll('.cy-year [data-m]').forEach(b => { b.onclick = () => calPick(+b.dataset.m); });
       calMonthLists = { data, ins, outs };
@@ -7417,6 +7421,7 @@
       if (!still && m === calM) return;
       calM = m; clearTimeout(calWait);
       if (calField && !still && !own) { calGoal = m; calField.to(MONTHS_FULL[m]); }
+      box.style.setProperty('--m', m);
       box.querySelectorAll('.cy-year [data-m]').forEach(g => g.setAttribute('aria-pressed', String(+g.dataset.m === m)));
       box.querySelector('h3').textContent = MONTHS_FULL[m];
       const s = qpaSeason(m);
