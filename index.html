@@ -728,7 +728,7 @@
     #qpa-fab-mobile .qpa-ic-b { opacity: 0; transform: rotate(-90deg) scale(0.6); }
     #qpa-fab-mobile[aria-expanded="true"] .qpa-ic-a { opacity: 0; transform: rotate(90deg) scale(0.6); }
     #qpa-fab-mobile[aria-expanded="true"] .qpa-ic-b { opacity: 1; transform: none; }
-    /* Accions i recomanacions FAB icon: the eco leaf with a soft four-point star at its bottom right (the "AI" cue).
+    /* Collir i recomanacions FAB icon: the eco leaf with a soft four-point star at its bottom right (the "AI" cue).
        The star is a CSS mask (the font has no sparkle glyph); the leaf is cut out around it (mask-composite: exclude) so the gap is
        transparent and follows the hover state layer in light and dark. */
     :root { --app-spark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C12.4 8.2 15.8 11.6 21 12C15.8 12.4 12.4 15.8 12 21C11.6 15.8 8.2 12.4 3 12C8.2 11.6 11.6 8.2 12 3Z' fill='black' stroke='black' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -2857,10 +2857,10 @@
     <div id="rail-fab-slot" class="relative mb-6 h-14 w-full shrink-0">
 
     <!-- Contextual Rail FAB for Plànol: "Què plantar ara" (opens the layer; becomes "Tancar" while open) -->
-    <button id="rail-fab-planol" onclick="qpaToggle()" class="bg-primary text-on-primary state-primary flex items-center gap-2 transition-all shrink-0" title="Accions i recomanacions" aria-expanded="false" aria-haspopup="menu" aria-controls="fab-menu">
+    <button id="rail-fab-planol" onclick="qpaToggle()" class="bg-primary text-on-primary state-primary flex items-center gap-2 transition-all shrink-0" title="Collir i recomanacions" aria-expanded="false" aria-haspopup="menu" aria-controls="fab-menu">
       <span class="qpa-ic qpa-ic-a qpa-eco shrink-0" aria-hidden="true"><span class="qpa-eco-in"><span class="material-symbols-outlined qpa-eco-leaf">eco</span><span class="qpa-eco-star"></span></span></span>
       <span class="material-symbols-outlined qpa-ic qpa-ic-b text-2xl shrink-0" aria-hidden="true">close</span>
-      <span class="rail-label text-sm font-bold whitespace-nowrap qpa-lbl"><span class="qpa-l-a">Accions i recomanacions</span><span class="qpa-l-b">Tancar</span></span>
+      <span class="rail-label text-sm font-bold whitespace-nowrap qpa-lbl"><span class="qpa-l-a">Collir i recomanacions</span><span class="qpa-l-b">Tancar</span></span>
     </button>
 
     <!-- Contextual Rail FAB for History CSV -->
@@ -3160,7 +3160,7 @@
 
 
   <!-- "Què plantar ara" (item 40): phone FAB (Plànol only) + the full-page layer both FABs open -->
-  <button id="qpa-fab-mobile" onclick="qpaToggle()" class="sm:hidden fixed bottom-20 right-4 z-30 bg-primary text-on-primary state-primary w-14 h-14 md3-fab flex items-center justify-center overflow-hidden" title="Accions i recomanacions" aria-label="Accions i recomanacions" aria-expanded="false" aria-haspopup="menu" aria-controls="fab-menu">
+  <button id="qpa-fab-mobile" onclick="qpaToggle()" class="sm:hidden fixed bottom-20 right-4 z-30 bg-primary text-on-primary state-primary w-14 h-14 md3-fab flex items-center justify-center overflow-hidden" title="Collir i recomanacions" aria-label="Collir i recomanacions" aria-expanded="false" aria-haspopup="menu" aria-controls="fab-menu">
     <span class="qpa-ic qpa-ic-a qpa-eco" aria-hidden="true"><span class="qpa-eco-in"><span class="material-symbols-outlined qpa-eco-leaf">eco</span><span class="qpa-eco-star"></span></span></span>
     <span class="material-symbols-outlined qpa-ic qpa-ic-b text-2xl" aria-hidden="true">close</span>
   </button>
@@ -3173,7 +3173,7 @@
     </div>
   </section>
   <!-- Item 43 step 3: FAB menu (both FABs open it) + the "Collita d'avui" layer -->
-  <div id="fab-menu" class="fm" role="menu" aria-label="Accions i recomanacions" hidden>
+  <div id="fab-menu" class="fm" role="menu" aria-label="Collir i recomanacions" hidden>
     <button type="button" class="fm-item" role="menuitem" style="--i:0; --iu:1" onclick="fabMenuPick('cha')"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collita d'avui</button>
     <button type="button" class="fm-item" role="menuitem" style="--i:1; --iu:0" onclick="fabMenuPick('qpa')"><span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>Què plantar ara</button>
   </div>
