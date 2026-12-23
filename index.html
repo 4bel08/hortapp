@@ -545,7 +545,7 @@
        so it needs this explicit override to actually disappear on every view but Historial/Calendari. */
     #hist-cal-toggle-row[hidden] { display: none; }
 
-    /* View switch (Llista/Calendari, Visió general/Millors mesos): both halves change fill, text and border with the
+    /* View switch (Llista/Calendari, Per mes/Per planta): both halves change fill, text and border with the
        same 250ms standard curve, so one fades out exactly as the other fades in; the shape keeps the gentle spring. */
     #hist-cal-group .gb-toggle, .cal-view-group .gb-toggle {
       transition: width .5s cubic-bezier(0.3, 1.25, 0.5, 1), margin-left .5s cubic-bezier(0.3, 1.25, 0.5, 1), border-radius .5s cubic-bezier(0.3, 1.25, 0.5, 1),
@@ -557,7 +557,7 @@
 
 
     /* Connected button groups (M3 Expressive): 2dp gap, outer corners fully round, inner corners small, selected = fully round,
-       pressed = small. Used by Visió general / Millors mesos and by Llista | Calendari on phones. */
+       pressed = small. Used by Per mes / Per planta and by Llista | Calendari on phones. */
     .std-group.gb-connected > .gb + .gb { margin-left: 2px; }
     .gb-connected > .gb { border-radius: var(--md-sys-shape-corner-small); }
     .gb-connected > .gb:first-child { border-radius: var(--app-btn-r40) var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) var(--app-btn-r40); }
@@ -2126,68 +2126,22 @@
     .hn-close:active { border-radius: var(--md-sys-shape-corner-small); }
     .hn button:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
 
-    /* ===== Calendari: simplified 30-day-month view of plant/harvest history =====
-       Each month is one tappable card split into two bands: planted (top, primary) / harvested (bottom, harvest).
-       10 tiles per band (3-day buckets), darkness = quantity weighted by recency, scaled to the peak bucket of the
-       current filter. Filter changes morph tile colours in place (no card re-entry); opening the view replays a
-       staggered rise-in (same spring as Resum). Tapping a card opens an M3 basic dialog (.hn, shared with Historial). */
-    .cal { position: relative; display: flex; flex-direction: column; gap: var(--app-space-16); }
-    .cal-bar { --pc-bg: var(--md-sys-color-surface); display: flex; flex-direction: column; gap: var(--app-space-12); }
-    /* The gap straight after the search bar should match Historial's 20px field-stack gap, not .cal-bar's
-       general 12px row gap (kept as-is for the category→plant chip-row gap right below it). */
-    #cal-cats { margin-top: calc(var(--app-field-stack-gap) - var(--app-space-12)); }
-    /* Top row of the bar: search field + (desktop only) the Visió general/Millors mesos toggle (item 31).
-       Wide screens: the search field keeps a normal width (as in Planter) and sits beside the toggle; the
-       plant card below still hugs its content instead of stretching to the page edge. Phones keep the field
-       full width; the toggle lives elsewhere there, folded into the Calendari split button (item 32). */
+    /* ===== Calendari: what happens in each month, and when each plant goes in and comes out =====
+       Per mes = the year (green = plants that go in, orange = plants that are picked) plus the chosen month's plants. Per planta = one timeline row per plant,
+       which opens in place. Shapes, the big container and the success chart are shared with "Què plantar ara" (.qpa-*). */
+    .cal { position: relative; display: flex; flex-direction: column; gap: var(--app-space-20); padding-bottom: 80px; }
+    @media (min-width: 640px) { .cal { padding-bottom: 0; } }
+    .cal-bar { --pc-bg: var(--md-sys-color-surface); display: flex; flex-direction: column; gap: var(--app-field-stack-gap); }
     .cal-bar-top { display: flex; flex-direction: column; gap: var(--app-space-12); }
     @media (min-width: 640px) {
-      .cal-bar-top { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: var(--app-space-12); }
+      .cal-bar-top { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: 56px; }
       .cal-bar-top > .sf { flex: 0 1 400px; }
     }
-    /* Floating toolbar: fully round container (64dp, level 3), 48dp pill buttons. A primary pill slides under the selected one;
-       its icon (only the selected one shows it) grows in. Press = the button squeezes and its corners tighten (same morph as the other buttons). */
-    .cal-ftb { position: fixed; z-index: 30; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 8px; box-sizing: border-box;
-      display: flex; align-items: center; gap: 4px; border-radius: 32px; background: rgb(var(--md-sys-color-surface-container-high)); box-shadow: var(--md-sys-elevation-level3);
-      transform: translate(-50%, 24px) scale(.9); opacity: 0; visibility: hidden; pointer-events: none;
-      transition: transform .3s cubic-bezier(.3, 0, .8, .15), opacity .2s linear, visibility 0s linear .3s, bottom .35s var(--app-motion-spring-gentle); }
-    .cal-ftb.show { transform: translate(-50%, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto;
-      transition: transform .5s var(--app-motion-spring-pop), opacity .2s linear, visibility 0s, bottom .35s var(--app-motion-spring-gentle); }
-    @media (min-width: 640px) {
-      .cal-ftb { left: auto; right: 24px; bottom: 24px; transform: translateY(24px) scale(.9); transform-origin: 100% 100%; }
-      .cal-ftb.show { transform: none; }
-    }
-    body:has(#snackbar-host .snackbar) .cal-ftb { bottom: calc(96px + 56px + env(safe-area-inset-bottom, 0px)); } /* clears a snackbar */
-    @media (min-width: 640px) { body:has(#snackbar-host .snackbar) .cal-ftb { bottom: 88px; } }
-    .ftb-ind { position: absolute; top: 8px; left: 0; height: 48px; width: 0; border-radius: 24px; background: rgb(var(--md-sys-color-primary)); pointer-events: none;
-      transition: left .45s var(--app-motion-spring-gentle), width .45s var(--app-motion-spring-gentle); }
-    .ftb-ind.no-anim, .cal-ftb.measure, .cal-ftb.measure * { transition: none !important; }
-    .ftb-b { all: unset; box-sizing: border-box; position: relative; z-index: 1; height: 48px; padding: 0 20px; border-radius: 24px; display: inline-flex; align-items: center; cursor: pointer;
-      font: var(--md-sys-typescale-label-large); font-weight: 600; color: rgb(var(--md-sys-color-on-surface-variant)); -webkit-tap-highlight-color: transparent; user-select: none;
-      transition: color .25s linear, padding .35s var(--app-motion-spring-gentle), border-radius .3s var(--app-motion-spring-gentle), transform .35s var(--app-motion-spring-gentle); }
-    .ftb-b::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(var(--md-sys-color-on-surface)); opacity: 0; transition: opacity .2s linear; }
-    .ftb-b:hover::before { opacity: .08; }
-    .ftb-b[aria-checked="true"]:hover::before { background: rgb(var(--md-sys-color-on-primary)); }
-    .ftb-b:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    .ftb-b[aria-checked="true"] { color: rgb(var(--md-sys-color-on-primary)); padding: 0 22px 0 18px; }
-    .ftb-b:active { transform: scale(.94); border-radius: 14px; transition-duration: .1s, .1s, .1s, .1s; }
-    .ftb-ic { font-size: 20px; width: 0; margin-right: 0; opacity: 0; transform: scale(.4); overflow: hidden; font-variation-settings: 'FILL' 1;
-      transition: width .35s var(--app-motion-spring-gentle), margin .35s var(--app-motion-spring-gentle), opacity .2s linear, transform .35s var(--app-motion-spring-pop); }
-    .ftb-b[aria-checked="true"] .ftb-ic { width: 20px; margin-right: 8px; opacity: 1; transform: none; }
-    .ftb-l { position: relative; }
-    @media (max-width: 639.98px) { /* phones: scrolling down tucks the toolbar away, scrolling up brings it back */
-      .cal-ftb.show.scroll-hide { transform: translate(-50%, calc(100% + 140px)) scale(.9); opacity: 0; visibility: hidden; pointer-events: none;
-        transition: transform .3s cubic-bezier(.3, 0, .8, .15), opacity .2s linear, visibility 0s linear .3s, bottom .35s var(--app-motion-spring-gentle); }
-    }
-    .cal-ftb-on .cal { padding-bottom: 96px; } /* keep the last month cards clear of the toolbar */
-    @media (prefers-reduced-motion: reduce) { .cal-ftb, .cal-ftb.show, .ftb-ind, .ftb-b, .ftb-ic { transition: none !important; } }
-    /* S3: Visió general / Millors mesos on phones = full width under the search, two equal halves (flex-basis auto, so the
-       shared press-grow in initStdGroup still works on top of the measured widths) */
-    @media (max-width: 639.98px) {
+    @media (max-width: 639.98px) { /* phones: full width, two equal halves (flex-basis auto, so the press-grow in initStdGroup still works) */
       .cal-view-group-d { display: flex; width: 100%; }
       .cal-view-group-d > .gb { flex: 1 1 auto; justify-content: center; }
     }
-    /* View switches (Llista/Calendari, Visió general/Millors mesos) = M3 filled toggle:
+    /* View switches (Llista/Calendari, Per mes/Per planta) = M3 filled toggle:
        unselected surface-container, selected primary. Role map for "selected": view switch = primary; mode toggle
        (Editar plànol) = outlined → inverse-surface; menu/picker choice = tertiary-container; filter chip = secondary-container. */
     .cal-view-group .gb-toggle:not([aria-pressed="true"]),
@@ -2195,109 +2149,154 @@
     .cal-view-group .gb-toggle[aria-pressed="true"] {
       background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); border-color: rgb(var(--md-sys-color-primary));
     }
-    .cal-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .cal-swatch { width: 12px; height: 12px; border-radius: var(--md-sys-shape-corner-extra-small); flex-shrink: 0; }
-    .cal-swatch-n { background: rgb(var(--md-sys-color-surface-container-high)); }
-    .cal-scale { display: inline-flex; gap: 2px; align-items: center; }
-    .cal-scale .cal-swatch { width: 14px; }
-    .cal-scale-p .cal-swatch { background: color-mix(in srgb, rgb(var(--md-sys-color-primary)) var(--s), rgb(var(--md-sys-color-surface-container-low))); }
-    .cal-scale-h .cal-swatch { background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) var(--s), rgb(var(--md-sys-color-surface-container-low))); }
-    .cal-legend-txt { font-weight: 500; color: rgb(var(--md-sys-color-on-surface)); }
-    .cal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 640px) { .cal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (min-width: 1024px) { .cal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    /* display: grid (not block) is deliberate: Chromium centers a <button>'s content vertically whenever it's
-       taller than its content under display:block/table/flow-root — only flex/grid opt out of that native
-       centering. A single-column grid gives the same top-to-bottom stack as block, without the forced centering,
-       which otherwise shows up as a gap above the month label on any card shorter than its grid row (item 31 bug).
-       align-content: start keeps that stack compact at the top too — grid's own default (normal → stretch)
-       would otherwise divide a stretched card's leftover height across the label/body rows themselves, inflating
-       their backgrounds (item 33 follow-up) instead of just leaving it as plain card background below them. */
-    .cal-card { all: unset; box-sizing: border-box; display: grid; align-content: start; width: 100%; cursor: pointer;
-      border-radius: var(--md-sys-shape-corner-large-increased);
-      overflow: hidden; background: rgb(var(--md-sys-color-surface-container-low));
-      transition: box-shadow var(--md-sys-motion-duration-short4) linear; }
-    .cal-card:hover { box-shadow: var(--md-sys-elevation-level1); }
-    .cal-card-static, .cal-card-static:hover { cursor: default; box-shadow: none; }
-    .cal-card:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
-    /* Month-name strip reads as a calendar's header band: one tonal step above the card body (same token the
-       Historial table header already uses for its own sticky band, item 28). */
-    /* Fading-out copy of a block that just left (see calLayout): must not replay the cards' entrance animations */
-    .cal-ghost, .cal-ghost * { animation: none !important; transition: none !important; }
-    .cal-label { padding: 10px 10px 6px; font: var(--md-sys-typescale-title-small); color: rgb(var(--md-sys-color-on-surface));
-      background: rgb(var(--md-sys-color-surface-container-highest)); }
-    /* Pills: gapped rounded tiles, not edge-to-edge rectangles. The title sits above both bands, so the planted
-       band is a plain middle row against the card's straight sides (no corner to avoid); the harvested band is the
-       last thing in the card, right above its bottom corners, so it keeps a clearing inset there. No hairline
-       between the bands — a top margin on the harvested band stands in for it instead. */
-    .cal-band { display: flex; height: 38px; gap: 3px; padding: 4px 6px; }
-    .cal-band-h { padding: 0 8px 8px; margin-top: 10px; }
-    .cal-tile { flex: 1 1 0; min-width: 0; height: 100%; border-radius: var(--md-sys-shape-corner-extra-small);
-      background: rgb(var(--md-sys-color-surface-container-high));
-      transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard), border-radius var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard); }
-    /* The single busiest day per band caps at a snug capsule, not a full circle, so it never pokes out of a
-       straight card edge if it lands in the first/last slot. */
-    .cal-tile.cal-peak { border-radius: var(--md-sys-shape-corner-medium); }
-    /* "Millors mesos" view (item 31): the grid's cards hold a wrapping row of plant pills instead of heatmap
-       bands — same card shell (.cal-card/.cal-label) as Visió general, just different content underneath. */
-    .cal-best-body { padding: 10px; display: flex; }
-    .cal-best-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 0; min-width: 0; }
-    /* Phones: one month per row, so most pills fit on one line */
-    @media (max-width: 639.98px) { .cal-grid:has(.cal-best-body) { grid-template-columns: minmax(0, 1fr); } }
-    .cal-best-empty { margin: 0; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    /* A pill is never wider than its card (the card clips its overflow): when the text doesn't fit, the pill grows
-       taller instead. The weeks drop under the name first, then the name itself wraps. */
-    .cal-pill { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; max-width: 100%; min-height: 28px; padding: 4px 10px;
-      border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-label-large);
-      background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .cal-pill-emoji { font-size: 16px; line-height: 1; flex-shrink: 0; }
-    .cal-pill-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; text-align: start; }
-    .cal-pill-name { min-width: 0; overflow-wrap: anywhere; }
-    .cal-pill-dur { white-space: nowrap; opacity: .72; font: var(--md-sys-typescale-label-medium); }
-    /* Entrance (item 30): the same spring rise-in Resum uses (.enter-rise), month cards 40ms apart; the tiles come in
-       with their card (no per-tile animation, which is also what made the opening feel laggy). */
-    /* .cal-card uses `all: unset`, which (coming later than .enter-rise) wiped the animation, so the Resum animation is
-       restated here with higher specificity. */
-    .cal-card.enter-rise { animation: enter-rise 0.55s cubic-bezier(0.42, 1.67, 0.21, 0.9) both, enter-fade 0.3s ease-out both;
-      animation-delay: calc(var(--i, 0) * 40ms); }
-    /* Plant drill-down chips (one category selected → every plant in it, emoji + name, single choice). Reuses
-       the .fc chip look; the only addition is the emoji in place of an icon/check morph. */
-    .fc-emoji { font-size: 16px; line-height: 1; flex-shrink: 0; }
-    /* Plant insight card: appears once search/chips resolve to exactly one plant, right above the month grid.
-       Flat M3 "filled card" (single tonal surface, no gradient, no shadow at rest — same rule the tappable month
-       cards only apply on hover). Rebuilt compact in item 26h, after three rounds (26d/26f/26g) of a tiles+hero
-       layout kept feeling too large for what is three small facts: the cookie avatar (Planter/Resum) for the
-       plant, then every fact as one small chip in a single wrapping row — no tiles, no hero, no container
-       queries, nothing that needs its own breakpoint — so the card's height tracks its content instead of a
-       fixed block layout. The success chip reuses the exact `.sx`/`.sx-hi`/`.sx-mid`/`.sx-lo` component and
-       colour-band logic Historial's Èxit column and the month dialog already use (see `successChip()`), just
-       with a longer label than that helper hardcodes, so it's built inline in `calInsightRender()` instead of
-       calling it. */
-    .ci { display: flex; flex-direction: column; gap: var(--app-space-12);
-      padding: var(--app-space-16); border-radius: var(--md-sys-shape-corner-extra-large);
-      background: rgb(var(--md-sys-color-surface-container)); color: rgb(var(--md-sys-color-on-surface)); }
-    @media (min-width: 640px) { .ci { align-self: flex-start; width: fit-content; max-width: 100%; } }
-    .ci-head { display: flex; align-items: center; gap: var(--app-space-12); }
-    .ci-av { font-size: 28px; } /* .rc-av reused verbatim (cookie-ring avatar) */
-    .ci-name { font: var(--md-sys-typescale-title-large); min-width: 0; overflow-wrap: anywhere; }
-    .ci-chips { display: flex; flex-wrap: wrap; gap: var(--app-space-8); }
-    /* Same rule as .cal-pill: a long month list ("Març–Maig i Setembre…") wraps inside its chip instead of overflowing */
-    .ci-chip { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; max-width: 100%; min-height: 28px; padding: 4px 12px 4px 10px;
-      border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-label-large); }
-    .ci-chips > .sx { box-sizing: border-box; max-width: 100%; height: auto; min-height: 28px; padding-block: 4px; white-space: normal; }
-    .ci-chip .material-symbols-outlined { font-size: 18px; }
-    .ci-chip-p { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
-    .ci-chip-h { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
+    /* --cal-idle: how strong the bars of the other months are; --cal-ink-*: their numbers, dark in both themes.
+       --cal-sand: the month's scroll field, same sand as Collita d'avui. --cal-seed: shapes of seeds, a light orange between the harvest colours and their container */
+    #cal-body { container-type: inline-size; --cal-seed: 255 193 151; --cal-idle: 48%; --cal-ink-p: 0 33 11; --cal-ink-h: 49 19 0; --cal-sand: var(--md-sys-color-surface-dim); }
+    @media (prefers-color-scheme: dark) { #cal-body { --cal-seed: 150 73 0; --cal-idle: 62%; --cal-sand: var(--md-sys-color-surface-bright); } }
 
-    /* Calendari month dialog: rows share the Historial notes-timeline look */
-    .cm-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(var(--md-sys-color-outline-variant)); }
-    .cm-row:last-child { border-bottom: 0; }
-    .cm-av { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; font-size: 18px; line-height: 1;
-      border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary-fixed)); }
-    .cm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .cm-name { font: var(--md-sys-typescale-body-large); overflow-wrap: anywhere; }
-    .cm-sub { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
-    .cm-empty { margin: 0; font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    /* Per mes */
+    .cy { display: grid; gap: var(--app-space-16); }
+    .cy-year, .cy-in, .cy-out { min-width: 0; border-radius: var(--md-sys-shape-corner-extra-large-increased); }
+    .cy-year { padding: var(--app-space-16); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--app-space-12);
+      background: rgb(var(--md-sys-color-tertiary-container)); color: rgb(var(--md-sys-color-on-tertiary-container)); }
+    .cy-nm { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--app-space-8); }
+    .cy-nm h3 { margin: 0; font: var(--md-sys-typescale-display-medium); text-align: center; }
+    .cy-nm button { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer;
+      background: rgb(var(--md-sys-color-surface) / 0.65); color: inherit; transition: border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
+    .cy-nm button:active { border-radius: var(--md-sys-shape-corner-medium); }
+    @media (hover: hover) { .cy-nm button:hover { background: rgb(var(--md-sys-color-surface)); } }
+    /* The year as bars: up (green) = plants that go in, down (orange) = plants that are picked. Each direction carries its
+       name in its own colour and with the icon of its list, so the colours need no other key. */
+    .cb-k { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--app-space-8); margin: 0; padding: 6px 14px 6px 10px; border-radius: var(--md-sys-shape-corner-full); font: var(--md-sys-typescale-label-large);
+      background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    .cb-k.p { margin-top: var(--app-space-16); }
+    .cb-k.h { background: rgb(var(--md-sys-color-harvest)); color: rgb(var(--md-sys-color-on-harvest)); }
+    .cb-k .material-symbols-outlined { font-size: 20px; }
+    .cb { width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .cb-m { border: 0; margin: 0; padding: 4px 0; min-width: 0; background: none; color: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(22px + var(--up) * var(--st)) 30px calc(22px + var(--dn) * var(--st)); justify-items: center; align-items: center;
+      border-radius: var(--md-sys-shape-corner-full); transition: background-color var(--md-sys-motion-duration-medium2) linear; }
+    .cb-m > .p, .cb-m > .h { width: min(100% - 3px, 32px); height: 100%; display: flex; align-items: flex-end; justify-content: center; } .cb-m > .h { align-items: flex-start; }
+    /* The press ripple fills the whole column, behind the bars and the month */
+    .cb-m { position: relative; isolation: isolate; } .cb-m > .ripple-host { z-index: -1; }
+    .cb .bar { box-sizing: border-box; width: 100%; height: calc(22px + var(--n) * var(--st)); padding: 3px 0; display: flex; align-items: flex-start; justify-content: center; border-radius: var(--md-sys-shape-corner-full); transform-origin: 50% 100%; font: var(--md-sys-typescale-label-medium);
+      background: color-mix(in srgb, rgb(var(--md-sys-color-primary)) var(--cal-idle), rgb(var(--md-sys-color-primary-container))); color: rgb(var(--cal-ink-p)); transition: background-color var(--md-sys-motion-duration-medium2) linear, color var(--md-sys-motion-duration-medium2) linear; }
+    .cb .h .bar { align-items: flex-end; transform-origin: 50% 0; background: color-mix(in srgb, rgb(var(--md-sys-color-harvest)) var(--cal-idle), rgb(var(--md-sys-color-harvest-container))); color: rgb(var(--cal-ink-h)); }
+    .cb .bar i { width: min(100% - 2px, 28px); aspect-ratio: 1; margin: -2px 0; display: grid; place-items: center; clip-path: var(--fl); font-style: normal; font-weight: 700; background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
+    .cb .h .bar i { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
+    .cb .nul .bar { width: 8px; height: 8px; padding: 0; margin: 4px 0; background: rgb(var(--md-sys-color-tertiary) / 0.25); }
+    .cb-m b { font: var(--md-sys-typescale-label-medium); font-size: 12px; } .cb-m.now b { font-weight: 800; }
+    .cb-m[aria-pressed="true"] { background: rgb(var(--md-sys-color-surface) / 0.75); }
+    .cb-m[aria-pressed="true"] .p:not(.nul) .bar { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    .cb-m[aria-pressed="true"] .h:not(.nul) .bar { background: rgb(var(--md-sys-color-harvest)); color: rgb(var(--md-sys-color-on-harvest)); }
+    @media (hover: hover) { .cb-m:not([aria-pressed="true"]):hover { background: rgb(var(--md-sys-color-surface) / 0.4); } }
+    .cb.grow .bar { animation: cb-grow var(--md-sys-motion-duration-long4) var(--app-motion-spring-gentle) calc(120ms + var(--i) * 30ms) backwards; }
+    @keyframes cb-grow { from { transform: scaleY(0); } }
+    @container (min-width: 420px) { .cb { column-gap: 4px; } }
+    @container (min-width: 560px) { .cb-m b { font-size: 14px; } .cb .bar i { margin: -1px 0; } }
+    @container (max-width: 340px) { .cy-nm h3 { font: var(--md-sys-typescale-display-small); } .cb-m b { font-size: 11px; } }
+    .cb-m:focus-visible, .cy-nm button:focus-visible { outline: 3px solid rgb(var(--md-sys-color-primary)); outline-offset: 2px; }
+    .cy-it:focus-visible { outline: 3px solid rgb(var(--md-sys-color-primary)); outline-offset: 2px; }
+    .cy-lists { display: grid; gap: var(--app-space-16); align-content: stretch; min-width: 0; }
+    .cy-in, .cy-out { padding: var(--app-space-24) var(--app-space-16); }
+    .cy-in { background: rgb(var(--md-sys-color-primary-container)); color: rgb(var(--md-sys-color-on-primary-container)); }
+    .cy-out { background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
+    .cy-lists h4 { display: flex; align-items: center; gap: var(--app-space-12); margin: 0 0 var(--app-space-16); padding: 0 var(--app-space-8); font: var(--md-sys-typescale-headline-medium); }
+    .cy-lists .none { margin: 0; padding: 0 var(--app-space-8); font: var(--md-sys-typescale-body-large); }
+    .cy-its { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: var(--app-space-16) var(--app-space-4); }
+    .cy-it { display: grid; grid-template-rows: 96px auto; justify-items: center; align-content: start; gap: 6px; padding: var(--app-space-4) 2px var(--app-space-8); border: 0; background: none; color: inherit; cursor: pointer;
+      border-radius: var(--md-sys-shape-corner-large-increased); text-align: center; font: var(--md-sys-typescale-body-small); }
+    @media (hover: hover) { .cy-it:hover { background: rgb(var(--md-sys-color-on-surface) / 0.08); } }
+    .cy-sh { position: relative; align-self: center; display: grid; place-items: center; transition: scale var(--md-sys-motion-duration-medium4) var(--app-motion-spring-pop); }
+    .cy-it:active .cy-sh { scale: 0.92; }
+    .cy-sh .qpa-shp { width: var(--s); height: var(--s); font-size: calc(var(--s) * 0.5); background: rgb(var(--md-sys-color-surface) / 0.7); }
+    .cy-in .cy-it.seed .qpa-shp { background: rgb(var(--cal-seed)); }
+    .cy-it b { display: block; font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; text-wrap: balance; }
+    .cy-it .big { display: block; font: var(--md-sys-typescale-title-large); }
+    .cy-it .l { display: block; text-wrap: balance; }
+    /* Wide screens: two interlocking shapes. Green holds the plants to put in and their bars, orange the harvest and its bars;
+       the months run between them and the month's scroll field sits in the notch they leave on the left. */
+    @container (min-width: 820px) {
+      .cy { --nk: 232px; --r: 32px; position: relative; gap: 0; grid-template-columns: var(--nk) minmax(0, 1fr);
+        grid-template-rows: auto calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)) auto; }
+      .cy-year, .cy-lists { display: contents; }
+      .cy-nm, .cb-k { display: none; }
+      .cy-in, .cy-out { grid-column: 1 / -1; display: grid; grid-template-columns: calc(var(--nk) - 32px) minmax(0, 1fr); align-items: center; box-sizing: border-box; height: 172px; padding: var(--app-space-8) var(--app-space-16) var(--app-space-8) 32px; animation: none; }
+      .cy-in { grid-row: 1; border-radius: var(--r) var(--r) 0 var(--r); }
+      .cy-out { grid-row: 5; border-radius: var(--r) 0 var(--r) var(--r); }
+      .cy-lists h4 { margin: 0; padding: 0; font: var(--md-sys-typescale-headline-large); }
+      .cy-lists h4 .material-symbols-outlined { font-size: 32px; }
+      .cy-lists .none { padding: 0 var(--app-space-12); }
+      .cs.cy-cs::before, .cs.cy-cs::after { content: none; }
+      .cy-cs .cy-its { display: flex; align-items: flex-start; gap: 0; margin: 0; padding: 0; scroll-padding: 0; animation: enter-fade var(--md-sys-motion-duration-medium2) linear; }
+      .cy-cs .cy-its.over { scroll-snap-type: x mandatory; }
+      .cy-it { flex: none; width: var(--iw); grid-template-rows: calc(var(--iz) * 98px) auto; gap: 4px; padding-top: 0; scroll-snap-align: start; }
+      .cy-it b { overflow-wrap: normal; }
+      .cy-it:focus-visible { outline-offset: -3px; }
+      .cy-sh { zoom: var(--iz); }
+      .cy-its .cy-sh { animation: cy-pop var(--md-sys-motion-duration-long2) var(--app-motion-spring-gentle); }
+      .cy-bg { position: relative; grid-column: 2; }
+      .cy-bg.p { grid-row: 2; background: rgb(var(--md-sys-color-primary-container)); border-radius: 0 0 var(--r) var(--r); }
+      .cy-bg.h { grid-row: 4; background: rgb(var(--md-sys-color-harvest-container)); border-radius: var(--r) var(--r) 0 0; }
+      /* The inner corner of each shape is rounded too */
+      .cy-bg::before { content: ''; position: absolute; right: 100%; width: var(--r); height: var(--r); }
+      .cy-bg.p::before { top: 0; background: radial-gradient(circle at 0 100%, transparent calc(var(--r) - 0.5px), rgb(var(--md-sys-color-primary-container)) var(--r)); }
+      .cy-bg.h::before { bottom: 0; background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), rgb(var(--md-sys-color-harvest-container)) var(--r)); }
+      .cb { position: relative; grid-column: 2; grid-row: 2 / span 3; box-sizing: border-box; padding: 0 var(--app-space-16); column-gap: 0; }
+      .cb-m { grid-template-rows: calc(38px + var(--up) * var(--st)) 44px calc(38px + var(--dn) * var(--st)); padding: 0; z-index: 1; color: rgb(var(--md-sys-color-on-surface)); }
+      .cb-m > .p, .cb-m > .h { box-sizing: border-box; padding: 8px 0; width: 32px; }
+      .cb-m > .ripple-host, .cb-m::before { inset: 0 4px; border-radius: var(--md-sys-shape-corner-full); }
+      .cb-m::before { content: ''; position: absolute; z-index: -1; }
+      .cb-m[aria-pressed="true"], .cb-m:not([aria-pressed="true"]):hover { background: none; }
+      .cb-m[aria-pressed="true"] b { padding: 5px 9px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+      .cy-sf { grid-column: 1; grid-row: 2 / span 3; margin: var(--app-space-16) var(--app-space-16) var(--app-space-16) 0; min-height: 0; }
+      .cy-sf::before { content: none; }
+      .cy-sf .sfd { width: 100%; height: 100%; border-radius: var(--r); background: rgb(var(--cal-sand)); }
+      .cy-sf .sfd::after { border-color: rgb(var(--md-sys-color-secondary)); }
+      .cy-sf .sfd-s { box-sizing: border-box; padding: calc((34px + (var(--up) + var(--dn)) * var(--st)) / 2) 0; }
+      .cy-sf .sfd.w .sfd-i { font-size: 38px; color: rgb(var(--md-sys-color-on-surface-variant)); }
+      .cy-sf .sfd.w .sfd-i.on { color: rgb(var(--md-sys-color-on-surface)); }
+    }
+    @media (hover: hover) { @container (min-width: 820px) { .cb-m:not([aria-pressed="true"]):hover::before { background: rgb(var(--md-sys-color-on-surface) / 0.08); } } }
+    @keyframes cy-pop { from { scale: 0.6; } }
+
+    /* Per planta: every row shares the same 12 month columns */
+    .ct { --nm: 0px; position: relative; }
+    .ct-key { display: flex; flex-wrap: wrap; gap: var(--app-space-4) var(--app-space-20); margin: 0 0 var(--app-space-12); font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .ct-key span { display: inline-flex; align-items: center; gap: var(--app-space-8); }
+    .ct-key i { width: 14px; height: 14px; border-radius: var(--md-sys-shape-corner-full); }
+    .ct-hd { position: sticky; top: 64px; z-index: 5; display: grid; grid-template-columns: repeat(12, 1fr); padding: var(--app-space-8) 0 var(--app-space-8) var(--nm); background: rgb(var(--md-sys-color-surface));
+      font: var(--md-sys-typescale-label-large); color: rgb(var(--md-sys-color-on-surface-variant)); text-align: center; }
+    .ct-hd b { font-weight: 500; justify-self: center; min-width: 24px; line-height: 24px; border-radius: var(--md-sys-shape-corner-full); }
+    .ct-hd b.now { background: rgb(var(--md-sys-color-primary)); color: rgb(var(--md-sys-color-on-primary)); }
+    .ct-rows { position: relative; }
+    .ct-rows::before { content: ''; position: absolute; inset: 0 0 0 var(--nm); border-radius: var(--md-sys-shape-corner-large-increased);
+      background: repeating-linear-gradient(90deg, rgb(var(--md-sys-color-surface-container-low)) 0 calc(100% / 12), rgb(var(--md-sys-color-surface-container-high) / 0.75) calc(100% / 12) calc(100% / 6)); }
+    .ct-it { position: relative; }
+    .ct-row { position: relative; display: block; width: 100%; padding: var(--app-space-8) 0; border: 0; background: none; color: rgb(var(--md-sys-color-on-surface)); text-align: left; cursor: pointer; border-radius: var(--md-sys-shape-corner-large); }
+    @media (hover: hover) { .ct-row:hover { background: rgb(var(--md-sys-color-on-surface) / 0.08); } }
+    .ct-row:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: -3px; }
+    .ct-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--app-space-8); padding: 0 var(--app-space-8); font: var(--md-sys-typescale-title-medium); overflow-wrap: anywhere; }
+    .ct-n small { font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
+    .ct-tr { position: relative; display: block; height: calc(var(--ln) * 36px); overflow: hidden; }
+    .ct-w, .ct-s, .ct-e { position: absolute; top: calc(var(--k) * 36px); }
+    .ct-w { left: var(--a); width: var(--w); height: 36px; background: rgb(var(--md-sys-color-primary)); -webkit-mask: var(--wave-h) left center / 36px 12px repeat-x; mask: var(--wave-h) left center / 36px 12px repeat-x; }
+    .ct-s { left: var(--a); width: 32px; height: 32px; margin: 2px 0 0 -16px; }
+    .ct-s .qpa-shp { width: 100%; height: 100%; font-size: 17px; background: rgb(var(--md-sys-color-primary-container)); }
+    .ct-s.seed .qpa-shp { background: rgb(var(--cal-seed)); }
+    .ct-e { left: var(--a); width: max(16px, calc(var(--w) + 16px)); height: 16px; margin: 10px 0 0 -8px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-harvest)); }
+    .ct-now { position: absolute; top: 0; bottom: 0; left: calc(var(--nm) + (100% - var(--nm)) * var(--t)); width: 2px; margin-left: -1px; border-radius: 1px; background: rgb(var(--md-sys-color-primary)); pointer-events: none; }
+    @container (min-width: 720px) {
+      .ct { --nm: 176px; }
+      .ct-row { display: grid; grid-template-columns: var(--nm) minmax(0, 1fr); align-items: center; }
+      .ct-n { flex-direction: column; }
+    }
+    /* The opened plant */
+    .ct-d { position: relative; z-index: 2; display: grid; grid-template-rows: 1fr; padding: var(--app-space-4) 0 var(--app-space-16); }
+    .ct-d .qpa-yr-c { text-align: center; }
+    .ct-fx { display: flex; flex-wrap: wrap; gap: var(--app-space-12) var(--app-space-24); margin-top: var(--app-space-16); }
+    .ct-fx div { font: var(--md-sys-typescale-body-medium); }
+    .ct-fx b { display: block; font: var(--md-sys-typescale-headline-small); }
+    @media (prefers-reduced-motion: reduce) { .cy-sh, .cb .bar, .cb-m { transition: none; } .cy-its, .cy-its .cy-sh { animation: none !important; } .cb.grow .bar { animation: none; } }
 
     /* ===== Planter (item 17): plant catalogue =====
        Phones: M3 Expressive grouped list (2px gaps, 20dp outer / 4dp inner corners), avatar · name · usage.
@@ -3067,7 +3066,7 @@
       </section>
 
       <!-- Historial/Calendari toggle: phones only (item 27). Desktop keeps them as separate rail items, so this row is
-           hidden ≥640px. S3 (2026-12-14): one connected button group "Llista | Calendari"; the Visió general / Millors mesos
+           hidden ≥640px. S3 (2026-12-14): one connected button group "Llista | Calendari"; the Per mes / Per planta
            choice lives inside the Calendari page (#cal-view-group-d), the same control on every screen size. -->
       <div id="hist-cal-toggle-row" class="w-full flex items-center justify-center px-1 sm:hidden" hidden>
         <div id="hist-cal-group" class="std-group gb-connected" role="group" aria-label="Mostra la llista o el calendari">
@@ -3130,11 +3129,15 @@
         </button>
       </section>
 
-      <!-- Calendari: simplified 30-day-month view of planting/harvest history -->
+      <!-- Calendari: Per mes (the year + the month's plants) and Per planta (timeline) -->
       <section id="view-calendar" class="w-full hidden">
         <div class="cal">
           <div class="cal-bar">
             <div class="cal-bar-top">
+              <div id="cal-view-group-d" class="std-group gb-connected cal-view-group cal-view-group-d" role="group" aria-label="Mostra l'any per mes o per planta">
+                <button type="button" id="cvd-months" class="gb gb-toggle cal-view-btn" onclick="calSetViewMode('months')" aria-pressed="true">Per mes</button>
+                <button type="button" id="cvd-plants" class="gb gb-toggle gb-pair cal-view-btn" onclick="calSetViewMode('plants')" aria-pressed="false">Per planta</button>
+              </div>
               <div class="sf" id="cal-search-f">
                 <div class="sf-box">
                   <label class="sf-label" for="calendar-search">Cerca una planta</label>
@@ -3144,16 +3147,6 @@
                   <button type="button" class="sf-clear" id="cal-search-clear" onclick="calClearSearch()" aria-label="Esborrar la cerca" hidden><span class="material-symbols-outlined">close</span></button>
                 </div>
               </div>
-              <!-- Visió general / Millors mesos (item 31). Shown on every screen size since S3 (2026-12-14): next to the
-                   search on tablets and desktop, full width under it on phones. -->
-              <div id="cal-view-group-d" class="std-group gb-connected cal-view-group cal-view-group-d" role="group" aria-label="Mostra la visió general o els millors mesos">
-                <button type="button" id="cvd-heat" class="gb gb-toggle cal-view-btn" onclick="calSetViewMode('heatmap')" aria-pressed="true">
-                  Visió general
-                </button>
-                <button type="button" id="cvd-best" class="gb gb-toggle gb-pair cal-view-btn" onclick="calSetViewMode('best')" aria-pressed="false">
-                  Millors mesos
-                </button>
-              </div>
             </div>
             <div class="cf" id="cal-cats" hidden>
               <div class="cs">
@@ -3162,37 +3155,8 @@
                 <button type="button" class="cs-arr cs-r" tabindex="-1" aria-hidden="true" onclick="csScroll(this, 1)"><span class="material-symbols-outlined">chevron_right</span></button>
               </div>
             </div>
-            <div class="cf" id="cal-plants" hidden>
-              <div class="cs">
-                <button type="button" class="cs-arr cs-l" tabindex="-1" aria-hidden="true" onclick="csScroll(this, -1)"><span class="material-symbols-outlined">chevron_left</span></button>
-                <div class="cs-row" id="cal-plant-row" role="group" aria-label="Selecciona una planta"></div>
-                <button type="button" class="cs-arr cs-r" tabindex="-1" aria-hidden="true" onclick="csScroll(this, 1)"><span class="material-symbols-outlined">chevron_right</span></button>
-              </div>
-            </div>
           </div>
-
-          <div class="ci" id="cal-insight" hidden>
-            <div class="ci-head">
-              <span class="rc-av ci-av" aria-hidden="true"><span id="ci-emoji"></span></span>
-              <div class="ci-name" id="ci-name"></div>
-            </div>
-            <div class="ci-chips">
-              <span class="ci-chip ci-chip-p"><span class="material-symbols-outlined" aria-hidden="true">eco</span><span id="ci-planted"></span></span>
-              <span class="ci-chip ci-chip-h"><span class="material-symbols-outlined" aria-hidden="true">nutrition</span><span id="ci-harvested"></span></span>
-              <span class="sx" id="ci-success"><span id="ci-success-text"></span></span>
-            </div>
-          </div>
-
-          <!-- Wavy separator + legend sit under the plant card (or under the chip rows when there is no card) -->
-          <div class="wavy-divider" id="cal-divider" role="separator" aria-hidden="true"></div>
-          <div class="cal-legend" id="cal-legend">
-            <span class="cal-swatch cal-swatch-n" aria-hidden="true"></span><span>Res</span>
-            <span class="cal-legend-txt">Plantat</span><span class="cal-scale cal-scale-p" aria-hidden="true"><span class="cal-swatch" style="--s:22%"></span><span class="cal-swatch" style="--s:45%"></span><span class="cal-swatch" style="--s:70%"></span><span class="cal-swatch" style="--s:100%"></span></span>
-            <span class="cal-legend-txt">Collit</span><span class="cal-scale cal-scale-h" aria-hidden="true"><span class="cal-swatch" style="--s:22%"></span><span class="cal-swatch" style="--s:45%"></span><span class="cal-swatch" style="--s:70%"></span><span class="cal-swatch" style="--s:100%"></span></span>
-          </div>
-
-          <div id="cal-empty" hidden></div>
-          <div id="calendar-grid-w" hidden><div id="calendar-grid" class="cal-grid"></div></div>
+          <div id="cal-body"></div>
         </div>
       </section>
 
@@ -3330,15 +3294,6 @@
       <div class="drp-body" id="drp-body" onclick="drpTap(event)"></div>
     </div>
   </div>
-  <!-- Floating toolbar (Calendari › Millors mesos): Planter / Llavors. Phones: bottom centre above the nav bar; larger screens: bottom right -->
-  <div id="cal-ftb" class="cal-ftb" role="radiogroup" aria-label="Mostra Planter o Llavors" inert>
-    <span class="ftb-ind" aria-hidden="true"></span>
-    <button type="button" id="csrc-planter" class="ftb-b" role="radio" aria-checked="true" tabindex="0" onclick="calSetSrc('planter')" onkeydown="calFtbKey(event)">
-      <span class="material-symbols-outlined ftb-ic" aria-hidden="true">potted_plant</span><span class="ftb-l">Planter</span></button>
-    <button type="button" id="csrc-llavors" class="ftb-b" role="radio" aria-checked="false" tabindex="-1" onclick="calSetSrc('llavors')" onkeydown="calFtbKey(event)">
-      <span class="material-symbols-outlined ftb-ic" aria-hidden="true">grain</span><span class="ftb-l">Llavors</span></button>
-  </div>
-
   <!-- Plant editor: full-screen dialog on phones (<840px), detached modal side sheet on larger screens -->
   <div id="plant-modal" inert>
     <div class="pm-catch" id="pm-catch"></div>
@@ -3406,24 +3361,6 @@
       </div>
       <footer class="hn-foot">
         <button type="button" onclick="closeHistoryNotesModal()" class="pm-btn pm-btn-tonal hn-close" id="hn-close">Tancar</button>
-      </footer>
-    </section>
-  </div>
-
-  <!-- Calendari month dialog: M3 basic dialog (same chrome as the Historial notes dialog), title = month name only -->
-  <div id="calendar-month-modal" class="hn" inert>
-    <div class="hn-scrim" id="cm-scrim"></div>
-    <section class="hn-dlg" id="cm-dlg" role="dialog" aria-modal="true" aria-labelledby="cm-title" tabindex="-1">
-      <header class="hn-head">
-        <div class="hn-titles">
-          <h3 class="hn-title" id="cm-title"></h3>
-        </div>
-      </header>
-      <div class="hn-body" id="cm-body">
-        <!-- Injected by JS -->
-      </div>
-      <footer class="hn-foot">
-        <button type="button" onclick="closeCalendarMonth()" class="pm-btn pm-btn-tonal hn-close" id="cm-close">Tancar</button>
       </footer>
     </section>
   </div>
@@ -3579,7 +3516,7 @@
       initStdGroup(document.getElementById('planol-controls'));
       initStdGroup(document.getElementById('planol-controls-2'));
       initStdGroup(document.getElementById('hist-cal-group'));
-      // Desktop Visió general / Millors mesos toggle (item 31) already markup-matches a .std-group of .gb
+      // Desktop Per mes / Per planta toggle (item 31) already markup-matches a .std-group of .gb
       // buttons but was never wired up to the shared press system — item 33 follow-up.
       initStdGroup(document.getElementById('cal-view-group-d'));
     });
@@ -3638,13 +3575,17 @@
       qpaAnim = el.animate(keyframes, options);
       qpaAnim.onfinish = qpaFinish;
     }
+    function qpaFabAria(open) {
+      const menu = !open && currentView !== 'calendar';
+      qpaFabs().forEach(b => { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-controls', menu ? 'fab-menu' : open ? qpaEl().id : 'qpa-overlay'); b.setAttribute('aria-haspopup', menu ? 'menu' : 'false'); });
+    }
     function qpaSetState(open) {
-      qpaFabs().forEach(b => { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-controls', open ? qpaEl().id : 'fab-menu'); b.setAttribute('aria-haspopup', open ? 'false' : 'menu'); });
+      qpaFabAria(open);
       const page = qpaPage(); if (page) page.inert = open;
       const el = qpaEl(); el.inert = !open;
     }
     // The FAB: × closes the open layer; otherwise it opens / closes the FAB menu (item 43)
-    function qpaToggle() { qpaOpen ? qpaClose({ focus: true }) : fabMenuToggle(); }
+    function qpaToggle() { qpaOpen ? qpaClose({ focus: true }) : currentView === 'calendar' ? qpaOpenLayer('qpa') : fabMenuToggle(); }
     function qpaOpenLayer(which) {
       if (qpaOpen) return;
       if (qpaAnim) qpaFinish(); // a closing ripple of the other layer ends now
@@ -4410,10 +4351,7 @@
     const plAnimate = () => { plCatsPaint(); fxFilter(document.getElementById('pl-results'), new Set(plFilteredPlants().map(p => p.name)), renderPlanter); };
     function catChipToggle(which, id) {
       const s = which === 'hist' ? histCats : which === 'pl' ? plCats : which === 'cha' ? chaCats : calCats;
-      // Calendari's category row is single-select (item 26c): picking a category is step one of a drill-down
-      // into one plant, so only one can be active — tapping the active one again clears it.
-      if (which === 'cal') { const was = s.has(id); s.clear(); if (!was) s.add(id); document.getElementById('calendar-search').value = ''; } // a new category starts from an empty search
-      else if (s.has(id)) s.delete(id); else s.add(id);
+      if (s.has(id)) s.delete(id); else s.add(id);
       if (which === 'hist') histAnimate(); else if (which === 'pl') plAnimate(); else if (which === 'cha') chaRender(); else calAnimate();
     }
     function histCatsPaint() { catChipsPaint('hf-cats', 'hf-cat-row', catAvail((appData.history || []).map(h => catOf(h.plantName))), histCats, 'hist'); }
@@ -4545,7 +4483,7 @@
     const VIEW_SWAP_MS = 200;
     let viewSwapTimer = null;
     function switchView(view, opts) {
-      if (view !== 'grid') { qpaClose(); fabMenuClose(false); }
+      if (view !== 'grid' || currentView !== 'grid') { qpaClose(); fabMenuClose(false); }
       clearTimeout(viewSwapTimer); viewSwapTimer = null;
       document.querySelectorAll('.vs-leaving').forEach(el => el.classList.remove('vs-leaving'));
       if (view !== 'grid' && typeof setPathEditMode === 'function') setPathEditMode(false);
@@ -4561,7 +4499,6 @@
       }
       const viewChanged = view !== currentView;
       currentView = view;
-      if (typeof calSyncSrcToggle === 'function') calSyncSrcToggle(); // floating Planter / Llavors toolbar only lives on Calendari › Millors mesos
       if (view !== 'history') document.getElementById('hf-clear-bar-w').hidden = true;
       const VIEWS = { grid: 'view-grid', summary: 'view-summary', history: 'view-history', calendar: 'view-calendar', plants: 'view-plants' };
       const oldSec = Object.values(VIEWS).map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
@@ -4595,12 +4532,14 @@
       }
 
       // Contextual rail FABs: "Què plantar ara" on Plànol, CSV export on Historial, "Afegir planta" on Planter
-      [['rail-fab-planol', 'grid'], ['rail-fab-export', 'history'], ['rail-fab-plant', 'plants']].forEach(([id, v]) => {
+      [['rail-fab-planol', view === 'calendar' ? 'calendar' : 'grid'], ['rail-fab-export', 'history'], ['rail-fab-plant', 'plants']].forEach(([id, v]) => {
         const b = document.getElementById(id); if (!b) return;
         b.classList.toggle('hidden', view !== v); b.classList.toggle('flex', view === v);
       });
       const qpaMob = document.getElementById('qpa-fab-mobile');
-      if (qpaMob) { qpaMob.classList.toggle('hidden', view !== 'grid'); qpaMob.classList.toggle('flex', view === 'grid'); }
+      const qpaOn = view === 'grid' || view === 'calendar', qpaTxt = view === 'calendar' ? 'Què plantar ara' : 'Collir i recomanacions'; // Calendari: straight to Què plantar ara
+      if (qpaMob) { qpaMob.classList.toggle('hidden', !qpaOn); qpaMob.classList.toggle('flex', qpaOn); }
+      if (qpaOn) { qpaFabs().forEach(b => { b.title = qpaTxt; b.setAttribute('aria-label', qpaTxt); }); document.querySelector('#rail-fab-planol .qpa-l-a').textContent = qpaTxt; qpaFabAria(false); }
 
       const renderNew = () => {
         if (viewChanged && view === 'plants') document.getElementById('pl-results').replaceChildren(); // rebuilt below; pageToTop would lay out the old list for nothing
@@ -4613,11 +4552,8 @@
           plPrevKeys = new Set();
           renderPlanter();
         } else if (view === 'calendar') {
-          calViewMode = 'heatmap'; // always reopens on Visió general (item 31)
-          calSrc = 'planter';
-          calSyncViewToggle();
-          calSyncSrcToggle();
-          calRender();
+          calViewMode = 'months'; calM = new Date().getMonth(); calOpenK = null; calFromMonth = false; // always reopens on this month
+          calRender(true);
         }
       };
       if (!deferSwap) { renderNew(); return; }
@@ -4639,7 +4575,6 @@
       for (let el = sec; el && el !== document.documentElement; el = el.parentElement) if (el.scrollTop) el.scrollTop = 0;
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-      if (typeof calFtbLastY !== 'undefined') calFtbLastY = 0;
     }
 
     // Plànol scrollbars (mouse/trackpad only, see .gsb): drag the thumb, or click the track to go there
@@ -5610,7 +5545,7 @@
       sc.addEventListener('click', e => {
         if (moved) { moved = false; return; }
         const y = e.clientY - sc.getBoundingClientRect().top;
-        if (y < 33) go(atIdx() - 1); else if (y > 87) go(atIdx() + 1); else startType();
+        const n = Math.round((y - sc.clientHeight / 2) / SFD_H); if (n) go(atIdx() + n); else startType();
       });
       // Touch: a flick rests on the stop value by itself (scroll-snap-stop); a long drag past it comes back to it on release
       // (checked on scroll too: the last movement can arrive after the finger has lifted)
@@ -5660,7 +5595,7 @@
         else if (e.key === 'Enter') { e.preventDefault(); startType(); }
         else if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); startType(e.key); }
       });
-      return { set, commit: () => endType(true) };
+      return { set, to: v => go(vals.indexOf(v)), commit: () => endType(true) };
     }
 
     // ===== Harvest inside the card (H2, reworked in item 43): Collir → orange surface ripples out from the button over the
@@ -7367,613 +7302,274 @@
     })();
 
 
-    // ===== Calendari: simplified 30-day-month view of history (planted / harvested) =====
-    // Every month is normalized to 30 days, bucketed into 10 three-day tiles per band. Intensity per bucket is the
-    // sum of quantities, weighted by how recent the year is (this/last year = 1, fading to a 0.1 floor at 6+ years
-    // back), then scaled to the peak bucket within the *current filter* (so a single modest plant still shows
-    // contrast once searched for). Filter changes only morph existing tiles' colours (CSS transition); switching
-    // into the tab rebuilds the cards and replays the Resum-style staggered rise-in.
+    // ===== Calendari: Per mes (the year + the month's plants) and Per planta (timeline) =====
+    // History only (what is growing now lives in Resum and Collita d'avui). calData(): one entry per plant (seeds apart from bought plants), with
+    //   ins = plantings { m, day, succ, qty, first, last (days to the first and last harvest) } · outs = harvests { m, day }
     const MONTHS_FULL = ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'];
-    let calBuilt = false, calTileEls = null;
-    // Millors mesos (item 31): which view is active, and that view's own card-body elements (parallel to calTileEls).
-    let calViewMode = 'heatmap', calBestCardEls = null;
-    // Millors mesos can show unit plantings ('planter', default) or llavors; Visió general and the month dialog never include llavors
-    let calSrc = 'planter';
-    const calIsLl = () => calViewMode === 'best' && calSrc === 'llavors';
-    const calBase = () => calIsLl() ? (appData.history || []).filter(isLl) : histUnits();
-
-    function calWeight(year) {
-      const yb = new Date().getFullYear() - year;
-      if (yb <= 1) return 1;
-      if (yb === 2) return 0.7;
-      if (yb === 3) return 0.5;
-      if (yb === 4) return 0.35;
-      if (yb === 5) return 0.25;
-      return 0.1; // floor: old history never fully disappears
-    }
-    function calDateBucket(iso) {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-      if (!m) return null;
-      const day = Math.min(30, Math.max(1, +m[3])); // normalized 30-day month
-      return { year: +m[1], month: +m[2] - 1, bucket: Math.min(9, Math.floor((day - 1) / 3)) };
-    }
-    function calCatsPaint() { catChipsPaint('cal-cats', 'cal-cat-row', catAvail(calBase().map(h => catOf(h.plantName))), calCats, 'cal'); }
-    function calFilteredHistory() {
-      const q = normTxt(document.getElementById('calendar-search').value);
-      return calBase().filter(it => normTxt(it.plantName).includes(q) && catPass(calCats, catOf(it.plantName)));
-    }
-    function calClearSearch() {
-      const i = document.getElementById('calendar-search');
-      i.value = ''; calAnimate(); i.focus();
-    }
-    function calClearFilters() {
-      calLayout(() => {
-        document.getElementById('calendar-search').value = '';
-        calCats.clear();
-        calRender();
-      });
-    }
-    function calSync() {
-      document.getElementById('cal-search-clear').hidden = !document.getElementById('calendar-search').value;
-    }
-
-    // ===== Plant drill-down + insight card (item 26c, refined 26e) =====
-    // With exactly one category chip active, a second chip row lists only the plants in it that actually have
-    // history (Calendari aggregates history — a catalogue plant with nothing planted/harvested yet has nothing to
-    // show here, so it's left out rather than offered as a dead end). Picking one (or typing a name that resolves
-    // uniquely) is "selecting a plant": the grid filters to it as usual, and an insight card appears above the
-    // grid with its planted/harvested month ranges and its best-success planting window.
-    const calNamesWithHistory = () => new Set(calBase().map(h => nmTrim(h.plantName)));
-    function calPlantsAvail() {
-      if (calCats.size !== 1) return [];
-      const catId = [...calCats][0], withHistory = calNamesWithHistory();
-      return (appData.plants || [])
-        .filter(p => withHistory.has(p.name) && (catId === 'none' ? !catOfPlant(p) : catOfPlant(p) === catId))
-        .map(p => p.name)
-        .sort((a, b) => a.localeCompare(b, 'ca'));
-    }
-    // Resolves the current search text to a single plant that has history (passing the active category filter),
-    // whether that text is a unique substring match or an exact name picked out among several substring matches.
-    function calActivePlant() {
-      const q = normTxt(document.getElementById('calendar-search').value);
-      if (!q) return null;
-      const withHistory = calNamesWithHistory();
-      const cands = (appData.plants || []).filter(p => withHistory.has(p.name) && normTxt(p.name).includes(q) && catPass(calCats, catOfPlant(p)));
-      if (cands.length === 1) return cands[0];
-      const exact = cands.filter(p => normTxt(p.name) === q);
-      return exact.length === 1 ? exact[0] : null;
-    }
-    // Picking a chip sets the search text (reusing the existing filter) but deliberately leaves focus on the chip
-    // itself — moving focus into the search field would yank the cursor away from what the user just tapped.
-    function calPlantToggle(name) {
-      const input = document.getElementById('calendar-search');
-      const wasActive = (calActivePlant() || {}).name === name;
-      input.value = wasActive ? '' : name;
-      calAnimate();
-    }
-    function calPlantsPaint() {
-      const sec = document.getElementById('cal-plants'), row = document.getElementById('cal-plant-row');
-      const avail = calPlantsAvail();
-      sec.hidden = !avail.length;
-      if (!avail.length) { row.innerHTML = ''; row.dataset.sig = ''; return; }
-      const sig = avail.join('|');
-      if (row.dataset.sig !== sig) {
-        const had = row.contains(document.activeElement) ? document.activeElement.dataset.plant : null, left = row.scrollLeft;
-        row.innerHTML = '';
-        avail.forEach(name => {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'fc fc-plant'; b.dataset.plant = name; b.setAttribute('aria-pressed', 'false');
-          b.innerHTML = `<span class="fc-emoji" aria-hidden="true">${catEmoji(name)}</span>${escHtml(name)}`;
-          b.onclick = () => calPlantToggle(name);
-          row.appendChild(b);
-        });
-        row.dataset.sig = sig; row.scrollLeft = left;
-        if (had) { const b = row.querySelector(`[data-plant="${CSS.escape(had)}"]`); if (b) b.focus({ preventScroll: true }); }
-      }
-      const activeName = (calActivePlant() || {}).name || '';
-      row.querySelectorAll('.fc-plant').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plant === activeName)));
-      csUpdate(row.closest('.cs'));
-    }
-    // Distinct months (0–11) a set of entries touch, folded into contiguous ranges ("Març–Maig i Setembre").
-    function calRangeLabel(monthSet) {
-      if (!monthSet.size) return '';
-      const months = [...monthSet].sort((a, b) => a - b);
-      const runs = []; let start = months[0], prev = months[0];
-      for (let i = 1; i <= months.length; i++) {
-        const m = months[i];
-        if (m === prev + 1) { prev = m; continue; }
-        runs.push([start, prev]);
-        if (i < months.length) { start = m; prev = m; }
-      }
-      return runs.map(([a, b]) => a === b ? MONTHS_FULL[a] : `${MONTHS_FULL[a]}–${MONTHS_FULL[b]}`).join(' i ');
-    }
-    // Best contiguous run of planting months by average success rate (harvestQty/plantQty, all years pooled).
-    // Scans every sub-range of each unbroken run of data-bearing months and keeps the highest average, breaking
-    // ties toward the longer (then earlier) range — with only one month of data, that single month wins outright.
-    function calBestWindow(monthAvgs) {
-      let best = null, i = 0;
-      while (i < 12) {
-        if (monthAvgs[i] === null) { i++; continue; }
-        let j = i; while (j < 12 && monthAvgs[j] !== null) j++;
-        for (let a = i; a < j; a++) {
-          for (let b = a; b < j; b++) {
-            const vals = monthAvgs.slice(a, b + 1), avg = vals.reduce((s, v) => s + v, 0) / vals.length, len = b - a + 1;
-            if (!best || avg > best.avg + 0.001 || (Math.abs(avg - best.avg) < 0.001 && len > best.len)) best = { start: a, end: b, avg, len };
-          }
-        }
-        i = j;
-      }
-      return best;
-    }
-    function calInsightRender() {
-      const box = document.getElementById('cal-insight');
-      // Heatmap-only (item 31): Millors mesos already shows each plant's best-month figures on the cards
-      // themselves, so the drill-down card would be redundant there.
-      if (calViewMode === 'best') { box.hidden = true; return; }
-      const plant = calActivePlant();
-      if (!plant) { box.hidden = true; return; }
-      const hist = histUnits().filter(it => it.plantName === plant.name);
-      const plantedSet = new Set(), harvestedSet = new Set(), succByMonth = Array.from({ length: 12 }, () => []);
-      hist.forEach(it => {
-        const pb = calDateBucket(it.plantDate);
-        if (pb) {
-          plantedSet.add(pb.month);
-          const p = parseFloat(it.plantQty) || 0, h = parseFloat(it.harvestQty) || 0;
-          if (p > 0) succByMonth[pb.month].push(Math.round((h / p) * 100));
-        }
-        hvEvents(it).forEach(ev => { const hb = calDateBucket(ev.date); if (hb) harvestedSet.add(hb.month); });
-      });
-      const monthAvgs = succByMonth.map(a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
-      const best = calBestWindow(monthAvgs);
-      document.getElementById('ci-emoji').textContent = plant.emoji || catEmoji(plant.name);
-      document.getElementById('ci-name').textContent = plant.name;
-      document.getElementById('ci-planted').textContent = `Plantat ${calRangeLabel(plantedSet) || 'sense dades'}`;
-      document.getElementById('ci-harvested').textContent = `Collit ${calRangeLabel(harvestedSet) || 'sense dades'}`;
-      // Success chip reuses the exact .sx component (and the same colour-band thresholds as successChip()),
-      // just with a longer label than that helper hardcodes, so it's built inline here instead of calling it.
-      const sxEl = document.getElementById('ci-success'), textEl = document.getElementById('ci-success-text');
-      sxEl.classList.remove('sx-hi', 'sx-mid', 'sx-lo', 'sx-none');
-      if (best) {
-        const pct = Math.round(best.avg);
-        const range = best.start === best.end ? MONTHS_FULL[best.start] : `${MONTHS_FULL[best.start]}–${MONTHS_FULL[best.end]}`;
-        sxEl.classList.add(pct >= 80 ? 'sx-hi' : pct >= 50 ? 'sx-mid' : 'sx-lo');
-        textEl.textContent = `${pct}% d'èxit · ${range}`;
-      } else {
-        sxEl.classList.add('sx-none');
-        textEl.textContent = 'Poques dades encara';
-      }
-      const wasHidden = box.hidden;
-      box.hidden = false;
-      if (wasHidden) { box.classList.remove('enter-rise'); void box.offsetWidth; box.classList.add('enter-rise'); }
-    }
-
-    function calComputeIntensities() {
-      const planted = Array.from({ length: 12 }, () => Array(10).fill(0));
-      const harvested = Array.from({ length: 12 }, () => Array(10).fill(0));
-      calFilteredHistory().forEach(it => {
+    let calViewMode = 'months', calM = new Date().getMonth(), calOpenK = null, calFromMonth = false;
+    const calIso = iso => { const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return d ? { y: +d[1], m: +d[2] - 1, day: +d[3], t: Date.UTC(+d[1], +d[2] - 1, +d[3]) } : null; };
+    const calAvg = a => { const v = a.filter(x => x !== null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+    const calMid = a => { const v = a.slice().sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
+    const calAt = (m, day) => (m + (Math.min(day, 30.4) - 1) / 30.4) / 12; // a day's place in the year, 0–1
+    const calCap = d => (d === 1 || d === 11 ? "a l'" : 'al ') + d;          // "(cap) al 12", "(cap) a l'11"
+    function calData() {
+      const by = new Map();
+      const get = (name, seed) => {
+        const k = (seed ? 'L|' : 'U|') + nmTrim(name);
+        if (!by.has(k)) by.set(k, { k, name, seed, emoji: catEmoji(name), ins: [], outs: [] });
+        return by.get(k);
+      };
+      (appData.history || []).forEach(it => {
+        if (!it.plantName) return;
+        const seed = isLl(it), e = get(it.plantName, seed), p = calIso(it.plantDate);
         const pq = parseFloat(it.plantQty) || 0, hq = parseFloat(it.harvestQty) || 0;
-        const pb = calDateBucket(it.plantDate);
-        if (pb && pq > 0) planted[pb.month][pb.bucket] += pq * calWeight(pb.year);
-        hvEvents(it).forEach(ev => { // item 43: every harvest in its own month
-          const hb = calDateBucket(ev.date);
-          if (hb && ev.qty > 0) harvested[hb.month][hb.bucket] += ev.qty * calWeight(hb.year);
-        });
+        const picked = seed || hq > 0 || hvPicks(it).length > 0; // a lost planting has a closing date, but nothing was picked
+        const evs = picked ? hvEvents(it).map(h => calIso(h.date)).filter(Boolean).sort((a, b) => a.t - b.t) : [];
+        evs.forEach(h => e.outs.push({ m: h.m, day: h.day }));
+        if (!p) return;
+        const gap = h => h && h.t >= p.t ? (h.t - p.t) / 864e5 : null;
+        e.ins.push({ m: p.m, day: p.day, qty: pq || null, succ: !seed && pq > 0 ? Math.min(100, hq / pq * 100) : null, first: gap(evs[0]), last: gap(evs[evs.length - 1]) });
       });
-      let peak = 0;
-      planted.forEach(row => row.forEach(v => { if (v > peak) peak = v; }));
-      harvested.forEach(row => row.forEach(v => { if (v > peak) peak = v; }));
-      return { planted, harvested, peak };
+      return [...by.values()].filter(e => e.ins.length || e.outs.length);
     }
-    // Empty = its own tonal step (surface-container-high); any activity starts at 22% so "a little" never looks like "nothing"
-    const calStep = (role, t) => t <= 0 ? 'rgb(var(--md-sys-color-surface-container-high))'
-      : `color-mix(in srgb, rgb(var(--md-sys-color-${role})) ${Math.round(22 + 78 * Math.min(1, t))}%, rgb(var(--md-sys-color-surface-container-low)))`;
-    const calPlantedColor = t => calStep('primary', t);
-    const calHarvestColor = t => calStep('harvest', t);
-
-    function calBuildStructure() {
-      const grid = document.getElementById('calendar-grid');
-      grid.innerHTML = '';
-      calTileEls = [];
-      MONTHS_FULL.forEach((name, mi) => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'cal-card enter-rise';
-        card.style.setProperty('--i', Math.min(mi, 11));
-        card.setAttribute('aria-label', `Veure detall de ${name}`);
-        card.onclick = () => openCalendarMonth(mi, card);
-        const label = document.createElement('div'); label.className = 'cal-label'; label.textContent = name;
-        const pRow = document.createElement('div'); pRow.className = 'cal-band';
-        const hRow = document.createElement('div'); hRow.className = 'cal-band cal-band-h';
-        const pTiles = [], hTiles = [];
-        for (let d = 0; d < 10; d++) {
-          const pt = document.createElement('div'); pt.className = 'cal-tile'; pRow.appendChild(pt); pTiles.push(pt);
-          const ht = document.createElement('div'); ht.className = 'cal-tile'; hRow.appendChild(ht); hTiles.push(ht);
-        }
-        card.append(label, pRow, hRow);
-        grid.appendChild(card);
-        calTileEls.push({ planted: pTiles, harvested: hTiles });
-      });
-      calBuilt = true;
+    const calKind = e => { let h = 0; for (const c of e.name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 8; }; // a plant keeps its shape everywhere
+    function calMonthIn(data, m) {
+      return data.map(e => {
+        const past = e.ins.filter(x => x.m === m);
+        return past.length ? { e, succ: calAvg(past.map(x => x.succ)), day: calMid(past.map(x => x.day)) } : null;
+      }).filter(Boolean).sort((a, b) => (b.succ ?? -1) - (a.succ ?? -1) || a.e.name.localeCompare(b.e.name, 'ca'));
     }
-    function calUpdateColors() {
-      if (!calTileEls) return;
-      const { planted, harvested, peak } = calComputeIntensities();
-      for (let mi = 0; mi < 12; mi++) {
-        const pPeakVal = Math.max(...planted[mi]), hPeakVal = Math.max(...harvested[mi]);
-        for (let d = 0; d < 10; d++) {
-          const pEl = calTileEls[mi].planted[d], hEl = calTileEls[mi].harvested[d];
-          pEl.style.background = calPlantedColor(peak > 0 ? planted[mi][d] / peak : 0);
-          hEl.style.background = calHarvestColor(peak > 0 ? harvested[mi][d] / peak : 0);
-          // The single busiest bucket per band gets the capsule shape (ties, if any, all get it).
-          pEl.classList.toggle('cal-peak', pPeakVal > 0 && planted[mi][d] === pPeakVal);
-          hEl.classList.toggle('cal-peak', hPeakVal > 0 && harvested[mi][d] === hPeakVal);
-        }
-      }
+    function calMonthOut(data, m) {
+      return data.map(e => {
+        const past = e.outs.filter(x => x.m === m);
+        return past.length ? { e, day: calMid(past.map(x => x.day)) } : null;
+      }).filter(Boolean).sort((a, b) => a.day - b.day || a.e.name.localeCompare(b.e.name, 'ca'));
     }
 
-    // ===== Millors mesos (item 31): per-plant best planting month(s) instead of the heatmap =====
-    // For each plant, every month it's ever been planted in gets a score = (3-yr avg plantQty for plantings made
-    // that month) × (all-time success rate — avg harvestQty/plantQty — for plantings made that month), reusing the
-    // exact two figures the month dialog already computes (calMonthRows). The plant's "best" month(s) are whichever
-    // month(s) reach its own highest score; an exact tie shows the plant in every tied month. Duration is the avg
-    // weeks from plantDate to harvestDate, computed only from that specific month's plantings (growing time can
-    // vary by season), rounded to whole weeks. A month with no plant reaching a valid score (needs both figures)
-    // just doesn't list that plant — it's never forced into a month it has no real data for.
-    // Llavors: every plant sown in a month (no scoring, nothing to weigh without quantities), with the average weeks from sowing to harvest
-    function calBestMonthsComputeLl() {
-      const byNameMonth = {};
-      calFilteredHistory().forEach(it => {
-        const b = calDateBucket(it.plantDate);
-        if (!b) return;
-        const arr = (byNameMonth[it.plantName] = byNameMonth[it.plantName] || Array.from({ length: 12 }, () => []));
-        arr[b.month].push(it);
+    // ----- Per mes -----
+    function calMonthsRender(data, fresh) {
+      const nowM = new Date().getMonth(), ins = [], outs = [], box = document.getElementById('cal-body');
+      for (let m = 0; m < 12; m++) { ins.push(calMonthIn(data, m)); outs.push(calMonthOut(data, m)); }
+      const name = m => `${MONTHS_FULL[m]}: ${ins[m].length} per plantar, ${outs[m].length} per collir`;
+      // A bar is as long as its number of plants; both directions share one scale and always fit the same height
+      const up = Math.max(1, ...ins.map(l => l.length)), dn = Math.max(1, ...outs.map(l => l.length)), step = Math.min(calIsWide() ? 48 : 28, 212 / Math.max(1, up + dn - 2));
+      // The fullest months of each direction carry their number in a flower
+      const bar = (l, c, top) => `<span class="${c}${l.length ? '' : ' nul'}"><span class="bar" style="--n:${Math.max(0, l.length - 1)}">${l.length > 1 && l.length === top ? `<i>${l.length}</i>` : l.length || ''}</span></span>`;
+      calWide = calIsWide();
+      box.innerHTML = `<div class="cy" style="--st:${step.toFixed(2)}px;--up:${up - 1};--dn:${dn - 1}"><section class="cy-year${fresh ? ' enter-rise' : ''}" style="--i:0" aria-label="L'any mes a mes">
+          <div class="cy-nm"><button type="button" onclick="calStep(-1)" aria-label="Mes anterior"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+            <h3 aria-live="polite"></h3><button type="button" onclick="calStep(1)" aria-label="Mes següent"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button></div>
+          ${calWide ? '<span class="cy-bg p" aria-hidden="true"></span><span class="cy-bg h" aria-hidden="true"></span><div class="cy-sf sfd-row"></div>' : ''}
+          <p class="cb-k p"><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</p>
+          <div class="cb${fresh ? ' grow' : ''}" role="group" aria-label="Tria un mes" style="--fl:${qpaShape(2)}">${MONTHS_FULL.map((n, m) => `<button type="button" class="cb-m${m === nowM ? ' now' : ''}" data-m="${m}" style="--i:${m}" aria-label="${name(m)}"${m === nowM ? ' aria-current="date"' : ''}>${bar(ins[m], 'p', up)}<b>${n.slice(0, 3)}</b>${bar(outs[m], 'h', dn)}</button>`).join('')}</div>
+          <p class="cb-k h"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</p></section><div class="cy-lists"></div></div>`;
+      box.querySelectorAll('.cy-year [data-m]').forEach(b => { b.onclick = () => calPick(+b.dataset.m); });
+      calMonthLists = { data, ins, outs };
+      calPick(calM, true);
+      calField = calGoal = null;
+      if (calWide) { calMonthField(box.querySelector('.cy-sf')); }
+    }
+    // Wide screens: the month is a scroll field in its own card, and the lists share one shape with their bars
+    let calWide = false, calField = null, calGoal = null, calWait = 0;
+    const calIsWide = () => document.getElementById('cal-body').clientWidth >= 820;
+    // Wide screens keep each list on one row: a full month gets smaller plants, and past that the row scrolls sideways
+    const CAL_IT_W = 100, CAL_IT_MIN = 84; // width of a plant: usual, smallest
+    function calFitRows() { document.querySelectorAll('#cal-body .cy-cs').forEach(calFitRow); }
+    function calFitRow(cs) {
+      const row = cs.querySelector('.cs-row'), n = row.children.length, W = row.clientWidth; if (!W) return;
+      let w = Math.min(CAL_IT_W, W / n); const over = w < CAL_IT_MIN;
+      if (over) w = W / (Math.max(1, Math.floor(W / CAL_IT_MIN - 0.5)) + 0.5); // half a plant shows that there is more
+      row.classList.toggle('over', over);
+      row.style.setProperty('--iw', w.toFixed(2) + 'px'); row.style.setProperty('--iz', (0.82 * Math.min(1, w / CAL_IT_W)).toFixed(3));
+      calRowEdges(cs);
+    }
+    // A plant that reaches the edge shrinks into the room it has left, so its shape is never cut (as in Propera collita)
+    function calRowEdges(cs) {
+      const row = cs.querySelector('.cs-row'), W = row.clientWidth, x0 = row.scrollLeft, over = row.classList.contains('over'), iz = parseFloat(row.style.getPropertyValue('--iz'));
+      [...row.children].forEach((b, i) => {
+        const w = b.offsetWidth, l = i * w - x0, a = Math.max(0, l), z = Math.min(W, l + w), f = Math.max(0, Math.min(1, (z - a) / w)), whole = !over || f > 0.995;
+        const [sh, tx] = b.children;
+        sh.style.transform = whole ? '' : `translateX(${((a + z) / 2 - l - w / 2).toFixed(1)}px) scale(${Math.max(0.01, Math.min(1, (z - a - 2) / (parseFloat(sh.style.getPropertyValue('--s')) * iz))).toFixed(3)})`;
+        sh.style.opacity = whole ? '' : Math.min(1, f * 3).toFixed(2);
+        tx.style.opacity = whole ? '' : Math.max(0, (f - 0.7) / 0.3).toFixed(2);
       });
-      const monthLists = Array.from({ length: 12 }, () => []);
-      Object.entries(byNameMonth).forEach(([name, months]) => {
-        months.forEach((entries, mi) => {
-          if (!entries.length) return;
-          const durs = entries.filter(it => it.plantDate && it.harvestDate).map(it => (new Date(it.harvestDate) - new Date(it.plantDate)) / (7 * 86400000)).filter(v => v >= 0);
-          monthLists[mi].push({ name, emoji: catEmoji(name), duration: durs.length ? Math.round(durs.reduce((a, c) => a + c, 0) / durs.length) : null });
-        });
-      });
-      monthLists.forEach(list => list.sort((a, b) => a.name.localeCompare(b.name, 'ca')));
-      return monthLists;
+      csUpdate(cs);
     }
-    function calBestMonthsCompute() {
-      if (calIsLl()) return calBestMonthsComputeLl();
-      const curYear = new Date().getFullYear();
-      const byNameMonth = {};
-      calFilteredHistory().forEach(it => {
-        const b = calDateBucket(it.plantDate);
-        if (!b) return;
-        const arr = (byNameMonth[it.plantName] = byNameMonth[it.plantName] || Array.from({ length: 12 }, () => []));
-        arr[b.month].push({ it, year: b.year });
-      });
-      const monthLists = Array.from({ length: 12 }, () => []);
-      Object.entries(byNameMonth).forEach(([name, months]) => {
-        const perMonth = months.map(entries => {
-          if (!entries.length) return null;
-          const recent = entries.filter(e => e.year >= curYear - 2);
-          const avgQty = recent.length ? recent.reduce((s, e) => s + (parseFloat(e.it.plantQty) || 0), 0) / recent.length : null;
-          const succVals = entries.map(e => {
-            const p = parseFloat(e.it.plantQty) || 0, h = parseFloat(e.it.harvestQty) || 0;
-            return p > 0 ? h / p : null;
-          }).filter(v => v !== null);
-          const succ = succVals.length ? succVals.reduce((a, c) => a + c, 0) / succVals.length : null;
-          if (avgQty === null || succ === null) return null;
-          const durs = entries.filter(e => e.it.plantDate && e.it.harvestDate).map(e => (new Date(e.it.harvestDate) - new Date(e.it.plantDate)) / (7 * 86400000)).filter(v => v >= 0);
-          const duration = durs.length ? Math.round(durs.reduce((a, c) => a + c, 0) / durs.length) : null;
-          return { score: avgQty * succ, duration };
-        });
-        let maxScore = -Infinity;
-        perMonth.forEach(v => { if (v && v.score > maxScore) maxScore = v.score; });
-        if (maxScore === -Infinity) return; // this plant has no month with both figures computable
-        const emoji = catEmoji(name);
-        perMonth.forEach((v, mi) => {
-          if (v && Math.abs(v.score - maxScore) <= 1e-6 * Math.max(Math.abs(maxScore), 1)) monthLists[mi].push({ name, emoji, score: v.score, duration: v.duration });
-        });
-      });
-      monthLists.forEach(list => list.sort((a, b) => b.score - a.score));
-      return monthLists;
+    new ResizeObserver(() => { // window, menu or view changes
+      const box = document.getElementById('cal-body');
+      if (!box.clientWidth || !box.querySelector('.cy')) return;
+      if (calIsWide() !== calWide) calMonthsRender(calMonthLists.data, false); else if (calWide) calFitRows();
+    }).observe(document.getElementById('cal-body'));
+    function calMonthField(host) {
+      calField = scrollField(host, 'cal-month');
+      // The lists follow once the field rests on a month; while it travels to a bar that was tapped, the months it passes don't count
+      calField.set({ values: MONTHS_FULL, value: MONTHS_FULL[calM], label: 'Mes', desc: '', fixed: true, onChange: v => {
+        const m = MONTHS_FULL.indexOf(v);
+        if (calGoal !== null) { if (m === calGoal) calGoal = null; return; }
+        clearTimeout(calWait); calWait = setTimeout(() => { if (calField) calPick(m, false, true); }, 90);
+      } });
+      ['pointerdown', 'wheel', 'keydown'].forEach(t => host.addEventListener(t, () => { calGoal = null; }, { capture: true, passive: true }));
     }
-    // The weeks are shown in the month dialog, not on the pills. Llavors months have no dialog, so their pills keep them.
-    function calFillBestBodies(monthLists) {
-      const showDur = calIsLl();
-      monthLists.forEach((list, mi) => {
-        const body = calBestCardEls && calBestCardEls[mi];
-        if (!body) return;
-        body.innerHTML = list.length
-          ? `<div class="cal-best-pills">${list.map(p => `<span class="cal-pill"><span class="cal-pill-emoji" aria-hidden="true">${p.emoji}</span><span class="cal-pill-text"><span class="cal-pill-name">${escHtml(p.name)}</span>${showDur && p.duration !== null ? `<span class="cal-pill-dur">${p.duration} setm</span>` : ''}</span></span>`).join('')}</div>`
-          : `<p class="cal-best-empty">Cap planta</p>`;
-      });
+    let calMonthLists = null;
+    const calStep = d => calPick((calM + d + 12) % 12);
+    function calPick(m, still, own) {
+      const box = document.querySelector('#cal-body .cy'); if (!box) return;
+      if (!still && m === calM) return;
+      calM = m; clearTimeout(calWait);
+      if (calField && !still && !own) { calGoal = m; calField.to(MONTHS_FULL[m]); }
+      box.querySelectorAll('.cy-year [data-m]').forEach(g => g.setAttribute('aria-pressed', String(+g.dataset.m === m)));
+      box.querySelector('h3').textContent = MONTHS_FULL[m];
+      const s = qpaSeason(m);
+      const ins = calMonthLists.ins[m], outs = calMonthLists.outs[m], el = box.querySelector('.cy-lists');
+      const btn = (e, s, big, l) => `<button type="button" class="cy-it${e.seed ? ' seed' : ''}" data-k="${escHtml(e.k)}"><span class="cy-sh" style="--s:${s}px">${qpaShp(calKind(e), e.emoji)}</span><span><b>${escHtml(e.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span class="l">${l}</span></span></button>`;
+      const inHtml = ins.map(r => btn(r.e, r.succ === null ? 72 : Math.round(56 + Math.max(0, r.succ - 40) / 60 * 40),
+        r.succ === null ? '' : Math.round(r.succ) + '%', (r.e.seed ? 'Llavor, ' : '') + `${r.e.seed ? 'cap' : 'Cap'} ${calCap(r.day)}`)).join('');
+      const outHtml = outs.map(r => btn(r.e, 80, '', `Cap ${calCap(r.day)}`)).join('');
+      const arr = (c, d, i) => `<button type="button" class="cs-arr cs-${c}" tabindex="-1" aria-hidden="true" onclick="csScroll(this, ${d})"><span class="material-symbols-outlined">${i}</span></button>`;
+      const list = h => calWide ? `<div class="cs cy-cs">${arr('l', -1, 'chevron_left')}<div class="cy-its cs-row">${h}</div>${arr('r', 1, 'chevron_right')}</div>` : `<div class="cy-its">${h}</div>`;
+      el.className = 'cy-lists' + (ins.length > outs.length ? ' oe' : '');
+      el.innerHTML = !calWide && !ins.length && !outs.length
+        ? `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(s)}<div><h3>Un ${qpaMonthL(m)} tranquil</h3><p>Segons el teu historial, no toca plantar ni collir res.</p></div></section>`
+        : `<section class="cy-in enter-rise" style="--i:${still ? 1 : 0}"><h4><span class="material-symbols-outlined" aria-hidden="true">potted_plant</span>Plantar</h4>${inHtml ? list(inHtml) : '<p class="none">Res aquest mes</p>'}</section>
+           <section class="cy-out enter-rise" style="--i:${still ? 2 : 1}"><h4><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</h4>${outHtml ? list(outHtml) : '<p class="none">Res aquest mes</p>'}</section>`;
+      el.querySelectorAll('.cy-it').forEach(b => { b.onclick = () => calShowPlant(b.dataset.k); });
+      el.querySelectorAll('.cy-cs').forEach(cs => { calFitRow(cs); cs.querySelector('.cs-row').addEventListener('scroll', () => calRowEdges(cs), { passive: true }); });
     }
-    function calBuildStructureBest() {
-      const grid = document.getElementById('calendar-grid');
-      grid.innerHTML = '';
-      calBestCardEls = [];
-      const ll = calIsLl();
-      MONTHS_FULL.forEach((name, mi) => {
-        const card = document.createElement(ll ? 'div' : 'button'); // llavors: no month dialog (nothing more to show), so not a button
-        if (!ll) { card.type = 'button'; card.onclick = () => openCalendarMonth(mi, card); card.setAttribute('aria-label', `Veure detall de ${name}`); }
-        card.className = 'cal-card enter-rise' + (ll ? ' cal-card-static' : '');
-        card.style.setProperty('--i', Math.min(mi, 11));
-        const label = document.createElement('div'); label.className = 'cal-label'; label.textContent = name;
-        const body = document.createElement('div'); body.className = 'cal-best-body';
-        card.append(label, body);
-        grid.appendChild(card);
-        calBestCardEls.push(body);
-      });
-      calBuilt = true;
-      calFillBestBodies(calBestMonthsCompute());
+    function calShowPlant(k) {
+      calCats.clear(); document.getElementById('calendar-search').value = '';
+      calOpenK = k; calFromMonth = true; calSetViewMode('plants', true);
     }
-    function calUpdateBest() {
-      if (!calBestCardEls) return;
-      calFillBestBodies(calBestMonthsCompute());
-    }
-    function calSyncViewToggle() {
-      const heat = calViewMode === 'heatmap';
-      const cvdHeat = document.getElementById('cvd-heat'), cvdBest = document.getElementById('cvd-best');
-      if (cvdHeat) cvdHeat.setAttribute('aria-pressed', String(heat));
-      if (cvdBest) cvdBest.setAttribute('aria-pressed', String(!heat));
-    }
-    // Floating toolbar: visible only on Calendari › Millors mesos. The primary pill is moved to the selected button's FINAL box
-    // (measured with transitions off, then the old state is restored and the new one applied with transitions on), so it slides while the icons grow.
-    function calFtbPlace(animate) {
-      const bar = document.getElementById('cal-ftb'), ind = bar && bar.querySelector('.ftb-ind'), sel = bar && bar.querySelector('.ftb-b[aria-checked="true"]');
-      if (!ind || !sel || !bar.offsetWidth) return;
-      ind.style.left = sel.offsetLeft + 'px'; ind.style.width = sel.offsetWidth + 'px';
-      if (!animate) { ind.classList.add('no-anim'); void ind.offsetWidth; ind.classList.remove('no-anim'); }
-    }
-    function calSyncSrcToggle(animate) {
-      const bar = document.getElementById('cal-ftb'); if (!bar) return;
-      const show = currentView === 'calendar' && calViewMode === 'best';
-      const bP = document.getElementById('csrc-planter'), bL = document.getElementById('csrc-llavors');
-      const want = calSrc === 'llavors' ? bL : bP, other = want === bL ? bP : bL;
-      const cur = bar.querySelector('.ftb-b[aria-checked="true"]');
-      if (cur !== want && animate && bar.classList.contains('show')) {
-        // measure the final geometry, then go back and animate to it
-        bar.classList.add('measure');
-        want.setAttribute('aria-checked', 'true'); other.setAttribute('aria-checked', 'false');
-        const left = want.offsetLeft, width = want.offsetWidth;
-        want.setAttribute('aria-checked', 'false'); other.setAttribute('aria-checked', 'true');
-        void bar.offsetWidth; bar.classList.remove('measure');
-        want.setAttribute('aria-checked', 'true'); other.setAttribute('aria-checked', 'false');
-        const ind = bar.querySelector('.ftb-ind'); ind.style.left = left + 'px'; ind.style.width = width + 'px';
-      } else {
-        want.setAttribute('aria-checked', 'true'); other.setAttribute('aria-checked', 'false');
+
+    // ----- Per planta -----
+    // Past plantings within five weeks of each other are one stretch, from their usual planting day to their usual harvest
+    function calStretches(e) {
+      const out = [], v = e.ins.map(x => ({ ...x, at: calAt(x.m, x.day) })).sort((a, b) => a.at - b.at);
+      if (v.length) {
+        let cut = 0, wide = -1; // start after the widest gap, so a season across New Year stays together
+        v.forEach((x, i) => { const g = i ? x.at - v[i - 1].at : x.at + 1 - v[v.length - 1].at; if (g > wide + 1e-9) { wide = g; cut = i; } });
+        const r = [...v.slice(cut), ...v.slice(0, cut).map(x => ({ ...x, at: x.at + 1 }))];
+        let g = null;
+        r.forEach(x => { if (!g || x.at - g[0].at > 35 / 365) out.push(g = []); g.push(x); });
       }
-      want.tabIndex = 0; other.tabIndex = -1;
-      if (show && !bar.classList.contains('show')) { bar.classList.add('measure'); calFtbPlace(false); void bar.offsetWidth; bar.classList.remove('measure'); }
-      bar.classList.toggle('show', show);
-      if (!show) bar.classList.remove('scroll-hide'); // it always comes back visible when Millors mesos opens
-      bar.inert = !show || bar.classList.contains('scroll-hide');
-      const v = document.getElementById('view-calendar'); if (v) v.classList.toggle('cal-ftb-on', show);
+      const res = out.map(g => { const a = calMid(g.map(x => x.at)) % 1, f = calAvg(g.map(x => x.first)), l = calAvg(g.map(x => x.last)); return { a, b: f === null ? null : a + Math.min(f, 340) / 365, c: l === null ? null : a + Math.min(l, 340) / 365 }; });
+      // Lanes: stretches that would touch go on separate lines
+      const lanes = [], pad = 0.045;
+      res.sort((x, y) => x.a - y.a).forEach(s => {
+        const x0 = s.a - pad, x1 = Math.max(s.a, s.b ?? 0, s.c ?? 0) + pad / 2;
+        const hits = o => [-1, 0, 1].some(k => x0 < o[1] + k && x1 > o[0] + k);
+        let k = lanes.findIndex(l => !l.some(hits)); if (k < 0) { k = lanes.length; lanes.push([]); }
+        lanes[k].push([x0, x1]); s.k = k;
+      });
+      return { list: res, lanes: Math.max(1, lanes.length) };
     }
-    // Phones: hide on scroll down, show on scroll up (and near the top). Listens to the page scroll, or to a scroller that holds the calendar.
-    let calFtbLastY = 0;
-    document.addEventListener('scroll', e => {
-      const bar = document.getElementById('cal-ftb');
-      if (!bar || !bar.classList.contains('show') || !window.matchMedia('(max-width: 639.98px)').matches) return;
-      const t = e.target, view = document.getElementById('view-calendar');
-      const isPage = t === document || t === document.documentElement || t === document.body;
-      if (!isPage && !(t.nodeType === 1 && t.contains(view))) return; // ignore small inner scrollers (menus, dialogs)
-      const y = isPage ? (window.scrollY || document.documentElement.scrollTop || 0) : t.scrollTop;
-      const d = y - calFtbLastY;
-      if (y <= 24 || d < -6) { calFtbLastY = y; bar.classList.remove('scroll-hide'); bar.inert = false; }
-      else if (d > 6) { calFtbLastY = y; bar.classList.add('scroll-hide'); bar.inert = true; }
-    }, { capture: true, passive: true });
-    function calFtbKey(e) {
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
-      e.preventDefault();
-      const next = e.key === 'Home' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? 'planter' : 'llavors';
-      calSetSrc(next); document.getElementById(next === 'llavors' ? 'csrc-llavors' : 'csrc-planter').focus();
+    function calTrack(e, st) {
+      const pc = v => (v * 100).toFixed(2) + '%';
+      const wave = (a, b, cls, k) => { const o = []; if (b > a) { o.push([a, Math.min(b, 1)]); if (b > 1) o.push([0, b - 1]); } return o.map(([x, y]) => `<span class="${cls}" style="--a:${pc(x)};--w:${pc(y - x)};--k:${k}"></span>`).join(''); };
+      return st.list.map(s => {
+        const seed = e.seed ? ' seed' : '';
+        const end = s.b === null ? '' : ((x, y) => y > 1 && x <= 1 ? wave(x, y, 'ct-e', s.k) : `<span class="ct-e" style="--a:${pc(x % 1)};--w:${pc(y - x)};--k:${s.k}"></span>`)(s.b, Math.max(s.b, s.c ?? s.b));
+        const edge = Math.min(Math.max(s.a, 0.045), 0.955); // the planting shape is never cut by the page edge
+        return wave(s.a, s.b ?? s.a, 'ct-w', s.k) + end + `<span class="ct-s${seed}" style="--a:${pc(edge)};--k:${s.k}">${qpaShp(calKind(e), e.emoji)}</span>`;
+      }).join('');
     }
-    window.addEventListener('resize', () => calFtbPlace(false));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => calFtbPlace(false));
-    function calSetSrc(src) {
-      if (calSrc === src) return;
-      calSrc = src;
-      calSyncSrcToggle(true);
-      calBuilt = false; calTileEls = null; calBestCardEls = null;
-      calLayout(() => { calRender(); });
+    // The opened plant: its best month, usual figures and success by month
+    function calDetail(e) {
+      const nowM = new Date().getMonth(), avg = [], ns = [];
+      for (let m = 0; m < 12; m++) { const v = e.ins.filter(x => x.m === m && x.succ !== null); avg.push(calAvg(v.map(x => x.succ))); ns.push(v.length); }
+      let best = null;
+      avg.forEach((v, m) => { if (v !== null && ns[m] >= 2 && (!best || v > best.v + 1e-9)) best = { v, m }; });
+      const all = calAvg(e.ins.map(x => x.succ)), days = calAvg(e.ins.map(x => x.first)), qty = calAvg(e.ins.map(x => x.qty));
+      const p = best ? best.v : all, wk = days === null ? null : Math.max(1, Math.round(days / 7));
+      const ey = best ? `Millor plantar ${qpaIn(best.m)}` : e.seed ? 'Llavor' : 'Poques dades encara';
+      const fact = (n, one, many, l) => `<div><b>${n} ${n === 1 ? one : many}</b>${l}</div>`;
+      const facts = [wk !== null && fact(wk, 'setmana', 'setmanes', 'fins a la collita'), qty !== null && fact(Math.round(qty), 'planta', 'plantes', 'cada vegada'),
+        e.ins.length && fact(e.ins.length, 'cop', 'cops', e.seed ? "sembrat a l'historial" : "plantat a l'historial")].filter(Boolean).join('');
+      const chart = all === null ? '' : `<div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació:</div><div class="qpa-yr-b" role="img" aria-label="Èxit per mes de plantació: ${avg.map((v, m) => v === null ? '' : `${qpaMonthL(m)} ${Math.round(v)}%`).filter(Boolean).join(', ')}">${avg.map((v, m) =>
+        `<div class="qpa-mo${m === nowM ? ' now' : ''}${v === null ? ' nul' : ''}${best && m === best.m ? ' best' : ''}"><div class="qpa-mo-t"><i style="--h:${v || 0}%"></i></div><b>${MONTHS_FULL[m][0]}</b></div>`).join('')}</div></div>`;
+      return `<div class="ct-d"><section class="qpa-now"><div class="qpa-now-g">
+          <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m" style="clip-path:${qpaShape(calKind(e))}"><span>${escHtml(e.emoji)}</span></span>${p === null ? '' : `<span class="p">${Math.round(p)}%</span>`}</div>
+          <div><p class="qpa-ey">${ey}</p><h3>${escHtml(e.name)}</h3><div class="ct-fx">${facts}</div></div>${chart}</div></section></div>`;
     }
-    function calSetViewMode(mode) {
-      if (calViewMode === mode) return;
-      calViewMode = mode;
-      if (mode === 'heatmap') calSrc = 'planter'; // Planter is the default each time Millors mesos is opened
-      calSyncViewToggle();
-      calSyncSrcToggle();
-      calBuilt = false; calTileEls = null; calBestCardEls = null; // the grid changes shape entirely, so it's rebuilt from scratch
-      calLayout(() => { calRender(); });
+    function calPlantsShown(data) {
+      const q = normTxt(document.getElementById('calendar-search').value);
+      return data.filter(e => normTxt(e.name).includes(q) && catPass(calCats, catOf(e.name)));
     }
-    // Empty-state card: rises in like the Resum cards, only when it wasn't already on screen
-    function calShowEmpty(empty) {
-      const was = empty.hidden;
-      empty.hidden = false;
-      if (was) { empty.classList.remove('enter-rise'); void empty.offsetWidth; empty.style.setProperty('--i', 0); empty.classList.add('enter-rise'); }
-    }
-    // Full render: used when the tab opens, and whenever the filter flips to/from the empty states. Rebuilds the
-    // cards (so the rise-in replays) and recomputes colours.
-    function calRender() {
-      document.getElementById('cal-legend').hidden = calViewMode === 'best'; // no colour scale to explain in Millors mesos (item 31)
-      calCatsPaint();
-      calPlantsPaint();
-      calInsightRender();
-      calSync();
-      const empty = document.getElementById('cal-empty');
-      const gridWrap = document.getElementById('calendar-grid-w');
-      if (!calBase().length) {
-        calBuilt = false; calTileEls = null; calBestCardEls = null;
-        gridWrap.hidden = true;
-        calShowEmpty(empty);
-        empty.innerHTML = calIsLl()
-          ? `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">grain</span></span>
-          <h3>Encara no has collit llavors</h3></div>`
-          : `<div class="hx-empty"><span class="es-av"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span></span>
-          <h3>Encara no hi ha historial</h3></div>`;
-        return;
-      }
-      const filtered = calFilteredHistory();
-      if (!filtered.length) {
-        calBuilt = false; calTileEls = null; calBestCardEls = null;
-        gridWrap.hidden = true;
-        calShowEmpty(empty);
-        empty.innerHTML = `<div class="hx-empty"><span class="es-av es-n"><span class="material-symbols-outlined" aria-hidden="true">search_off</span></span>
+    let calRows = new Map();
+    function calPlantsRender(data, fresh) {
+      const box = document.getElementById('cal-body'), t = calIso(isoLocalDate(new Date()));
+      catChipsPaint('cal-cats', 'cal-cat-row', catAvail(data.map(e => catOf(e.name))), calCats, 'cal');
+      document.getElementById('cal-search-clear').hidden = !document.getElementById('calendar-search').value;
+      const shown = calPlantsShown(data);
+      if (!shown.length) {
+        box.innerHTML = `<div class="hx-empty"><span class="es-av es-n"><span class="material-symbols-outlined" aria-hidden="true">search_off</span></span>
           <h3>Cap planta coincideix amb els filtres</h3>
           <button type="button" class="hx-btn" onclick="calClearFilters()"><span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>Netejar filtres</button></div>`;
         return;
       }
-      empty.hidden = true;
-      gridWrap.hidden = false;
-      if (calViewMode === 'best') {
-        calTileEls = null;
-        calBuildStructureBest();
-      } else {
-        calBestCardEls = null;
-        calBuildStructure();
-        calUpdateColors();
-      }
+      const rows = shown.map(e => { const st = calStretches(e); return { e, st, at: Math.min(...st.list.map(s => s.a), 1) }; })
+        .sort((a, b) => a.at - b.at || a.e.name.localeCompare(b.e.name, 'ca'));
+      calRows = new Map(rows.map(r => [r.e.k, r]));
+      const sw = (c, l) => `<span><i style="background:${c}"></i>${l}</span>`;
+      box.innerHTML = `<div class="ct"><div class="ct-key">${sw('rgb(var(--md-sys-color-primary))', 'De plantar a collir')}${sw('rgb(var(--md-sys-color-harvest))', 'Collita')}</div>
+        <div class="ct-hd" aria-hidden="true">${MONTHS_FULL.map((n, m) => `<b class="${m === t.m ? 'now' : ''}">${n[0]}</b>`).join('')}</div>
+        <div class="ct-rows"><span class="ct-now" style="--t:${calAt(t.m, t.day).toFixed(4)}" aria-hidden="true"></span>${rows.map((r, i) => `<div class="ct-it${fresh ? ' enter-rise' : ''}" data-k="${escHtml(r.e.k)}" style="--i:${Math.min(i, 9)}">
+          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-n">${escHtml(r.e.name)}${r.e.seed ? '<small>Llavor</small>' : ''}</span><span class="ct-tr" style="--ln:${r.st.lanes}">${calTrack(r.e, r.st)}</span></button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
+          </div></div>`;
+      box.querySelectorAll('.ct-row').forEach(b => { b.onclick = () => calToggle(b.parentElement.dataset.k); });
     }
-    // Filter-only update: tiles/pills morph in place, cards never leave or re-enter (item: tile colour morph).
-    // Falls back to a full calRender() when the filter crosses into or out of an empty state.
+    // Opens a plant in its row (one at a time) or closes it; the rows below move with it
+    function calToggle(k) {
+      const old = calOpenK; calOpenK = k === old ? null : k; calFromMonth = false;
+      document.querySelectorAll('#cal-body .ct-it').forEach(it => {
+        const row = it.querySelector('.ct-row'), d = it.querySelector('.ct-d'), on = it.dataset.k === calOpenK, still = fxReduced();
+        row.setAttribute('aria-expanded', String(on));
+        const o = { duration: 400, easing: fxEase() };
+        if (d && !on) {
+          if (still) { d.remove(); return; }
+          d.style.overflow = 'hidden'; d.inert = true;
+          d.animate([{ height: d.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0, paddingBlock: '0px' }], { ...o, duration: 300, fill: 'forwards' }).onfinish = () => d.remove();
+        } else if (on && (!d || d.inert)) {
+          if (d) d.remove();
+          row.insertAdjacentHTML('afterend', calDetail(calRows.get(it.dataset.k).e));
+          const n = it.querySelector('.ct-d'); if (still) return;
+          n.style.overflow = 'hidden';
+          n.animate([{ height: '0px', opacity: 0 }, { height: n.offsetHeight + 'px', opacity: 1 }], o).onfinish = () => { n.style.overflow = ''; };
+        }
+      });
+      backSync();
+    }
+
+    // ----- Shared -----
+    function calClearSearch() { const i = document.getElementById('calendar-search'); i.value = ''; calAnimate(); i.focus(); }
+    function calClearFilters() { document.getElementById('calendar-search').value = ''; calCats.clear(); calAnimate(); }
     function calAnimate() {
-      calLayout(() => {
-        calSync();
-        calPlantsPaint();
-        calInsightRender();
-        document.getElementById('cal-legend').hidden = calViewMode === 'best';
-        const filtered = calFilteredHistory();
-        if (!calBuilt || !filtered.length || !calBase().length) { calRender(); return; }
-        calCatsPaint();
-        if (calViewMode === 'best') calUpdateBest(); else calUpdateColors();
-      });
+      const data = calData(), keys = new Set(calPlantsShown(data).map(e => e.k));
+      if (calOpenK && !keys.has(calOpenK)) calOpenK = null;
+      fxFilter(document.getElementById('cal-body'), keys, () => calPlantsRender(data));
     }
-
-    // Layout motion for Calendari (item 29). Blocks that can appear/disappear above the month grid (second chip row,
-    // plant card) push everything below them; instead of letting that snap, each block that stays glides from its old
-    // place to its new one (FLIP, 400ms emphasized decelerate), a block that appears fades/slides in, a block that
-    // disappears fades out as a ghost at its old spot, and the page length itself eases to its new value so the scroll
-    // position doesn't jump when the content gets shorter.
-    const CAL_FLOW = ['cal-plants', 'cal-insight', 'cal-divider', 'cal-legend', 'cal-empty', 'calendar-grid-w'];
-    function calLayout(mutate) {
-      const host = document.querySelector('#view-calendar .cal');
-      if (!host || fxReduced() || !host.getClientRects().length) { mutate(); return; }
-      const ease = fxEase(), hostBox = host.getBoundingClientRect(), h0 = hostBox.height;
-      const plantRow = document.getElementById('cal-plant-row'), sigBefore = plantRow.dataset.sig || '';
-      const before = CAL_FLOW.map(id => {
-        const el = document.getElementById(id);
-        if (!el || !el.getClientRects().length) return { el, shown: false };
-        const r = el.getBoundingClientRect();
-        const ghost = el.cloneNode(true);
-        ghost.removeAttribute('id'); ghost.removeAttribute('hidden'); ghost.classList.add('cal-ghost');
-        ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-        return { el, shown: true, r, ghost };
-      });
-      mutate();
-      before.forEach(({ el, shown, r, ghost }, i) => {
-        if (!el) return;
-        if (el._calAnim) { el._calAnim.cancel(); el._calAnim = null; }
-        const now = el.getClientRects().length > 0;
-        if (shown && now) {
-          const b = el.getBoundingClientRect(), dy = r.top - b.top, dx = r.left - b.left;
-          if (Math.abs(dy) > 0.5 || Math.abs(dx) > 0.5) el._calAnim = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 400, easing: ease });
-          // Second chip row swapped for another category's plants: the new chips fade in
-          if (CAL_FLOW[i] === 'cal-plants' && plantRow.dataset.sig !== sigBefore) plantRow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 60, easing: ease, fill: 'backwards' });
-        } else if (!shown && now) {
-          // The plant card and the month cards have their own entrances; the second chip row (and the rest) fades + slides in
-          if (!['cal-insight', 'calendar-grid-w', 'cal-empty'].includes(CAL_FLOW[i])) el._calAnim = el.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 80, easing: ease, fill: 'backwards' });
-        } else if (shown && !now) {
-          ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
-          Object.assign(ghost.style, { position: 'absolute', margin: '0', pointerEvents: 'none', width: r.width + 'px', left: (r.left - hostBox.left) + 'px', top: (r.top - hostBox.top) + 'px' });
-          host.appendChild(ghost);
-          const a = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'linear', fill: 'forwards' });
-          a.onfinish = a.oncancel = () => ghost.remove();
-        }
-      });
-      const h1 = host.getBoundingClientRect().height;
-      if (host._calH) { host._calH.cancel(); host._calH = null; }
-      if (h0 - h1 > 1) { // shorter page: keep the old length and ease down (a taller page just grows)
-        const a = host._calH = host.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 400, easing: ease });
-        a.onfinish = a.oncancel = () => { if (host._calH === a) host._calH = null; };
+    function calSetViewMode(mode, keepOpen) {
+      if (calViewMode === mode) return;
+      calViewMode = mode;
+      if (!keepOpen) { calOpenK = null; calFromMonth = false; }
+      calRender(true);
+      pageToTop('calendar');
+      const it = calOpenK && document.querySelector(`#cal-body .ct-it[data-k="${CSS.escape(calOpenK)}"]`);
+      if (it) requestAnimationFrame(() => { it.style.scrollMarginTop = '104px'; it.scrollIntoView({ block: 'start', behavior: 'instant' }); it.querySelector('.ct-row').focus({ preventScroll: true }); });
+      backSync();
+    }
+    function calRender(fresh) {
+      const data = calData(), months = calViewMode === 'months', box = document.getElementById('cal-body');
+      document.getElementById('cvd-months').setAttribute('aria-pressed', String(months));
+      document.getElementById('cvd-plants').setAttribute('aria-pressed', String(!months));
+      box.style.setProperty('--fl', qpaShape(2)); box.style.setProperty('--wave-h', QPA_WAVE(false));
+      document.getElementById('cal-search-f').hidden = months || !data.length;
+      if (months || !data.length) document.getElementById('cal-cats').hidden = true;
+      if (!data.length) {
+        box.innerHTML = `<section class="qpa-qm enter-rise" style="--i:0;min-height:min(56vh,440px)">${qpaArt('eco')}<div><h3>Encara no hi ha historial</h3><p>Quan plantis i cullis, aquí veuràs què passa a l'hort cada mes de l'any.</p></div></section>`;
+        return;
       }
+      if (months) calMonthsRender(data, fresh); else calPlantsRender(data, fresh && !calOpenK); // opened on a plant: no entrance, so the scroll lands on its row
     }
-
-    // ===== Calendari month dialog: plants planted that month (matching the active filter), unweighted avg qty
-    // over the last 3 calendar years, and that plant's success rate specific to plantings made in that month =====
-    function calMonthRows(monthIndex) {
-      const curYear = new Date().getFullYear();
-      const byName = {};
-      calFilteredHistory().forEach(it => {
-        const b = calDateBucket(it.plantDate);
-        if (!b || b.month !== monthIndex) return;
-        (byName[it.plantName] = byName[it.plantName] || []).push({ it, year: b.year });
-      });
-      return Object.entries(byName).map(([name, entries]) => {
-        const recent = entries.filter(e => e.year >= curYear - 2);
-        const avgQty = recent.length ? recent.reduce((s, e) => s + (parseFloat(e.it.plantQty) || 0), 0) / recent.length : null;
-        const succVals = entries.map(e => {
-          const p = parseFloat(e.it.plantQty) || 0, h = parseFloat(e.it.harvestQty) || 0;
-          return p > 0 ? Math.round((h / p) * 100) : null;
-        }).filter(v => v !== null);
-        const succ = succVals.length ? Math.round(succVals.reduce((a, c) => a + c, 0) / succVals.length) : null;
-        const durs = entries.filter(e => e.it.plantDate && e.it.harvestDate).map(e => (new Date(e.it.harvestDate) - new Date(e.it.plantDate)) / (7 * 86400000)).filter(v => v >= 0);
-        const duration = durs.length ? Math.round(durs.reduce((a, c) => a + c, 0) / durs.length) : null;
-        return { name, avgQty, succ, duration, emoji: catEmoji(name) };
-      }).sort((a, b) => (b.avgQty || 0) - (a.avgQty || 0));
-    }
-
-    let cmReturnFocus = null, cmInerted = [];
-    function cmIsOpen() { return document.getElementById('calendar-month-modal').classList.contains('open'); }
-    function openCalendarMonth(monthIndex, trigger) {
-      const rows = calMonthRows(monthIndex);
-      const filtered = calCats.size || document.getElementById('calendar-search').value.trim();
-      const body = rows.length
-        ? rows.map(r => `<div class="cm-row">
-            <span class="cm-av" aria-hidden="true">${r.emoji}</span>
-            <div class="cm-text"><span class="cm-name">${escHtml(r.name)}</span>
-              <span class="cm-sub">${r.avgQty !== null ? `${Math.round(r.avgQty * 10) / 10} u. de mitjana` : 'Sense dades recents'}${r.duration !== null ? ` · ${r.duration} setm.` : ''}</span></div>
-            ${r.succ !== null ? successChip(r.succ) : ''}
-          </div>`).join('')
-        : `<p class="cm-empty">Cap planta plantada aquest mes${filtered ? ' amb aquest filtre' : ''}.</p>`;
-      const m = document.getElementById('calendar-month-modal');
-      document.getElementById('cm-title').textContent = MONTHS_FULL[monthIndex];
-      const bodyEl = document.getElementById('cm-body');
-      bodyEl.innerHTML = body;
-      bodyEl.scrollTop = 0;
-      cmReturnFocus = trigger || document.activeElement;
-      cmInerted = [...document.body.children].filter(el => el !== m && el.id !== 'snackbar-host' && el.tagName !== 'SCRIPT' && !el.inert);
-      cmInerted.forEach(el => { el.inert = true; });
-      document.documentElement.classList.add('hn-lock');
-      m.inert = false;
-      m.classList.remove('open'); void m.offsetWidth;
-      m.classList.add('open');
-      setTimeout(() => document.getElementById('cm-dlg').focus({ preventScroll: true }), 30);
-    }
-    function closeCalendarMonth() {
-      const m = document.getElementById('calendar-month-modal');
-      if (!m.classList.contains('open')) return;
-      m.classList.remove('open');
-      m.inert = true;
-      cmInerted.forEach(el => { el.inert = false; }); cmInerted = [];
-      document.documentElement.classList.remove('hn-lock');
-      const back = cmReturnFocus; cmReturnFocus = null;
-      if (back && document.contains(back)) back.focus({ preventScroll: true });
-    }
-    (function initCalendarMonthDialog() {
-      const scrim = document.getElementById('cm-scrim');
-      scrim.addEventListener('click', closeCalendarMonth);
-      ['wheel', 'touchmove'].forEach(t => scrim.addEventListener(t, e => e.preventDefault(), { passive: false }));
-      document.addEventListener('keydown', e => {
-        if (!cmIsOpen()) return;
-        if (e.key === 'Escape') { e.preventDefault(); closeCalendarMonth(); }
-        else if (e.key === 'Tab') {
-          // "Tancar" is the only focusable control in this dialog: Tab always stays trapped on it.
-          e.preventDefault();
-          document.getElementById('cm-close').focus();
-        }
-      });
-    })();
-
 
     // ===== Planter page (item 17) =====
     let plPrevKeys = new Set();
@@ -8654,7 +8250,8 @@
       const hv = pm && q('.pc-item.harvesting'), pp = pm && q('.pp-field.menu-open');
       return [
         currentView !== 'grid' && (() => switchView('grid')),
-        currentView === 'calendar' && calViewMode === 'best' && (() => calSetViewMode('heatmap')),
+        currentView === 'calendar' && calViewMode === 'plants' && (() => calSetViewMode('months')),
+        currentView === 'calendar' && calOpenK && !calFromMonth && (() => calToggle(calOpenK)),
         pathEditMode && (() => setPathEditMode(false)),
         qpaOpen && (() => { const go = () => qpaClose({ focus: true }); qpaWhich === 'cha' && chaSel.size ? askDiscard(go) : go(); }),
         fmOpen && (() => fabMenuClose(true)),
@@ -8663,7 +8260,6 @@
         pp && (() => { ppClose(+pp.dataset.pp); pp.querySelector('.pp-input').blur(); }),
         drpIsOpen && drpClose,
         hnIsOpen() && closeHistoryNotesModal,
-        cmIsOpen() && closeCalendarMonth,
         pdIsOpen() && (() => pdSnap() !== pd.snap ? askDiscard(pdClose) : pdClose()),
         pdCatIsOpen() && (() => pdCatClose(true)),
         syIsOpen() && closeSyncDialog,
