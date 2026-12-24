@@ -1421,17 +1421,31 @@
     .gh-btn::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
     @media (hover: hover) { .gh-btn:hover::before { opacity: 0.08; } }
     .pc-item.harvesting .gh-btn { opacity: 0; pointer-events: none; }
-    .pc-actions > .pc-end { margin-left: auto; }
-    /* With several plants the order arrows and the bin go on a second line; while picking, that line folds away */
-    .pc-list:not(.single) .pc-actions { flex-wrap: wrap; }
-    #plant-modal .pc-list:not(.single) .pc-actions > .m3-btn { flex: 1 1 0; }
-    .pc-list:not(.single) .pc-actions > .pc-end { flex: 1 0 100%; justify-content: space-between; }
-    .pc-list:not(.single) .pc-actions .pc-right { position: static; }
-    .pc-list:not(.single) .pc-actions .hv-confirm { top: var(--app-space-16); }
-    #plant-modal .pc-list:not(.single) .pc-item.harvesting .pc-actions > .pc-harvest { flex: none; }
-    .pc-list:not(.single) .pc-item.harvesting .pc-actions > .pc-end { margin-top: -48px; }
-    .pc-list:not(.single) .pc-item.harvesting :is(.pc-mv, .pc-delete) { transition: none; }
-    @media (max-width: 379px) { .pc-list.single .pc-actions .pc-harvest { padding: 0 12px; } #plant-modal .pc-list.single .gh-btn { padding: 0 12px 0 10px; gap: 6px; } }
+    /* Pinned to the right edge, so Collir growing into Cancel·lar never pushes Confirmar out of the card */
+    .pc-actions > .pc-end { position: absolute; right: 0; bottom: 0; }
+    /* Everything on one line: Collir is only as wide as its word and grows into Cancel·lar while picking. As the card narrows
+       the gaps, then Collir's icon and last the paddings give way (widths of a card with several plants) */
+    .pc-inner { container-type: inline-size; }
+    .pc-actions, .pc-end { gap: 6px; }
+    .pc-actions { justify-content: flex-start; }
+    #plant-modal .pc-actions > .pc-harvest { width: 92px; padding: 0; flex: none; justify-content: center; overflow: hidden;
+      transition: width var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-emphasized-decelerate), background-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard), border-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard), border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
+    #plant-modal .pc-item.harvesting .pc-actions > .pc-harvest { width: 130px; }
+    .pc-harvest .hv-swap { justify-items: center; width: 0; justify-content: center; }
+    .pc-harvest .hv-swap > span { white-space: nowrap; }
+    .pc-harvest .hv-a { gap: 6px; }
+    #plant-modal .pc-actions > .gh-btn { padding: 0 12px 0 10px; gap: 6px; }
+    .pc-actions .gh-btn .gh-ic { font-size: 20px; }
+    @container (max-width: 351px) {
+      .pc-list:not(.single) .pc-actions, .pc-list:not(.single) .pc-end { gap: 4px; }
+      #plant-modal .pc-list:not(.single) .pc-item:not(.harvesting) .pc-actions > .pc-harvest { width: 66px; }
+      .pc-list:not(.single) .hv-a .material-symbols-outlined { display: none; }
+    }
+    @container (max-width: 319px) {
+      .pc-list:not(.single) .pc-mv-btn { width: 33px; }
+      #plant-modal .pc-list:not(.single) .pc-actions > .gh-btn { padding: 0 9px 0 7px; gap: 4px; }
+      #plant-modal .pc-list:not(.single) .pc-item:not(.harvesting) .pc-actions > .pc-harvest { width: 60px; }
+    }
     @media (prefers-reduced-motion: reduce) { #plant-modal .gh-btn { transition: none; } }
     .pc-harvest::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0;
       transition: opacity var(--md-sys-motion-duration-short4) linear; pointer-events: none; }
