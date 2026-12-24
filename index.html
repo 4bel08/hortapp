@@ -367,7 +367,7 @@
     /* ===== Greenhouse badge: a blue circle on the corner of a plant's emoji, or inline after its name (.in) ===== */
     .gh { --gh: 20px; position: absolute; right: -4px; bottom: -4px; z-index: 1; width: var(--gh); height: var(--gh); border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center; flex-shrink: 0;
       background: rgb(var(--app-color-greenhouse)); color: rgb(var(--app-color-on-greenhouse)); pointer-events: none; }
-    .gh svg { width: 64%; height: 64%; display: block; }
+    .gh svg { width: 70%; height: 70%; display: block; }
     .gh.in { --gh: 18px; position: relative; right: auto; bottom: auto; display: inline-grid; vertical-align: -4px; }
     .gh-w { position: relative; display: inline-grid; }
     .gh-ic { width: 1em; height: 1em; display: block; }
@@ -1236,7 +1236,7 @@
     .pc-gh { display: flex; align-items: flex-end; gap: var(--app-space-8); }
     .pc-gh > .pp-field { flex: 1; min-width: 0; }
     .gh-btn { width: 56px; height: 56px; flex: none; padding: 0; border: 0; cursor: pointer; display: grid; place-items: center; position: relative; overflow: hidden; border-radius: 28px;
-      background: rgb(var(--field-fill)); color: rgb(var(--md-sys-color-on-surface-variant)); font-size: 28px;
+      background: rgb(var(--field-fill)); color: rgb(var(--md-sys-color-on-surface-variant)); font-size: 30px;
       transition: background-color var(--md-sys-motion-duration-medium2) linear, color var(--md-sys-motion-duration-medium2) linear, border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
     .gh-btn svg { transition: scale var(--md-sys-motion-duration-medium4) var(--app-motion-spring-pop); }
     .gh-btn[aria-pressed="true"] { background: rgb(var(--app-color-greenhouse)); color: rgb(var(--app-color-on-greenhouse)); }
@@ -4198,10 +4198,13 @@
     const isGh = o => !!o && o.hivernacle === true;
     const wasGh = o => isGh(o) || (!!o && o.hivernacleAbans === true);
     const plantKey = (o, gh = isGh(o)) => `${isLl(o) ? 'L' : 'U'}${gh ? 'H' : ''}|${nmTrim(o.plantName)}`;
-    const GH_SVG = '<svg class="gh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10zM4 10h16M12 4v16"/></svg>';
+    // Icon: a seedling in a glass house, redrawn from the one the owner chose. GH_SM is the same drawing for badges and chips: thicker lines, solid leaves
+    const ghSvg = (w, d) => `<svg class="gh-ic" viewBox="8 8 80 80" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 83h58a4 4 0 0 0 4-4V42.6C81 38.4 79.2 34.9 75.9 32.4L52.4 14.6a7.3 7.3 0 0 0-8.8 0L20.1 32.4C16.8 34.9 15 38.4 15 42.6V79a4 4 0 0 0 4 4z"/>${d}</svg>`;
+    const GH_SVG = ghSvg(6, '<path d="M25 56C25 49.6 29.2 45 34.8 45 38.4 45 41 47.8 41 51S38.4 57 35 57C31.4 57 28.8 54.8 25 56zM71 56C71 49.6 66.8 45 61.2 45 57.6 45 55 47.8 55 51S57.6 57 61 57C64.6 57 67.2 54.8 71 56zM48 68V58C48 54.3 45.6 51.6 41.5 51.3M48 58C48 54.3 50.4 51.6 54.5 51.3"/>');
+    const GH_SM = ghSvg(8, '<path fill="currentColor" stroke-width="6" d="M27 55C27 47 31 42 37 42 41 42 43 45 43 49S41 56 37 56C33 56 31 54 27 55zM69 55C69 47 65 42 59 42 55 42 53 45 53 49S55 56 59 56C63 56 65 54 69 55z"/><path d="M48 70V54"/>');
     const GH_TXT = "a l'hivernacle";
-    const ghBadge = on => on ? `<i class="gh" aria-hidden="true">${GH_SVG}</i>` : '';                                            // over an emoji
-    const ghIn = on => on ? ` <i class="gh in" role="img" aria-label="${GH_TXT}" title="A l'hivernacle">${GH_SVG}</i>` : ''; // after a name
+    const ghBadge = on => on ? `<i class="gh" aria-hidden="true">${GH_SM}</i>` : '';                                            // over an emoji
+    const ghIn = on => on ? ` <i class="gh in" role="img" aria-label="${GH_TXT}" title="A l'hivernacle">${GH_SM}</i>` : ''; // after a name
     const ghSr = on => on ? `<span class="sr-only">, ${GH_TXT}</span>` : '';
 
     let dataVer = 0; // bumps on every save; undo of a merge only applies if nothing changed since
@@ -4362,7 +4365,7 @@
         row.innerHTML = avail.map(id => {
           const c = id === 'none' ? CAT_NONE : id === 'gh' ? { label: 'Hivernacle' } : catInfo(id);
           return `<button type="button" class="fc" data-cat="${id}" aria-pressed="false" onclick="catChipToggle('${which}', '${id}')">
-            <span class="fc-ic" aria-hidden="true">${id === 'gh' ? `<span class="fc-i">${GH_SVG}</span>` : `<span class="material-symbols-outlined fc-i">${c.icon}</span>`}<span class="material-symbols-outlined fc-ck">check</span></span>${c.label}</button>`;
+            <span class="fc-ic" aria-hidden="true">${id === 'gh' ? `<span class="fc-i">${GH_SM}</span>` : `<span class="material-symbols-outlined fc-i">${c.icon}</span>`}<span class="material-symbols-outlined fc-ck">check</span></span>${c.label}</button>`;
         }).join('');
         if (lead) row.prepend(lead);
         row.dataset.sig = sig; row.scrollLeft = left;
