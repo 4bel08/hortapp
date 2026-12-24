@@ -167,6 +167,11 @@
       --md-sys-color-on-harvest: 255 255 255; /* #FFFFFF */
       --md-sys-color-harvest-container: 255 220 199; /* #FFDCC7 */
       --md-sys-color-on-harvest-container: 114 54 0; /* #723600 */
+      /* Greenhouse (hivernacle): the only blue in the app */
+      --app-color-greenhouse: 27 101 133; /* #1B6585 */
+      --app-color-on-greenhouse: 255 255 255; /* #FFFFFF */
+      --app-color-greenhouse-container: 196 231 255; /* #C4E7FF */
+      --app-color-on-greenhouse-container: 0 76 105; /* #004C69 */
 
       /* M3 shape scale (corner radius tokens) */
       --md-sys-shape-corner-none: 0px;
@@ -308,6 +313,10 @@
         --md-sys-color-on-harvest: 80 36 0; /* #502400 */
         --md-sys-color-harvest-container: 114 54 0; /* #723600 */
         --md-sys-color-on-harvest-container: 255 220 199; /* #FFDCC7 */
+        --app-color-greenhouse: 142 207 242; /* #8ECFF2 */
+        --app-color-on-greenhouse: 0 53 73; /* #003549 */
+        --app-color-greenhouse-container: 0 76 105; /* #004C69 */
+        --app-color-on-greenhouse-container: 196 231 255; /* #C4E7FF */
 
         --garden-ground: #806552;
         --garden-soil: #2b1d14;
@@ -354,6 +363,14 @@
       font-family: 'Material Symbols Outlined';
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
+
+    /* ===== Greenhouse badge: a blue circle on the corner of a plant's emoji, or inline after its name (.in) ===== */
+    .gh { --gh: 20px; position: absolute; right: -4px; bottom: -4px; z-index: 1; width: var(--gh); height: var(--gh); border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center; flex-shrink: 0;
+      background: rgb(var(--app-color-greenhouse)); color: rgb(var(--app-color-on-greenhouse)); pointer-events: none; }
+    .gh svg { width: 70%; height: 70%; display: block; }
+    .gh.in { --gh: 18px; position: relative; right: auto; bottom: auto; display: inline-grid; vertical-align: -4px; }
+    .gh-w { position: relative; display: inline-grid; }
+    .gh-ic { width: 1em; height: 1em; display: block; }
 
     /* ===== Garden (Plànol) ===== */
     .garden {
@@ -968,6 +985,8 @@
     .qpa-art > .s { left: 164px; top: 20px; width: 48px; height: 48px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--md-sys-color-surface)); color: rgb(var(--md-sys-color-on-surface)); animation-delay: 180ms; }
     .qpa-art > .s.late { background: rgb(var(--md-sys-color-error-container)); color: rgb(var(--md-sys-color-on-error-container)); }
     .qpa-ey { margin: 0; font: var(--md-sys-typescale-title-medium); }
+    .qpa-art > .g { left: 2px; top: 122px; width: 44px; height: 44px; border-radius: var(--md-sys-shape-corner-full); background: rgb(var(--app-color-greenhouse)); color: rgb(var(--app-color-on-greenhouse)); font-size: 26px; animation-delay: 270ms; }
+    .qpa-art > .g[hidden] { display: none; }
     .qpa-now h3 { margin: 0; font: var(--md-sys-typescale-display-medium); overflow-wrap: anywhere; text-wrap: balance; }
     /* The plant's year: a pill per month (height = success), a dot where there is no data, a flower on the best month */
     .qpa-yr { --bw: 20px; min-width: 0; display: flex; flex-direction: column; gap: var(--app-space-12); }
@@ -1210,6 +1229,7 @@
     .pc-w.pm-lifted .pc-handle::before { opacity: 0.1; }
     .pc-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center; font-size: 22px; line-height: 1;
       background: rgb(var(--md-sys-color-primary-fixed)); } /* fixed role on purpose: same as the crop pills in the garden */
+    .pc-avatar { position: relative; }
     .pc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pc-name { font: var(--md-sys-typescale-title-medium); color: rgb(var(--md-sys-color-on-surface)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pc-sup { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1387,6 +1407,53 @@
     .pc-harvest { height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; position: relative;
       border-radius: var(--md-sys-shape-corner-full); font: var(--md-sys-typescale-label-large-emphasized);
       background: rgb(var(--md-sys-color-harvest-container)); color: rgb(var(--md-sys-color-on-harvest-container)); }
+    /* Greenhouse switch, beside Collir: outlined pill = off, blue squircle = on (as the app's other toggle buttons, but blue) */
+    #plant-modal .gh-btn { height: 40px; padding: 0 16px 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; position: relative; overflow: hidden; cursor: pointer; white-space: nowrap;
+      border: 1px solid rgb(var(--md-sys-color-outline)); border-radius: var(--app-btn-r40); background: transparent; color: rgb(var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-label-large-emphasized);
+      transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard), border-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard),
+        border-radius var(--md-sys-motion-duration-medium3) var(--app-motion-spring-gentle), opacity var(--md-sys-motion-duration-short4) linear; }
+    .gh-btn .gh-ic { font-size: 22px; flex: none; color: rgb(var(--app-color-greenhouse)); transition: color var(--md-sys-motion-duration-medium2) linear; }
+    #plant-modal .gh-btn[aria-pressed="true"] { background: rgb(var(--app-color-greenhouse)); border-color: rgb(var(--app-color-greenhouse)); color: rgb(var(--app-color-on-greenhouse)); border-radius: var(--md-sys-shape-corner-medium); }
+    .gh-btn[aria-pressed="true"] .gh-ic { color: inherit; }
+    #plant-modal .gh-btn:active { border-radius: var(--pm-press-s); }
+    .gh-btn::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--md-sys-motion-duration-short4) linear; }
+    @media (hover: hover) { .gh-btn:hover::before { opacity: 0.08; } }
+    .pc-item.harvesting .gh-btn { opacity: 0; pointer-events: none; }
+    /* Pinned to the right edge, so Collir growing into Cancel·lar never pushes Confirmar out of the card */
+    .pc-actions > .pc-end { position: absolute; right: 0; bottom: 0; }
+    /* Everything on one line: Collir is only as wide as its word and grows into Cancel·lar while picking. Both keep their
+       icon at every width: as the card narrows the gaps, paddings and arrows give way (widths of a card with several plants) */
+    .pc-inner { container-type: inline-size; }
+    .pc-actions, .pc-end { gap: 6px; }
+    .pc-actions { justify-content: flex-start; }
+    #plant-modal .pc-actions > .pc-harvest { width: 92px; padding: 0; flex: none; justify-content: center; overflow: hidden;
+      transition: width var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-emphasized-decelerate), background-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard), border-color var(--md-sys-motion-duration-medium3) var(--md-sys-motion-easing-standard), border-radius var(--md-sys-motion-duration-medium2) var(--app-motion-spring-gentle); }
+    #plant-modal .pc-item.harvesting .pc-actions > .pc-harvest { width: 130px; }
+    .pc-harvest .hv-swap { justify-items: center; width: 0; justify-content: center; }
+    .pc-harvest .hv-swap > span { white-space: nowrap; }
+    .pc-harvest .hv-a { gap: 6px; }
+    #plant-modal .pc-actions > .gh-btn { padding: 0 12px 0 10px; gap: 6px; }
+    .pc-actions .gh-btn .gh-ic { font-size: 20px; }
+    @container (max-width: 351px) {
+      .pc-list:not(.single) .pc-actions, .pc-list:not(.single) .pc-end { gap: 4px; }
+      #plant-modal .pc-list:not(.single) .pc-item:not(.harvesting) .pc-actions > .pc-harvest { width: 84px; }
+      .pc-list:not(.single) .hv-a { gap: 4px; }
+      #plant-modal .pc-list:not(.single) .pc-actions > .gh-btn { padding: 0 10px 0 8px; gap: 4px; }
+      .pc-list:not(.single) .pc-mv-btn { width: 38px; }
+    }
+    @container (max-width: 339px) {
+      .pc-list:not(.single) .pc-mv-btn { width: 34px; }
+      #plant-modal .pc-list:not(.single) .pc-item:not(.harvesting) .pc-actions > .pc-harvest { width: 80px; }
+    }
+    @container (max-width: 319px) {
+      .pc-list:not(.single) .pc-actions, .pc-list:not(.single) .pc-end { gap: 3px; }
+      .pc-list:not(.single) .hv-a .material-symbols-outlined, .pc-list:not(.single) .pc-actions .gh-btn .gh-ic { font-size: 18px; }
+      .pc-list:not(.single) .hv-a { gap: 3px; }
+      #plant-modal .pc-list:not(.single) .pc-item:not(.harvesting) .pc-actions > .pc-harvest { width: 72px; }
+      #plant-modal .pc-list:not(.single) .pc-actions > .gh-btn { padding: 0 7px 0 6px; gap: 3px; }
+      .pc-list:not(.single) .pc-mv-btn { width: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) { #plant-modal .gh-btn { transition: none; } }
     .pc-harvest::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0;
       transition: opacity var(--md-sys-motion-duration-short4) linear; pointer-events: none; }
     .pc-harvest:hover::before { opacity: 0.08; }
@@ -1739,6 +1806,10 @@
     .rc-s { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); }
     .rc-q { flex-shrink: 0; text-align: right; }
     .rc-num { display: block; font: var(--md-sys-typescale-display-small); line-height: 1; }
+    .rc-gh { display: block; color: rgb(var(--app-color-greenhouse)); }
+    .rc-av .gh { --gh: 22px; }
+    .qpa-st .gh { --gh: 26px; right: 0; bottom: 0; }
+    .qpa-pk .gh { right: 0; bottom: 0; }
     .rc-u { display: block; margin-top: 2px; font: var(--md-sys-typescale-body-small); color: rgb(var(--md-sys-color-on-surface-variant)); }
 
     /* Harvest line on a plant card (item 42): one segment per week to the expected harvest, filled = weeks gone by, half = this week */
@@ -1787,12 +1858,14 @@
       grid-area: 1 / 1; width: var(--l, 192px); display: grid; color: rgb(var(--nc-fg)); will-change: translate; }
     .nc-in { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; background: rgb(var(--nc-bg)); clip-path: inset(0 round var(--md-sys-shape-corner-extra-large)); }
     .nc-in > * { transform-origin: 0 0; }
-    .nc-shp, .nc-n { will-change: transform; }
+    .nc-sw, .nc-n { will-change: transform; }
+    .nc-sw { position: relative; margin-bottom: 4px; }
+    .nc-sw .gh { --gh: 26px; }
     @container (min-width: 600px) { .nc { --nc-sz: 96px; } }
     .nc.near { --nc-bg: var(--md-sys-color-tertiary-container); --nc-fg: var(--md-sys-color-on-tertiary-container); --nc-shp: var(--md-sys-color-tertiary); }
     .nc.ready { --nc-bg: var(--md-sys-color-primary); --nc-fg: var(--md-sys-color-on-primary); }
     /* A different filled shape on each tile. It fills up from the bottom as the harvest gets closer (--p); full once it's time */
-    .nc-shp { width: var(--nc-sz); height: var(--nc-sz); margin-bottom: 4px; display: grid; place-items: center; font-size: calc(var(--nc-sz) * 0.5); line-height: 1;
+    .nc-shp { width: var(--nc-sz); height: var(--nc-sz); display: grid; place-items: center; font-size: calc(var(--nc-sz) * 0.5); line-height: 1;
       background: linear-gradient(to top, rgb(var(--nc-shp)) var(--p, 100%), rgb(var(--nc-shp) / 0.45) var(--p, 100%)); }
     /* Resum refresh: the number and its unit ("11 dies", "Ja toca") are one phrase, same font and size */
     .nc-n { display: flex; align-items: baseline; gap: 0 var(--app-space-8); margin-top: 4px; white-space: nowrap; }
@@ -2006,6 +2079,9 @@
     .hl-sup { font: var(--md-sys-typescale-body-medium); color: rgb(var(--md-sys-color-on-surface-variant)); font-variant-numeric: tabular-nums; }
     .hl-v { font-weight: 500; color: rgb(var(--md-sys-color-on-surface)); } /* value in a two-tone supporting line */
     .hl-av { align-self: start; }
+    .ht-av, .hl-av { position: relative; }
+    .ht-av .gh { --gh: 18px; right: -6px; bottom: -6px; }
+    .hl-av .gh { right: -2px; bottom: -4px; }
     /* C7: top-right cluster (chip · pills · chevron) and the second line (supporting text left, units right) */
     .hl-top { grid-area: ch; display: flex; align-items: center; justify-content: flex-end; gap: var(--app-space-8); }
     .hl-meta { grid-area: mt; display: flex; justify-content: space-between; align-items: baseline; gap: var(--app-space-8); min-width: 0; }
@@ -2114,7 +2190,7 @@
     .hn.open .hn-dlg { opacity: 1; transform: none;
       transition: transform var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized-decelerate), opacity var(--md-sys-motion-duration-medium1) linear; }
     .hn-head { display: flex; align-items: center; gap: 16px; padding: 24px 24px 16px; }
-    .hn-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center; font-size: 22px; line-height: 1;
+    .hn-avatar { position: relative; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--md-sys-shape-corner-full); display: grid; place-items: center; font-size: 22px; line-height: 1;
       background: rgb(var(--md-sys-color-primary-fixed)); /* same as the plant card avatar */
       color: rgb(var(--md-sys-color-on-primary-fixed)); } /* dark glyph: the fixed light-green disc stays light in dark mode */
     .hn-titles { min-width: 0; }
@@ -2222,6 +2298,7 @@
     .cy-it:active .cy-sh { scale: 0.92; }
     .cy-sh .qpa-shp { width: var(--s); height: var(--s); font-size: calc(var(--s) * 0.5); background: rgb(var(--md-sys-color-surface) / 0.7); }
     .cy-in .cy-it.seed .qpa-shp { background: rgb(var(--cal-seed)); }
+    .cy-sh .gh { --gh: 24px; right: -2px; bottom: -2px; }
     .cy-it b { display: block; font: var(--md-sys-typescale-title-small); overflow-wrap: anywhere; text-wrap: balance; }
     .cy-it .big { display: block; font: var(--md-sys-typescale-title-large); }
     .cy-it .l { display: block; text-wrap: balance; }
@@ -2565,6 +2642,8 @@
     .fc:focus-visible { outline: 3px solid rgb(var(--md-sys-color-secondary)); outline-offset: 2px; }
     .fc[aria-pressed="true"] { border-radius: var(--md-sys-shape-corner-large); /* = half the 32px height: fully round, and the morph from 12px stays visible (9999px would snap) */ background: rgb(var(--md-sys-color-secondary-container)); border-color: rgb(var(--md-sys-color-secondary-container)); color: rgb(var(--md-sys-color-on-secondary-container)); }
     .fc-ic { position: relative; width: 18px; height: 18px; flex-shrink: 0; }
+    .fc[data-cat="gh"] .fc-i { font-size: 18px; color: rgb(var(--app-color-greenhouse)); }
+    .fc[data-cat="gh"][aria-pressed="true"] { background: rgb(var(--app-color-greenhouse-container)); border-color: rgb(var(--app-color-greenhouse-container)); color: rgb(var(--app-color-on-greenhouse-container)); }
     .fc-ic > span { position: absolute; inset: 0; font-size: 18px; line-height: 18px;
       transition: opacity var(--md-sys-motion-duration-short4) linear, transform var(--md-sys-motion-duration-long1) var(--app-motion-spring-gentle); }
     .fc-i { color: rgb(var(--md-sys-color-on-surface-variant)); } /* chips update (2026-12-15): unselected icon = on-surface-variant, not primary */
@@ -3650,17 +3729,18 @@
         const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.plantDate || ''); if (!d || !it.plantName) return;
         const h = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.harvestDate || '');
         const weeks = h ? (Date.UTC(+h[1], +h[2] - 1, +h[3]) - Date.UTC(+d[1], +d[2] - 1, +d[3])) / 6048e5 : null;
-        if (!by.has(it.plantName)) by.set(it.plantName, []);
-        by.get(it.plantName).push({ m: +d[2] - 1, dayRaw: +d[3], weeks: weeks !== null && weeks >= 0 ? weeks : null });
+        const k = plantKey(it);
+        if (!by.has(k)) by.set(k, Object.assign([], { name: it.plantName, gh: isGh(it) }));
+        by.get(k).push({ m: +d[2] - 1, dayRaw: +d[3], weeks: weeks !== null && weeks >= 0 ? weeks : null });
       });
       const avgW = a => { const w = a.map(e => e.weeks).filter(v => v !== null); return w.length ? Math.round(w.reduce((x, y) => x + y, 0) / w.length) : null; };
       const day = a => { const v = a.map(e => e.dayRaw).sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
       const nowList = [], soon = [];
-      by.forEach((list, name) => {
-        const emoji = catEmoji(name), mine = list.filter(e => e.m === curM);
-        if (mine.length) { nowList.push({ name, emoji, times: mine.length, weeks: avgW(mine), day: day(mine) }); return; }
+      by.forEach(list => {
+        const { name, gh } = list, emoji = catEmoji(name), mine = list.filter(e => e.m === curM);
+        if (mine.length) { nowList.push({ name, gh, emoji, times: mine.length, weeks: avgW(mine), day: day(mine) }); return; }
         const win = list.map(e => ({ e, d: qpaDaysTo(now, t0, e.m, e.dayRaw) })).filter(x => x.d >= 1 && x.d <= 21);
-        if (win.length) { const es = win.map(x => x.e); soon.push({ name, emoji, times: es.length, weeks: avgW(es), days: Math.min(...win.map(x => x.d)), m: es[0].m, day: day(es) }); }
+        if (win.length) { const es = win.map(x => x.e); soon.push({ name, gh, emoji, times: es.length, weeks: avgW(es), days: Math.min(...win.map(x => x.d)), m: es[0].m, day: day(es) }); }
       });
       nowList.sort((a, b) => b.times - a.times || a.name.localeCompare(b.name, 'ca'));
       soon.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'ca'));
@@ -3674,17 +3754,18 @@
         const m = +d[2] - 1, dayRaw = +d[3];
         const p = parseFloat(it.plantQty) || 0, h = parseFloat(it.harvestQty) || 0;
         if (!(p > 0)) return; // no planted quantity, no success figure
-        if (!byPlant.has(it.plantName)) byPlant.set(it.plantName, []);
-        byPlant.get(it.plantName).push({ m, dayRaw, succ: Math.min(100, (h / p) * 100) });
+        const k = plantKey(it);
+        if (!byPlant.has(k)) byPlant.set(k, Object.assign([], { name: it.plantName, gh: isGh(it) }));
+        byPlant.get(k).push({ m, dayRaw, succ: Math.min(100, (h / p) * 100) });
       });
       const plants = [];
-      byPlant.forEach((list, name) => {
-        const sums = Array(12).fill(0), ns = Array(12).fill(0);
+      byPlant.forEach((list, key) => {
+        const { name, gh } = list, sums = Array(12).fill(0), ns = Array(12).fill(0);
         list.forEach(e => { sums[e.m] += e.succ; ns[e.m]++; });
         const avg = sums.map((v, i) => ns[i] ? v / ns[i] : null);
         let best = null;
         avg.forEach((v, i) => { if (v !== null && ns[i] >= 2 && (!best || v > best.v + 1e-9)) best = { v, m: i }; });
-        plants.push({ name, emoji: catEmoji(name), list, avg, best });
+        plants.push({ key, name, gh, emoji: catEmoji(name), list, avg, best });
       });
       // Card 1: planted this month before
       const card1 = plants.filter(pl => pl.avg[curM] !== null).map(pl => {
@@ -3696,13 +3777,13 @@
         return { ...pl, s, state };
       }).sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'ca'));
       // Card 2: not in card 1, planted before in the next 21 normalized days
-      const inCard1 = new Set(card1.map(r => r.name)), card2 = []; let nextUp = null;
+      const inCard1 = new Set(card1.map(r => r.key)), card2 = []; let nextUp = null;
       plants.forEach(pl => {
-        if (inCard1.has(pl.name)) return;
+        if (inCard1.has(pl.key)) return;
         const ds = pl.list.map(e => ({ d: qpaDaysTo(now, t0, e.m, e.dayRaw), succ: e.succ })); // days from today to each planting's next occurrence
         const win = ds.filter(x => x.d >= 1 && x.d <= 21);
         if (win.length) card2.push({ ...pl, days: Math.min(...win.map(x => x.d)), s: win.reduce((a, x) => a + x.succ, 0) / win.length });
-        else { const later = ds.filter(x => x.d > 21).map(x => x.d); if (later.length) { const d = Math.min(...later); if (!nextUp || d < nextUp.days) nextUp = { name: pl.name, emoji: pl.emoji, days: d }; } }
+        else { const later = ds.filter(x => x.d > 21).map(x => x.d); if (later.length) { const d = Math.min(...later); if (!nextUp || d < nextUp.days) nextUp = { name: pl.name, gh: pl.gh, emoji: pl.emoji, days: d }; } }
       });
       card2.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name, 'ca'));
       return { curM, card1, card2, nextUp, ll: qpaComputeLl(now, curM, t0) };
@@ -3736,7 +3817,7 @@
       q('.p').textContent = Math.round(r.s) + '%';
       q('.s').className = 's ' + st; q('.s > span').textContent = QPA_ST[st];
       q('.qpa-ey').textContent = qpaSay(r, curM, i === 0);
-      q('h3').textContent = r.name;
+      q('h3').innerHTML = escHtml(r.name) + ghSr(r.gh); q('.g').hidden = !r.gh;
       box.querySelectorAll('.qpa-mo').forEach((el, m) => {
         const v = r.avg[m];
         el.className = `qpa-mo${m === curM ? ' now' : ''}${v === null ? ' nul' : ''}${r.best && m === r.best.m ? ' best' : ''}`;
@@ -3755,7 +3836,7 @@
     function qpaQuiet(now, curM, nextUp) {
       if (!nextUp) return `<div class="qpa-quiet one"><section class="qpa-qm enter-rise" style="--i:0">${qpaArt('eco')}<div><h3>Encara no hi ha recomanacions</h3><p>Quan tinguis més collites a l'historial, aquí veuràs què et funciona millor cada mes.</p></div></section></div>`;
       return `<div class="qpa-quiet"><section class="qpa-qm enter-rise" style="--i:0">${qpaArt(qpaSeason(curM))}<div><h3>Un ${qpaMonthL(curM)} tranquil</h3><p>Segons el teu historial, no toca plantar ni sembrar res fins ${qpaDateIn(now, 21)}.</p></div></section>
-        <section class="qpa-hero enter-rise" style="--i:1" aria-label="Pròxima planta"><div class="qpa-hero-top"><span class="qpa-av" aria-hidden="true"><span>${nextUp.emoji}</span></span><div><div class="qpa-hero-bs">Pròxima planta</div><div class="qpa-hero-nm">${escHtml(nextUp.name)}</div></div></div>
+        <section class="qpa-hero enter-rise" style="--i:1" aria-label="Pròxima planta"><div class="qpa-hero-top"><span class="qpa-av" aria-hidden="true"><span>${nextUp.emoji}</span>${ghBadge(nextUp.gh)}</span><div><div class="qpa-hero-bs">Pròxima planta</div><div class="qpa-hero-nm">${escHtml(nextUp.name)}${ghSr(nextUp.gh)}</div></div></div>
           <div><div class="qpa-big">${nextUp.days}<small>dies</small></div><div class="qpa-hero-lb">Cap ${qpaDateIn(now, nextUp.days)}</div></div></section></div>`;
     }
     const qpaArt = icon => `<div class="qpa-art" aria-hidden="true"><span class="a"><span class="material-symbols-outlined">${icon}</span></span><span class="b"><span class="material-symbols-outlined">potted_plant</span></span><span class="c"></span></div>`;
@@ -3767,22 +3848,22 @@
       if (!card1.length && !card2.length && !ll.now.length && !ll.soon.length) { body.innerHTML = qpaQuiet(now, curM, nextUp); return; }
       // Now: the month's plants, one in the big container and the rest as shapes to pick from
       const plant = card1.length ? `<section class="qpa-now enter-rise" style="--i:0"><div class="qpa-now-g">
-          <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m"><span></span></span><span class="p"></span><span class="s"><span class="material-symbols-outlined"></span></span></div>
+          <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m"><span></span></span><span class="p"></span><span class="s"><span class="material-symbols-outlined"></span></span><span class="g" hidden>${GH_SVG}</span></div>
           <div aria-live="polite"><p class="qpa-ey"></p><h3></h3></div>
           <div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació:</div><div class="qpa-yr-b" role="img">${[...'GFMAMJJASOND'].map(c => `<div class="qpa-mo"><div class="qpa-mo-t"><i></i></div><b>${c}</b></div>`).join('')}</div></div>
-          ${card1.length > 1 ? `<div class="qpa-pk" role="group" aria-label="Per plantar ${qpaIn(curM)}">${card1.map((r, i) => `<button type="button" onclick="qpaPick(${i})">${qpaShp(i, r.emoji)}<span class="qpa-pk-n">${escHtml(r.name)}</span></button>`).join('')}</div>` : ''}
+          ${card1.length > 1 ? `<div class="qpa-pk" role="group" aria-label="Per plantar ${qpaIn(curM)}">${card1.map((r, i) => `<button type="button" onclick="qpaPick(${i})"><span class="gh-w">${qpaShp(i, r.emoji)}${ghBadge(r.gh)}</span><span class="qpa-pk-n">${escHtml(r.name)}${ghSr(r.gh)}</span></button>`).join('')}</div>` : ''}
         </div></section>`
         : `<section class="qpa-qm enter-rise" style="--i:0">${qpaArt(qpaSeason(curM))}<div><h3>Encara no has plantat res ${qpaIn(curM)}</h3></div></section>`;
       // Now: seeds to sow, with the month they are usually picked
       const pickM = r => r.weeks === null ? '' : `, collita ${qpaIn(new Date(now.getFullYear(), now.getMonth(), now.getDate() + r.weeks * 7).getMonth())}`;
       const sow = ll.now.length ? `<section class="qpa-sow enter-rise" style="--i:1"><div class="qpa-art" aria-hidden="true">${ll.now.slice(0, 3).map((r, i) => qpaShp([3, 1, 5][i], r.emoji, 'n' + i)).join('')}</div>
-          <div><h3>Llavors per sembrar</h3><ul>${ll.now.map(r => `<li><b>${escHtml(r.name)}</b>Sols sembrar cap al dia ${r.day}${pickM(r)}</li>`).join('')}</ul></div></section>` : '';
+          <div><h3>Llavors per sembrar</h3><ul>${ll.now.map(r => `<li><b>${escHtml(r.name)}${ghIn(r.gh)}</b>Sols sembrar cap al dia ${r.day}${pickM(r)}</li>`).join('')}</ul></div></section>` : '';
       // Soon: plants and seeds together, nearest first; with none, the next plant further ahead
       const soon = [...card2.map(r => ({ ...r, sub: `${Math.round(r.s)}% d'èxit` })), ...ll.soon.map(r => ({ ...r, seed: true, sub: 'Llavor per sembrar' }))].sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'ca'));
       const far = !soon.length && nextUp, stops = far ? [{ ...nextUp, sub: `Cap ${qpaDateIn(now, nextUp.days)}` }] : soon;
       const path = stops.length ? `<section class="qpa-soon enter-rise" style="--i:2"><h3>${far ? 'Més endavant' : 'Properes 3 setmanes'}</h3><p>${far ? 'La pròxima planta segons el teu historial' : `Fins ${qpaDateIn(now, 21)}`}</p>
-          <ol class="qpa-path">${stops.map((r, i) => `<li class="${r.seed ? 'seed' : ''}"><div class="qpa-st">${qpaShp(i + 1, r.emoji, '', `--s:${Math.round(104 - Math.min(r.days, 21) / 21 * 36)}px`)}</div>
-            <div><div class="qpa-dd">${r.days} ${r.days === 1 ? 'dia' : 'dies'}</div><div class="qpa-dn">${escHtml(r.name)}</div><div class="qpa-ds">${r.sub}</div></div></li>`).join('')}</ol></section>` : '';
+          <ol class="qpa-path">${stops.map((r, i) => `<li class="${r.seed ? 'seed' : ''}"><div class="qpa-st"><span class="gh-w">${qpaShp(i + 1, r.emoji, '', `--s:${Math.round(104 - Math.min(r.days, 21) / 21 * 36)}px`)}${ghBadge(r.gh)}</span></div>
+            <div><div class="qpa-dd">${r.days} ${r.days === 1 ? 'dia' : 'dies'}</div><div class="qpa-dn">${escHtml(r.name)}${ghSr(r.gh)}</div><div class="qpa-ds">${r.sub}</div></div></li>`).join('')}</ol></section>` : '';
       body.innerHTML = `<div class="qpa-pair${sow ? '' : ' one'}">${plant}${sow}</div>${path}`;
       qpaPick(0);
     }
@@ -3854,8 +3935,8 @@
       const by = new Map();
       Object.entries(appData.cellSides || {}).forEach(([key, list]) => (list || []).forEach((c, i) => {
         if (!c || !c.plantName) return;
-        const ll = isLl(c), k = `${ll ? 'L' : 'U'}|${nmTrim(c.plantName)}|${c.plantDate || ''}`;
-        if (!by.has(k)) by.set(k, { k, of: [], ll, type: hvType(c.plantName), name: c.plantName, emoji: c.emoji || getPlantEmoji(c.plantName), date: c.plantDate, left: 0 });
+        const ll = isLl(c), gh = isGh(c), k = `${plantKey(c)}|${c.plantDate || ''}`;
+        if (!by.has(k)) by.set(k, { k, of: [], ll, gh, type: hvType(c.plantName), name: c.plantName, emoji: c.emoji || getPlantEmoji(c.plantName), date: c.plantDate, left: 0 });
         const r = by.get(k), left = hvLeft(c);
         r.of.push({ key, i, left }); r.left += left;
         hvPicks(c).forEach(h => { const t = ut(h.date); if (t !== null) r.last = Math.max(r.last || 0, t); });
@@ -3863,7 +3944,7 @@
       const rows = [...by.values()];
       rows.forEach(r => {
         if (r.last) { r.sec = 'pick'; return; }
-        const p = ut(r.date), all = samples.get((r.ll ? 'L|' : 'U|') + nmTrim(r.name));
+        const p = ut(r.date), all = ncSamplesOf(samples, r);
         if (p !== null && all && all.length) {
           const pm = new Date(p).getUTCMonth();
           const near = all.filter(s => { const dm = Math.abs(s.m - pm); return Math.min(dm, 12 - dm) <= 1; });
@@ -3960,8 +4041,8 @@
       const on = chaSel.has(r.k), idx = chaRows.indexOf(r);
       return `<div class="cha-it${on ? ' on open' : ''}" data-k="${escHtml(r.k)}">
         <div class="cha-hd" onclick="chaTap(event, ${idx})">
-          <button type="button" class="cha-ckb" role="checkbox" aria-checked="${on}" aria-label="${escHtml(`${r.name}, ${chaSub(r)}`)}"><span class="cha-ck" aria-hidden="true"><span class="material-symbols-outlined">check</span></span></button>
-          <span class="qpa-av" style="--av:40px" aria-hidden="true"><span>${escHtml(r.emoji)}</span></span>
+          <button type="button" class="cha-ckb" role="checkbox" aria-checked="${on}" aria-label="${escHtml(`${r.name}${r.gh ? ', ' + GH_TXT : ''}, ${chaSub(r)}`)}"><span class="cha-ck" aria-hidden="true"><span class="material-symbols-outlined">check</span></span></button>
+          <span class="qpa-av" style="--av:40px" aria-hidden="true"><span>${escHtml(r.emoji)}</span>${ghBadge(r.gh)}</span>
           <span class="cha-tx"><span class="cha-nm">${escHtml(r.name)}</span><span class="cha-sb">${chaSub(r)}</span></span>
         </div>${on ? chaFieldHtml(r) : ''}</div>`;
     }
@@ -4142,6 +4223,19 @@
     const isLl = o => !!o && o.llavors === true;
     const histUnits = () => (appData.history || []).filter(h => !isLl(h)); // history of unit plantings only (llavors have their own views)
 
+    // ===== Hivernacle (greenhouse): a planting with hivernacle === true is under glass now (hivernacleData = the day it was
+    // switched on). Taken out on a later day it keeps hivernacleAbans, so its history record still says it was there.
+    // Files without these fields are plain outdoor plantings. Greenhouse and outdoor results are counted apart (plantKey). =====
+    const isGh = o => !!o && o.hivernacle === true;
+    const wasGh = o => isGh(o) || (!!o && o.hivernacleAbans === true);
+    const plantKey = (o, gh = isGh(o)) => `${isLl(o) ? 'L' : 'U'}${gh ? 'H' : ''}|${nmTrim(o.plantName)}`;
+    // Icon: a seedling in a glass house, redrawn from the one the owner chose; solid leaves so that it reads from 18px badges up
+    const GH_SVG = '<svg class="gh-ic" viewBox="8 8 80 80" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 83h58a4 4 0 0 0 4-4V42.6C81 38.4 79.2 34.9 75.9 32.4L52.4 14.6a7.3 7.3 0 0 0-8.8 0L20.1 32.4C16.8 34.9 15 38.4 15 42.6V79a4 4 0 0 0 4 4z"/><path fill="currentColor" stroke-width="5" d="M28 56C28 47.5 31.8 42.5 37.2 42.5 40.6 42.5 43 45.4 43 49S40.6 55.5 37 55.5C33.6 55.5 31.6 54.6 28 56zM68 56C68 47.5 64.2 42.5 58.8 42.5 55.4 42.5 53 45.4 53 49S55.4 55.5 59 55.5C62.4 55.5 64.4 54.6 68 56z"/><path stroke-width="6" d="M48 70V59.5C48 56 46 53.5 42 52.5M48 59.5C48 56 50 53.5 54 52.5"/></svg>';
+    const GH_TXT = "a l'hivernacle";
+    const ghBadge = on => on ? `<i class="gh" aria-hidden="true">${GH_SVG}</i>` : '';                                            // over an emoji
+    const ghIn = on => on ? ` <i class="gh in" role="img" aria-label="${GH_TXT}" title="A l'hivernacle">${GH_SVG}</i>` : ''; // after a name
+    const ghSr = on => on ? `<span class="sr-only">, ${GH_TXT}</span>` : '';
+
     let dataVer = 0; // bumps on every save; undo of a merge only applies if nothing changed since
     function saveData() {
       persistLocal();
@@ -4279,7 +4373,7 @@
         const ll = isLl(c), type = hvType(c.plantName);
         out.push({ id: `o|${key}|${i}`, open: true, src: c, plantName: c.plantName, plantQty: ll ? '' : c.plantQty, plantDate: c.plantDate || '',
           harvestDate: hvPicks(c).map(h => h.date).sort()[0] || '', harvestQty: ll || type === 'repetida' ? '' : String(hvSum(c, 'h')),
-          ...(ll ? { llavors: true } : {}), emoji: c.emoji || getPlantEmoji(c.plantName), notes: c.notes || [], harvestType: type, harvests: hs });
+          ...(ll ? { llavors: true } : {}), ...(wasGh(c) ? { hivernacle: true } : {}), emoji: c.emoji || getPlantEmoji(c.plantName), notes: c.notes || [], harvestType: type, harvests: hs });
       }));
       return out;
     }
@@ -4298,9 +4392,9 @@
       if (row.dataset.sig !== sig) {
         const had = row.contains(document.activeElement) ? document.activeElement.dataset.cat : null, left = row.scrollLeft;
         row.innerHTML = avail.map(id => {
-          const c = id === 'none' ? CAT_NONE : catInfo(id);
+          const c = id === 'none' ? CAT_NONE : id === 'gh' ? { label: 'Hivernacle' } : catInfo(id);
           return `<button type="button" class="fc" data-cat="${id}" aria-pressed="false" onclick="catChipToggle('${which}', '${id}')">
-            <span class="fc-ic" aria-hidden="true"><span class="material-symbols-outlined fc-i">${c.icon}</span><span class="material-symbols-outlined fc-ck">check</span></span>${c.label}</button>`;
+            <span class="fc-ic" aria-hidden="true">${id === 'gh' ? `<span class="fc-i">${GH_SVG}</span>` : `<span class="material-symbols-outlined fc-i">${c.icon}</span>`}<span class="material-symbols-outlined fc-ck">check</span></span>${c.label}</button>`;
         }).join('');
         if (lead) row.prepend(lead);
         row.dataset.sig = sig; row.scrollLeft = left;
@@ -4365,11 +4459,11 @@
       const fl = historyFiltered(true);
       historyGroups(fl.filter(h => !isLl(h))).forEach(g => {
         if (g.items.length === 1) { out.add('e' + g.items[0].id); return; }
-        out.add('g' + g.plantName);
-        if (histOpen.has(g.plantName)) g.items.forEach(it => out.add('e' + it.id));
+        out.add('g' + g.key);
+        if (histOpen.has(g.key)) g.items.forEach(it => out.add('e' + it.id));
       });
       const lg = llavorsGroup(fl.filter(isLl));
-      if (lg) { out.add('g' + lg.plantName); if (histOpen.has(lg.plantName)) lg.items.forEach(it => out.add('e' + it.id)); }
+      if (lg) { out.add('g' + lg.key); if (histOpen.has(lg.key)) lg.items.forEach(it => out.add('e' + it.id)); }
       return out;
     }
     const histAnimate = () => { histCatsPaint(); fxFilter(document.getElementById('history-results'), histFutureKeys(), renderHistoryTable); hfSync(); };
@@ -4379,7 +4473,9 @@
       if (s.has(id)) s.delete(id); else s.add(id);
       if (which === 'hist') histAnimate(); else if (which === 'pl') plAnimate(); else if (which === 'cha') chaRender(); else calAnimate();
     }
-    function histCatsPaint() { catChipsPaint('hf-cats', 'hf-cat-row', catAvail((appData.history || []).map(h => catOf(h.plantName))), histCats, 'hist'); }
+    // The "Hivernacle" chip narrows the categories instead of joining them
+    const histPass = it => (!histCats.has('gh') || isGh(it)) && catPass(new Set([...histCats].filter(x => x !== 'gh')), catOf(it.plantName));
+    function histCatsPaint() { catChipsPaint('hf-cats', 'hf-cat-row', [...(histAll().some(isGh) ? ['gh'] : []), ...catAvail((appData.history || []).map(h => catOf(h.plantName)))], histCats, 'hist'); }
     const plCatsAvail = () => catAvail((appData.plants || []).map(catOfPlant));
     function plCatsPaint() { catChipsPaint('pl-cats', 'pl-cat-row', plCatsAvail(), plCats, 'pl'); }
     function plFilteredPlants(all) {
@@ -5085,7 +5181,7 @@
           <div class="pc-top">
           <span class="pc-handle" aria-hidden="true" title="Arrossega per canviar l'ordre"><span class="material-symbols-outlined">drag_indicator</span></span>
           <button type="button" class="pc-head" onclick="toggleCropItem(${idx})" onkeydown="pmHeadKey(event, ${idx})" aria-expanded="${idx === pmOpenIdx}" aria-controls="pc-body-${idx}">
-            <span class="pc-avatar" aria-hidden="true">${currentEmoji}</span>
+            <span class="pc-avatar" aria-hidden="true">${currentEmoji}${ghBadge(isGh(crop))}</span>
             <span class="pc-text">
               <span class="pc-name">${crop.plantName ? escHtml(crop.plantName) : 'Nova planta'}</span>
               <span class="pc-sup" id="crop-sup-${idx}">${cropSummary(crop)}</span>
@@ -5106,6 +5202,7 @@
             <button type="button" class="m3-btn pc-harvest" id="hv-toggle-${idx}" onclick="toggleHarvest(${idx})" aria-expanded="false" aria-controls="hv-${idx}">
               <span class="hv-swap"><span class="hv-a"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>Collir</span><span class="hv-b" aria-hidden="true"><span class="material-symbols-outlined" aria-hidden="true">close</span>Cancel·lar</span></span>
             </button>
+            <button type="button" class="m3-btn gh-btn" id="gh-btn-${idx}" aria-pressed="${isGh(crop)}" onclick="ghToggle(${idx})">${GH_SVG}Hivernacle</button>
             <div class="pc-end">
             <div class="pc-mv" role="group" aria-label="Ordre al bancal">
               <button type="button" class="pc-mv-btn pc-mv-up" onclick="pmMove(${idx}, -1, this)" aria-label="Moure amunt" title="Moure amunt" aria-disabled="${idx === 0}"><span class="material-symbols-outlined">arrow_upward</span></button>
@@ -5830,6 +5927,7 @@
       toggle.querySelector('.hv-a').setAttribute('aria-hidden', on); toggle.querySelector('.hv-b').setAttribute('aria-hidden', !on);
       del.inert = on;
       const mv = item.querySelector('.pc-mv'); if (mv) mv.inert = on;
+      const gb = item.querySelector('.gh-btn'); if (gb) gb.inert = on;
       ok.tabIndex = on ? 0 : -1; ok.setAttribute('aria-hidden', !on);
       if (!on) delete pmHarvest[idx];
       if (moveFocus) setTimeout(() => {
@@ -5869,6 +5967,7 @@
         harvestDate: first,
         harvestQty: hq,
         ...(ll ? { llavors: true } : {}),
+        ...(wasGh(crop) ? { hivernacle: true } : {}),
         emoji: crop.emoji || getPlantEmoji(crop.plantName),
         notes: crop.notes ? JSON.parse(JSON.stringify(crop.notes)) : [],
         harvestType: type,
@@ -6187,6 +6286,22 @@
 
 
 
+    function ghToggle(idx) {
+      const c = currentCropsWorkingCopy[idx]; if (!c) return;
+      const today = isoLocalDate(new Date());
+      if (isGh(c)) {
+        if (c.hivernacleData && c.hivernacleData < today) c.hivernacleAbans = true; // the same day = a correction, no trace
+        delete c.hivernacle; delete c.hivernacleData;
+      } else {
+        const o = c.__orig; // switched off and on again before saving: as it was
+        if (isGh(o)) { c.hivernacle = true; c.hivernacleData = o.hivernacleData; if (!o.hivernacleAbans) delete c.hivernacleAbans; }
+        else { c.hivernacle = true; c.hivernacleData = today; }
+      }
+      document.getElementById(`gh-btn-${idx}`).setAttribute('aria-pressed', isGh(c));
+      const av = document.querySelector(`#modal-crops-container .pc-item[data-i="${idx}"] .pc-avatar`), b = av.querySelector('.gh');
+      if (b) b.remove(); else av.insertAdjacentHTML('beforeend', ghBadge(true));
+      buzz(10);
+    }
     function updateCropField(idx, field, val) {
       currentCropsWorkingCopy[idx][field] = val;
       const sup = document.getElementById(`crop-sup-${idx}`);
@@ -6300,14 +6415,14 @@
 
     function renderSummaryView() {
       const host = document.getElementById('summary-content');
-      const counts = {}, emojis = {}, dates = {}, llavors = new Map(); // llavors: plant name → emoji (sown seeds currently in the grid)
+      const counts = {}, emojis = {}, dates = {}, inGh = {}, llavors = new Map(); // llavors: plant name → emoji (sown seeds currently in the grid)
       let total = 0, oldestCrop = null, latestCrop = null;
       Object.values(appData.cellSides).forEach(list => (list || []).forEach(crop => {
         if (!crop || !crop.plantName) return;
-        if (isLl(crop)) { const ln = nmTrim(crop.plantName); if (ln && !llavors.has(ln)) llavors.set(ln, crop.emoji || getPlantEmoji(ln)); return; } // not counted as units
+        if (isLl(crop)) { const ln = nmTrim(crop.plantName); const lk = plantKey(crop); if (ln && !llavors.has(lk)) llavors.set(lk, { name: ln, gh: isGh(crop), emoji: crop.emoji || getPlantEmoji(ln) }); return; } // not counted as units
         const n = crop.plantName, qty = hvLeft(crop); // item 43: plants still in the ground
         if (!qty) return;
-        counts[n] = (counts[n] || 0) + qty; total += qty;
+        counts[n] = (counts[n] || 0) + qty; total += qty; if (isGh(crop)) inGh[n] = (inGh[n] || 0) + qty;
         if (!emojis[n]) emojis[n] = crop.emoji || getPlantEmoji(n);
         if (crop.plantDate) {
           (dates[n] || (dates[n] = new Set())).add(crop.plantDate);
@@ -6340,9 +6455,9 @@
       const card = c => {
         const nc = ncAll.find(x => !x.ll && x.name === nmTrim(c.name));
         return `<div class="rc"><div class="rc-top">
-          <div class="rc-pl"><span class="rc-av" aria-hidden="true"><span>${escHtml(emojis[c.name])}</span></span>
+          <div class="rc-pl"><span class="rc-av" aria-hidden="true"><span>${escHtml(emojis[c.name])}</span>${ghBadge(inGh[c.name])}</span>
           <div class="rc-t"><span class="rc-n">${escHtml(c.name)}</span>
-            <span class="rc-s">${plantingDatesLabel(dates[c.name] ? [...dates[c.name]].sort() : [])}</span></div></div>
+            <span class="rc-s">${plantingDatesLabel(dates[c.name] ? [...dates[c.name]].sort() : [])}</span>${inGh[c.name] ? inGh[c.name] < c.qty ? `<span class="rc-s rc-gh">${inGh[c.name]} ${GH_TXT}</span>` : ghSr(true) : ''}</div></div>
           <div class="rc-q"><span class="rc-num">${c.qty}</span><span class="rc-u">${c.qty === 1 ? 'unitat' : 'unitats'}</span></div></div>
           ${rcHarvest(nc)}</div>`;
       };
@@ -6358,7 +6473,7 @@
 
 
     // ===== Propera collita (item 41) =====
-    const ncShp = (i, emoji, prog) => `<span class="nc-shp" style="clip-path:${qpaShape(i)};--p:${Math.round(Math.max(0, Math.min(1, prog)) * 100)}%" aria-hidden="true"><span>${escHtml(emoji)}</span></span>`;
+    const ncShp = (i, emoji, prog, gh) => `<span class="nc-sw"><span class="nc-shp" style="clip-path:${qpaShape(i)};--p:${Math.round(Math.max(0, Math.min(1, prog)) * 100)}%" aria-hidden="true"><span>${escHtml(emoji)}</span></span>${ghBadge(gh)}</span>`;
     // Material's multi-browse carousel. nc.p = how many cards have gone by; at every whole number the sizes add up to the full width, and in
     // between each card's size is interpolated, so the row always fills the page column exactly and the gaps stay even.
     const NC_GAP = 8, NC_MIN = 177; // narrowest large card: "128 dies" on one line
@@ -6449,13 +6564,18 @@
       const add = (o, first) => {
         if (!o || !o.plantName) return;
         const p = ms(o.plantDate), h = ms(first); if (!p || !h || h.t <= p.t) return;
-        const k = (isLl(o) ? 'L|' : 'U|') + nmTrim(o.plantName);
+        const k = plantKey(o);
         if (!samples.has(k)) samples.set(k, []);
         samples.get(k).push({ m: p.m, gap: (h.t - p.t) / 864e5 });
       };
       (appData.history || []).forEach(it => add(it, it && it.harvestDate));
       Object.values(appData.cellSides || {}).forEach(list => (list || []).forEach(c => add(c, hvPicks(c).map(x => x.date).sort()[0])));
       return samples;
+    }
+    // A greenhouse plant with no harvests of its own under glass yet is estimated from the outdoor ones
+    function ncSamplesOf(samples, r) {
+      const o = { llavors: r.ll, plantName: r.name }, own = samples.get(plantKey(o, r.gh));
+      return own && own.length ? own : r.gh ? samples.get(plantKey(o, false)) : own;
     }
     function ncCompute(now) {
       const iso = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -6467,8 +6587,8 @@
       Object.values(appData.cellSides || {}).forEach(list => (list || []).forEach(c => {
         if (!c || !c.plantName) return;
         const p = ms(c.plantDate); if (!p) return;
-        const ll = isLl(c), name = nmTrim(c.plantName), k = (ll ? 'L|' : 'U|') + name;
-        if (!groups.has(k)) groups.set(k, { name, ll, emoji: c.emoji || getPlantEmoji(name), by: new Map() });
+        const ll = isLl(c), gh = isGh(c), name = nmTrim(c.plantName), k = plantKey(c);
+        if (!groups.has(k)) groups.set(k, { name, ll, gh, emoji: c.emoji || getPlantEmoji(name), by: new Map() });
         const g = groups.get(k), e = g.by.get(c.plantDate) || { p, qty: 0, picks: 0, lastPick: null };
         e.qty += ll ? 0 : hvLeft(c);
         // Item 43: a planting already being picked ("En collita"): how many harvests and the last one
@@ -6476,18 +6596,18 @@
         g.by.set(c.plantDate, e);
       }));
       const out = [];
-      groups.forEach((g, k) => {
+      groups.forEach(g => {
         // Being picked: one "En collita" tile for the plant (the planting picked longest ago first), estimate not needed
         const picking = [...g.by.values()].filter(e => e.picks > 0);
         if (picking.length) {
           const e = picking.sort((a, b) => a.lastPick.t - b.lastPick.t)[0];
           const since = Math.max(0, Math.round((t0 - e.lastPick.t) / 864e5));
           const rank = [...g.by.values()].filter(x => x.p.t < e.p.t).length + 1;
-          out.push({ name: g.name, ll: g.ll, emoji: g.emoji, picking: true, since, picks: e.picks, days: -100000 - since, prog: 1, qty: e.qty,
+          out.push({ name: g.name, ll: g.ll, gh: g.gh, emoji: g.emoji, picking: true, since, picks: e.picks, days: -100000 - since, prog: 1, qty: e.qty,
             several: g.by.size > 1, rank, count: g.by.size, gap: 0, elapsed: 0, n: e.picks });
           return;
         }
-        const all = samples.get(k); if (!all || !all.length) return;
+        const all = ncSamplesOf(samples, g); if (!all || !all.length) return;
         let best = null;
         g.by.forEach(e => {
           const near = all.filter(s => { const dm = Math.abs(s.m - e.p.m); return Math.min(dm, 12 - dm) <= 1; });
@@ -6499,7 +6619,7 @@
         const days = Math.round((best.exp - t0) / 864e5), span = Math.max(1, best.exp - best.p.t);
         const prog = Math.max(0, Math.min(1, (t0 - best.p.t) / span));
         const e = new Date(best.exp);
-        out.push({ name: g.name, ll: g.ll, emoji: g.emoji, days, prog: days <= 0 ? 1 : prog, n: best.n, qty: best.qty, several: g.by.size > 1, rank, count: g.by.size, gap: best.gap, elapsed: Math.max(0, Math.round((t0 - best.p.t) / 864e5)),
+        out.push({ name: g.name, ll: g.ll, gh: g.gh, emoji: g.emoji, days, prog: days <= 0 ? 1 : prog, n: best.n, qty: best.qty, several: g.by.size > 1, rank, count: g.by.size, gap: best.gap, elapsed: Math.max(0, Math.round((t0 - best.p.t) / 864e5)),
           y: e.getUTCFullYear(), m: e.getUTCMonth(), d: e.getUTCDate() });
       });
       return out.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'ca'));
@@ -6517,9 +6637,9 @@
         const sub = ready ? (t.days === 0 ? 'avui' : 'fa ' + (-t.days) + (t.days === -1 ? ' dia' : ' dies')) : date; // option A: just the date
         const big = ready ? 'Ja' : t.days, unit = ready ? 'toca' : (t.days === 1 ? 'dia' : 'dies');
         const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : ''; // only when there are several plantings
-        const aria = `${t.name}${t.ll ? ' (llavor)' : ''}: ${ready ? 'ja toca collir' : 'collita prevista el ' + date + ', d’aquí a ' + t.days + (t.days === 1 ? ' dia' : ' dies')}`;
+        const aria = `${t.name}${t.ll ? ' (llavor)' : ''}${t.gh ? ', ' + GH_TXT : ''}: ${ready ? 'ja toca collir' : 'collita prevista el ' + date + ', d’aquí a ' + t.days + (t.days === 1 ? ' dia' : ' dies')}`;
         return `<div class="nc${ready ? ' ready' : near ? ' near' : ''}${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}"><div class="nc-in">
-          ${ncShp(i, t.emoji, t.prog)}
+          ${ncShp(i, t.emoji, t.prog, t.gh)}
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
           <div class="nc-sub">${sub}</div>
@@ -6537,9 +6657,9 @@
       const big = t.since === 0 ? 'Avui' : t.since, unit = t.since === 0 ? '' : (t.since === 1 ? 'dia' : 'dies');
       const sub = t.since === 0 ? 'collit avui' : 'des de l’última'; // option A: no counts
       const first = t.several ? `${t.rank}a ${t.ll ? 'sembra' : 'plantació'}` : '';
-      const aria = `${t.name}: en collita, ${t.picks} ${col}, ${t.since === 0 ? 'l’última avui' : `l’última fa ${t.since} ${t.since === 1 ? 'dia' : 'dies'}`}`;
+      const aria = `${t.name}${t.gh ? ', ' + GH_TXT : ''}: en collita, ${t.picks} ${col}, ${t.since === 0 ? 'l’última avui' : `l’última fa ${t.since} ${t.since === 1 ? 'dia' : 'dies'}`}`;
       return `<div class="nc ready picking${t.ll ? ' ll' : ''}" role="listitem" aria-label="${escHtml(aria)}"><div class="nc-in">
-          ${ncShp(i, t.emoji, 1)}
+          ${ncShp(i, t.emoji, 1, t.gh)}
           <div class="nc-n"><b>${big}</b><i>${unit}</i></div>
           <div class="nc-name">${escHtml(t.name)}</div>
           <div class="nc-sub">${sub}</div>
@@ -6677,8 +6797,8 @@
       const ll = document.getElementById('summary-ll'), llc = document.getElementById('summary-ll-chips');
       if (ll && llc) {
         ll.hidden = !(llavors && llavors.size);
-        llc.innerHTML = llavors && llavors.size ? [...llavors].sort((a, b) => a[0].localeCompare(b[0], 'ca'))
-          .map(([n, e]) => `<span class="rt-chip"><span aria-hidden="true">${escHtml(e)}</span>${escHtml(n)}</span>`).join('') : '';
+        llc.innerHTML = llavors && llavors.size ? [...llavors.values()].sort((a, b) => a.name.localeCompare(b.name, 'ca') || a.gh - b.gh)
+          .map(x => `<span class="rt-chip"><span aria-hidden="true">${escHtml(x.emoji)}</span>${escHtml(x.name)}${ghIn(x.gh)}</span>`).join('') : '';
       }
       const ic = n => `<span class="material-symbols-outlined" aria-hidden="true">${n}</span>`;
       const head = (icon, label, value, sub, cls) => ({ cls, html: `<div class="rt-h">${ic(icon)}${label}</div>
@@ -6702,7 +6822,7 @@
       const end = document.getElementById('history-date-end').value;
       return histAll().filter(h => withLl || !isLl(h)).filter(item => { // item 43: open plantings included
         const pDate = item.plantDate || '';
-        return normTxt(item.plantName).includes(q) && (!start || pDate >= start) && (!end || pDate <= end) && catPass(histCats, catOf(item.plantName));
+        return normTxt(item.plantName).includes(q) && (!start || pDate >= start) && (!end || pDate <= end) && histPass(item);
       });
     }
 
@@ -6875,18 +6995,20 @@
       if (!it.open && hvList(it).length < 2) return '';
       return `<button type="button" class="hx-np" onclick="openHistoryHarvests('${escHtml(String(it.id))}', this)" title="Collites" aria-label="Veure les collites (${n})"><span class="material-symbols-outlined" aria-hidden="true">agriculture</span>${n}${lost ? `<span class="hx-np-lost">· ${lost}</span>` : ''}</button>`;
     };
+    // A plant grown both ways has two groups: outdoors, and under glass
+    const histKey = it => (it.plantName || '') + (isGh(it) ? '§gh' : '');
     // Groups the filtered harvests by plant name. Harvests newest first; plants by their most recent harvest.
     function historyGroups(filtered) {
       const ordList = histAll(), order = new Map(ordList.map((h, i) => [h, i]));
       const ordOf = h => order.has(h) ? order.get(h) : ordList.findIndex(x => x.id === h.id);
       const all = {};
-      ordList.filter(h => !isLl(h)).forEach(h => { all[h.plantName] = (all[h.plantName] || 0) + 1; });
+      ordList.filter(h => !isLl(h)).forEach(h => { const k = histKey(h); all[k] = (all[k] || 0) + 1; });
       const cmp = (a, b) => hxLast(b).localeCompare(hxLast(a)) || ordOf(b) - ordOf(a);
       const groups = {};
       filtered.forEach(item => {
-        const name = item.plantName;
-        if (!groups[name]) groups[name] = { plantName: name, harvestCount: 0, allCount: all[name] || 0, totalPlantQty: 0, totalHarvestQty: 0, closed: 0, notesCount: 0, items: [] };
-        const g = groups[name];
+        const name = item.plantName, k = histKey(item);
+        if (!groups[k]) groups[k] = { key: k, plantName: name, gh: isGh(item), harvestCount: 0, allCount: all[k] || 0, totalPlantQty: 0, totalHarvestQty: 0, closed: 0, notesCount: 0, items: [] };
+        const g = groups[k];
         g.harvestCount++;
         if (!item.open) { // success and totals: finished plantings only
           g.closed++;
@@ -6910,7 +7032,7 @@
       const sorted = items.slice().sort((a, b) => nmTrim(a.plantName).localeCompare(nmTrim(b.plantName), 'ca') ||
         hxLast(b).localeCompare(hxLast(a)) || ordOf(b) - ordOf(a));
       const latest = items.reduce((m, h) => (hxLast(h) > hxLast(m) ? h : m), items[0]);
-      return { plantName: LL_KEY, title: 'Llavors', isLl: true, emoji: '', harvestCount: items.length,
+      return { key: LL_KEY, gh: items.some(isGh), plantName: LL_KEY, title: 'Llavors', isLl: true, emoji: '', harvestCount: items.length,
         allCount: ordList.filter(isLl).length, notesCount: items.reduce((n, h) => n + (h.notes || []).length, 0), items: sorted, latest };
     }
 
@@ -6942,7 +7064,7 @@
       } else {
         histAgg = historyGroups(filtered.filter(h => !isLl(h)));
         // When the results come down to a single plant with several harvests, open it (once; the user can close it again)
-        const only = histAgg.length === 1 && histAgg[0].items.length > 1 ? histAgg[0].plantName : null;
+        const only = histAgg.length === 1 && histAgg[0].items.length > 1 ? histAgg[0].key : null;
         if (only && only !== histSingleName) histOpen.add(only);
         histSingleName = only;
         const llGroup = llavorsGroup(filtered.filter(isLl));
@@ -6963,14 +7085,14 @@
           const name = escHtml(g.title || g.plantName || '');
           if (g.isLl) {
             // Llavors group: no Plantat / Collit / Èxit numbers, only the average weeks and the notes
-            const open = histOpen.has(g.plantName), e = enter('g' + g.plantName), gw = hxAvgWeeks(g.items);
+            const open = histOpen.has(g.key), e = enter('g' + g.key), gw = hxAvgWeeks(g.items);
             const gNotes = hxNotesBtn(g.notesCount, `openHistoryGroupNotes(${gi}, this)`);
             const n = g.harvestCount, count = n < g.allCount ? `${n} de ${g.allCount} collites` : `${n} ${n === 1 ? 'collita' : 'collites'}`;
             const last = hnShortDate(hxLast(g.latest));
             const lAv = '<span class="material-symbols-outlined" aria-hidden="true">grain</span>';
-            rows += `<tr class="ht-grp${open ? ' hg-open' : ''}${e.cls}"${e.st} data-g="${gi}" data-k="g${g.plantName}" onclick="hxRowToggle(event, ${gi})">
+            rows += `<tr class="ht-grp${open ? ' hg-open' : ''}${e.cls}"${e.st} data-g="${gi}" data-k="g${g.key}" onclick="hxRowToggle(event, ${gi})">
               <td><div class="ht-plant"><button type="button" class="hx-chev" onclick="toggleHistGroup(${gi})" aria-expanded="${open}" aria-label="Collites de llavors"><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-                <span class="ht-av" aria-hidden="true">${lAv}</span>
+                <span class="ht-av" aria-hidden="true">${lAv}${ghBadge(g.gh)}</span>
                 <span class="ht-text"><span class="ht-name">Llavors</span><span class="ht-sub">${count} · última ${last}</span></span></div></td>
               <td class="n"></td><td class="n"></td><td class="n ht-num">${wkCell(gw)}</td><td class="c"></td>
               <td class="e"><div class="ht-act">${gNotes || dash}<span class="hx-del-sp" aria-hidden="true"></span></div></td>
@@ -6982,20 +7104,20 @@
               const notes = hxNotesBtn((it.notes || []).length, `openHistoryNotesModal('${id}', this)`), del = delFor(it, id, pn), hb = hxHvBtn(it);
               const oc = it.open ? hxOpenChip : '';
               rows += `<tr class="ht-ch hr-row${canDel(it)}${ce.cls}"${ce.st} data-hid="${id}" data-k="e${id}" data-gc="${gi}"${open ? '' : ' hidden'}>
-                  <td><span class="ht-text"><span class="ht-name ht-ln">${em} ${pn}</span><span class="ht-sub">Plantat ${hnShortDate(it.plantDate)} · ${hxCollit(it)}</span></span></td>
+                  <td><span class="ht-text"><span class="ht-name ht-ln">${em} ${pn}${ghIn(isGh(it))}</span><span class="ht-sub">Plantat ${hnShortDate(it.plantDate)} · ${hxCollit(it)}</span></span></td>
                   <td class="n"></td><td class="n"></td><td class="n">${wkCell(w)}</td><td class="c">${oc}</td>
                   <td class="e"><div class="ht-act">${hb}${notes || (hb ? '' : dash)}${del}</div></td>
                 </tr>`;
               entries += `<div class="he hr-row${canDel(it)}${ce.cls}"${ce.st} data-hid="${id}">
-                  <span class="hl-sup he-mt">${hxV(`${em} ${pn}`)} · Plantat ${hxV(hnShortDate(it.plantDate))}${w === null ? '' : ` · ${hxV(hxWk(w))} setm.`}</span>
+                  <span class="hl-sup he-mt">${hxV(`${em} ${pn}`)}${ghIn(isGh(it))} · Plantat ${hxV(hnShortDate(it.plantDate))}${w === null ? '' : ` · ${hxV(hxWk(w))} setm.`}</span>
                   <div class="hl-top">${oc}${hb}${notes}${it.open ? '' : del}</div>
                   <div class="hl-meta"><span class="hl-sup">${hxCollit(it, true)}</span></div>
                 </div>`;
             });
-            items += `<li class="${e.cls.trim()}"${e.st} data-k="g${g.plantName}"><div class="hl-item hg-exp${open ? ' hg-open' : ''}" data-g="${gi}">
+            items += `<li class="${e.cls.trim()}"${e.st} data-k="g${g.key}"><div class="hl-item hg-exp${open ? ' hg-open' : ''}" data-g="${gi}">
               <div class="hg-head">
                 <button type="button" class="hg-toggle" onclick="toggleHistGroup(${gi})" aria-expanded="${open}" aria-controls="hg-body-${gi}" aria-label="Collites de llavors"></button>
-                <span class="hl-av" aria-hidden="true">${lAv}</span>
+                <span class="hl-av" aria-hidden="true">${lAv}${ghBadge(g.gh)}</span>
                 <span class="hl-name">Llavors</span>
                 <div class="hl-top">${gNotes}<span class="material-symbols-outlined hg-chev" aria-hidden="true">expand_more</span></div>
                 <div class="hl-meta"><span class="hl-sup" title="Setmanes de mitjana">${n < g.allCount ? `${hxV(n)} de ${g.allCount} collites` : `${hxV(n)} ${n === 1 ? 'collita' : 'collites'}`}${gw === null ? '' : ` · ${hxV(hxWk(gw))} setm.`}</span></div>
@@ -7011,8 +7133,8 @@
             const chip = chipFor(it), del = delFor(it, id, name);
             const dates = `Plantat ${hnShortDate(it.plantDate)} · ${hxCollit(it)}${hxTot(it)}`;
             rows += `<tr class="hr-row${canDel(it)}${e.cls}"${e.st} data-hid="${id}" data-k="e${id}">
-              <td><div class="ht-plant"><span class="hx-chev-sp" aria-hidden="true"></span><span class="ht-av" aria-hidden="true">${g.emoji}</span>
-                <span class="ht-text"><span class="ht-name">${name}</span><span class="ht-sub">${dates}</span></span></div></td>
+              <td><div class="ht-plant"><span class="hx-chev-sp" aria-hidden="true"></span><span class="ht-av" aria-hidden="true">${g.emoji}${ghBadge(g.gh)}</span>
+                <span class="ht-text"><span class="ht-name">${name}${ghSr(g.gh)}</span><span class="ht-sub">${dates}</span></span></div></td>
               <td class="n">${qtyU(it.plantQty)}</td><td class="n">${qtyU(it.harvestQty)}</td><td class="n">${wkCell(w)}</td>
               <td class="c">${chip}</td>
               <td class="e"><div class="ht-act">${hb}${notes || (hb ? '' : dash)}${del}</div></td>
@@ -7020,8 +7142,8 @@
             const left = it.open ? hvLeft(it.src) : 0, pq = parseInt(it.plantQty, 10) || 1;
             const uq = it.open ? hxUq(hxV(left < pq ? `${left} de ${pq}` : pq)) : hxUq(hxV(`${hxQty(it.plantQty)} → ${hxQty(it.harvestQty)}`));
             items += `<li class="${e.cls.trim()}"${e.st} data-hid="${id}" data-k="e${id}"><div class="hl-item hr-row${canDel(it)}">
-              <span class="hl-av" aria-hidden="true">${g.emoji}</span>
-              <span class="hl-name">${name}</span>
+              <span class="hl-av" aria-hidden="true">${g.emoji}${ghBadge(g.gh)}</span>
+              <span class="hl-name">${name}${ghSr(g.gh)}</span>
               <div class="hl-top">${chip}${hb}${notes}${it.open ? '' : del}</div>
               <div class="hl-meta"><span class="hl-sup">Plantat ${hxV(hnShortDate(it.plantDate))}${w === null ? '' : ` · ${hxV(hxWk(w))} setm.`}</span>${uq}</div>
               ${hvList(it).length ? `<div class="hl-meta hl-x"><span class="hl-sup">${hxCollit(it, true)}${hxTot(it)}</span></div>` : ''}</div></li>`;
@@ -7029,16 +7151,16 @@
           }
 
           // Several harvests: summary row / card that expands
-          const open = histOpen.has(g.plantName), e = enter('g' + g.plantName), gw = hxAvgWeeks(g.items);
+          const open = histOpen.has(g.key), e = enter('g' + g.key), gw = hxAvgWeeks(g.items);
           const chip = g.closed ? successChip(g.totalPlantQty > 0 ? Math.round((g.totalHarvestQty / g.totalPlantQty) * 100) : 0) : hxOpenChip;
           const gNotes = hxNotesBtn(g.notesCount, `openHistoryGroupNotes(${gi}, this)`);
           const count = g.harvestCount < g.allCount ? `${g.harvestCount} de ${g.allCount} collites` : `${g.harvestCount} collites`;
           const last = hnShortDate(hxLast(g.latest));
           const gTot = g.closed ? null : '—';
-          rows += `<tr class="ht-grp${open ? ' hg-open' : ''}${e.cls}"${e.st} data-g="${gi}" data-k="g${name}" onclick="hxRowToggle(event, ${gi})">
+          rows += `<tr class="ht-grp${open ? ' hg-open' : ''}${e.cls}"${e.st} data-g="${gi}" data-k="g${escHtml(g.key)}" onclick="hxRowToggle(event, ${gi})">
               <td><div class="ht-plant"><button type="button" class="hx-chev" onclick="toggleHistGroup(${gi})" aria-expanded="${open}" aria-label="Collites de «${name}»"><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-                <span class="ht-av" aria-hidden="true">${g.emoji}</span>
-                <span class="ht-text"><span class="ht-name">${name}</span><span class="ht-sub">${count} · última ${last}</span></span></div></td>
+                <span class="ht-av" aria-hidden="true">${g.emoji}${ghBadge(g.gh)}</span>
+                <span class="ht-text"><span class="ht-name">${name}${ghSr(g.gh)}</span><span class="ht-sub">${count} · última ${last}</span></span></div></td>
               <td class="n ht-num">${gTot || `${g.totalPlantQty} u.`}</td><td class="n ht-num">${gTot || `${g.totalHarvestQty} u.`}</td><td class="n ht-num">${wkCell(gw)}</td>
               <td class="c">${chip}</td>
               <td class="e"><div class="ht-act">${gNotes || dash}<span class="hx-del-sp" aria-hidden="true"></span></div></td>
@@ -7062,11 +7184,11 @@
                 <div class="hl-meta"><span class="hl-sup">${hvList(it).length ? hxCollit(it, true) + hxTot(it) : ''}</span>${eUq}</div>
               </div>`;
           });
-          items += `<li class="${e.cls.trim()}"${e.st} data-k="g${name}"><div class="hl-item hg-exp${open ? ' hg-open' : ''}" data-g="${gi}">
+          items += `<li class="${e.cls.trim()}"${e.st} data-k="g${escHtml(g.key)}"><div class="hl-item hg-exp${open ? ' hg-open' : ''}" data-g="${gi}">
               <div class="hg-head">
                 <button type="button" class="hg-toggle" onclick="toggleHistGroup(${gi})" aria-expanded="${open}" aria-controls="hg-body-${gi}" aria-label="Collites de «${name}»"></button>
-                <span class="hl-av" aria-hidden="true">${g.emoji}</span>
-                <span class="hl-name">${name}</span>
+                <span class="hl-av" aria-hidden="true">${g.emoji}${ghBadge(g.gh)}</span>
+                <span class="hl-name">${name}${ghSr(g.gh)}</span>
                 <div class="hl-top">${chip}${gNotes}<span class="material-symbols-outlined hg-chev" aria-hidden="true">expand_more</span></div>
                 <div class="hl-meta"><span class="hl-sup" title="Setmanes de mitjana">${g.harvestCount < g.allCount ? `${hxV(g.harvestCount)} de ${g.allCount} collites` : `${hxV(g.harvestCount)} collites`}${gw === null ? '' : ` · ${hxV(hxWk(gw))} setm.`}</span>${g.closed ? hxUq(hxV(`${g.totalPlantQty} → ${g.totalHarvestQty}`)) : ''}</div>
               </div>
@@ -7097,7 +7219,7 @@
     // Open / close one plant's harvests without re-rendering (so the card height and chevron can animate)
     function toggleHistGroup(gi) {
       const g = histAgg[gi]; if (!g) return;
-      const key = g.plantName, open = !histOpen.has(key);
+      const key = g.key, open = !histOpen.has(key);
       if (open) histOpen.add(key); else histOpen.delete(key);
       const host = document.getElementById('history-results');
       const row = host.querySelector(`tr.ht-grp[data-g="${gi}"]`);
@@ -7188,10 +7310,10 @@
             <div class="nt-txt">${escHtml(notes[i].text)}</div>
           </li>`).join('')}</ol>`;
     }
-    function hnShow(emoji, title, subHtml, bodyHtml, trigger) {
+    function hnShow(emoji, title, subHtml, bodyHtml, trigger, gh) {
       const m = document.getElementById('history-notes-modal');
-      document.getElementById('hn-avatar').textContent = emoji;
-      document.getElementById('hn-title').textContent = title || '';
+      document.getElementById('hn-avatar').innerHTML = escHtml(emoji) + ghBadge(gh);
+      document.getElementById('hn-title').innerHTML = escHtml(title || '') + ghSr(gh);
       document.getElementById('hn-sub').innerHTML = subHtml;
       const body = document.getElementById('history-notes-container');
       body.innerHTML = bodyHtml;
@@ -7213,7 +7335,7 @@
       if (!item || !item.notes || !item.notes.length) return;
       hnShow(item.emoji || getPlantEmoji(item.plantName), item.plantName,
         `Plantat ${hnShortDate(item.plantDate)} · ${hxCollit(item)}`,
-        `<h4 class="nt-h">Notes <span class="nt-count">· ${item.notes.length}</span></h4>${hnTimeline(item.notes, 0, true)}`, trigger);
+        `<h4 class="nt-h">Notes <span class="nt-count">· ${item.notes.length}</span></h4>${hnTimeline(item.notes, 0, true)}`, trigger, isGh(item));
     }
 
     // Agrupat: all notes of one plant (within the current filters), one section per harvest, newest harvest first
@@ -7224,10 +7346,10 @@
         .sort((a, b) => (b.it.harvestDate || '').localeCompare(a.it.harvestDate || '') || b.i - a.i);
       let k = 0, body = `<h4 class="nt-h">Notes <span class="nt-count">· ${g.notesCount}</span></h4>`;
       withNotes.forEach(({ it }, gIdx) => {
-        body += `<h5 class="hn-gh">${g.isLl ? `${escHtml(it.plantName || '')} · ` : ''}${hxCollit(it)} · Plantat ${hnShortDate(it.plantDate)}</h5>${hnTimeline(it.notes, k, gIdx === 0)}`;
+        body += `<h5 class="hn-gh">${g.isLl ? `${escHtml(it.plantName || '')}${ghIn(isGh(it))} · ` : ''}${hxCollit(it)} · Plantat ${hnShortDate(it.plantDate)}</h5>${hnTimeline(it.notes, k, gIdx === 0)}`;
         k += it.notes.length;
       });
-      hnShow(g.isLl ? '🌱' : g.emoji, g.title || g.plantName, `${g.harvestCount} ${g.harvestCount === 1 ? 'collita' : 'collites'}`, body, trigger);
+      hnShow(g.isLl ? '🌱' : g.emoji, g.title || g.plantName, `${g.harvestCount} ${g.harvestCount === 1 ? 'collita' : 'collites'}`, body, trigger, !g.isLl && g.gh);
     }
 
     // Item 43: the harvests of one planting (newest first) in the same dialog; each can be deleted (with undo).
@@ -7256,7 +7378,7 @@
     function openHistoryHarvests(id, trigger) {
       const it = histFind(id); if (!it || !hvList(it).length) return;
       hvDlgId = String(id);
-      hnShow(it.emoji || getPlantEmoji(it.plantName), it.plantName, hvDlgSub(it), hvDlgBody(it), trigger);
+      hnShow(it.emoji || getPlantEmoji(it.plantName), it.plantName, hvDlgSub(it), hvDlgBody(it), trigger, isGh(it));
     }
     function hvDlgRefresh() {
       if (!hvDlgId || !hnIsOpen()) return;
@@ -7339,14 +7461,14 @@
     const calCap = d => (d === 1 || d === 11 ? "a l'" : 'al ') + d;          // "(cap) al 12", "(cap) a l'11"
     function calData() {
       const by = new Map();
-      const get = (name, seed) => {
-        const k = (seed ? 'L|' : 'U|') + nmTrim(name);
-        if (!by.has(k)) by.set(k, { k, name, seed, emoji: catEmoji(name), ins: [], outs: [] });
+      const get = (name, seed, gh) => {
+        const k = plantKey({ llavors: seed, plantName: name }, gh);
+        if (!by.has(k)) by.set(k, { k, name, seed, gh, emoji: catEmoji(name), ins: [], outs: [] });
         return by.get(k);
       };
       (appData.history || []).forEach(it => {
         if (!it.plantName) return;
-        const seed = isLl(it), e = get(it.plantName, seed), p = calIso(it.plantDate);
+        const seed = isLl(it), e = get(it.plantName, seed, isGh(it)), p = calIso(it.plantDate);
         const pq = parseFloat(it.plantQty) || 0, hq = parseFloat(it.harvestQty) || 0;
         const picked = seed || hq > 0 || hvPicks(it).length > 0; // a lost planting has a closing date, but nothing was picked
         const evs = picked ? hvEvents(it).map(h => calIso(h.date)).filter(Boolean).sort((a, b) => a.t - b.t) : [];
@@ -7447,7 +7569,7 @@
       box.querySelector('h3').textContent = MONTHS_FULL[m];
       const s = qpaSeason(m);
       const ins = calMonthLists.ins[m], outs = calMonthLists.outs[m], el = box.querySelector('.cy-lists');
-      const btn = (e, s, big, l) => `<button type="button" class="cy-it${e.seed ? ' seed' : ''}" data-k="${escHtml(e.k)}"><span class="cy-sh" style="--s:${s}px">${qpaShp(calKind(e), e.emoji)}</span><span><b>${escHtml(e.name)}</b>${big ? `<span class="big">${big}</span>` : ''}<span class="l">${l}</span></span></button>`;
+      const btn = (e, s, big, l) => `<button type="button" class="cy-it${e.seed ? ' seed' : ''}" data-k="${escHtml(e.k)}"><span class="cy-sh" style="--s:${s}px">${qpaShp(calKind(e), e.emoji)}${ghBadge(e.gh)}</span><span><b>${escHtml(e.name)}${ghSr(e.gh)}</b>${big ? `<span class="big">${big}</span>` : ''}<span class="l">${l}</span></span></button>`;
       const inHtml = ins.map(r => btn(r.e, r.succ === null ? 72 : Math.round(56 + Math.max(0, r.succ - 40) / 60 * 40),
         r.succ === null ? '' : Math.round(r.succ) + '%', (r.e.seed ? 'Llavor, ' : '') + `${r.e.seed ? 'cap' : 'Cap'} ${calCap(r.day)}`)).join('');
       const outHtml = outs.map(r => btn(r.e, 80, '', `Cap ${calCap(r.day)}`)).join('');
@@ -7511,8 +7633,8 @@
       const chart = all === null ? '' : `<div class="qpa-yr"><div class="qpa-yr-c">Èxit segons el mes de plantació:</div><div class="qpa-yr-b" role="img" aria-label="Èxit per mes de plantació: ${avg.map((v, m) => v === null ? '' : `${qpaMonthL(m)} ${Math.round(v)}%`).filter(Boolean).join(', ')}">${avg.map((v, m) =>
         `<div class="qpa-mo${m === nowM ? ' now' : ''}${v === null ? ' nul' : ''}${best && m === best.m ? ' best' : ''}"><div class="qpa-mo-t"><i style="--h:${v || 0}%"></i></div><b>${MONTHS_FULL[m][0]}</b></div>`).join('')}</div></div>`;
       return `<div class="ct-d"><section class="qpa-now"><div class="qpa-now-g">
-          <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m" style="clip-path:${qpaShape(calKind(e))}"><span>${escHtml(e.emoji)}</span></span>${p === null ? '' : `<span class="p">${Math.round(p)}%</span>`}</div>
-          <div><p class="qpa-ey">${ey}</p><h3>${escHtml(e.name)}</h3><div class="ct-fx">${facts}</div></div>${chart}</div></section></div>`;
+          <div class="qpa-art" aria-hidden="true"><span class="qpa-shp m" style="clip-path:${qpaShape(calKind(e))}"><span>${escHtml(e.emoji)}</span></span>${p === null ? '' : `<span class="p">${Math.round(p)}%</span>`}${e.gh ? `<span class="g">${GH_SVG}</span>` : ''}</div>
+          <div><p class="qpa-ey">${ey}</p><h3>${escHtml(e.name)}${ghSr(e.gh)}</h3><div class="ct-fx">${facts}</div></div>${chart}</div></section></div>`;
     }
     function calPlantsShown(data) {
       const q = normTxt(document.getElementById('calendar-search').value);
@@ -7537,7 +7659,7 @@
       box.innerHTML = `<div class="ct"><div class="ct-key">${sw('rgb(var(--cal-plant))', 'Plantar')}${sw('rgb(var(--cal-pick))', 'Collir')}</div>
         <div class="ct-hd" aria-hidden="true">${MONTHS_FULL.map((n, m) => `<b class="${m === t.m ? 'now' : ''}">${n[0]}</b>`).join('')}</div>
         <div class="ct-rows"><span class="ct-now" style="--t:${calAt(t.m, t.day).toFixed(4)}" aria-hidden="true"></span>${rows.map((r, i) => `<div class="ct-it${fresh ? ' enter-rise' : ''}" data-k="${escHtml(r.e.k)}" style="--i:${Math.min(i, 9)}">
-          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-n">${escHtml(r.e.name)}${r.e.seed ? '<small>Llavor</small>' : ''}</span>${calTrack(r.e, r.st)}</button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
+          <button type="button" class="ct-row" aria-expanded="${r.e.k === calOpenK}"><span class="ct-n"><span>${escHtml(r.e.name)}${ghIn(r.e.gh)}</span>${r.e.seed ? '<small>Llavor</small>' : ''}</span>${calTrack(r.e, r.st)}</button>${r.e.k === calOpenK ? calDetail(r.e) : ''}</div>`).join('')}
           </div></div>`;
       box.querySelectorAll('.ct-row').forEach(b => { b.onclick = () => calToggle(b.parentElement.dataset.k); });
     }
@@ -8103,7 +8225,7 @@
       let csvContent = "";
 
       // Always one row per harvest (the complete dataset), filtered like the list
-      csvContent += "Hortalissa,Qtat Plantada,Data Plantacio,Data Recolleccio,Qtat Recollectada,Exit (%),Notes,Categoria,Tipus,Collites,Ultima Collita,Quantitat Collida,Estat\n"; // new columns go last so the older ones keep their positions
+      csvContent += "Hortalissa,Qtat Plantada,Data Plantacio,Data Recolleccio,Qtat Recollectada,Exit (%),Notes,Categoria,Tipus,Collites,Ultima Collita,Quantitat Collida,Estat,Hivernacle\n"; // new columns go last so the older ones keep their positions
       filtered.slice().reverse().forEach(item => {
         const ll = isLl(item); // llavors: no quantities, no success rate
         const pQty = parseFloat(item.plantQty) || 1;
@@ -8123,7 +8245,8 @@
           hvPicks(item).length || (item.harvestDate ? 1 : 0),
           `"${hxLast(item)}"`,
           `"${hvTotalsText(hvList(item))}"`,
-          item.open ? 'En curs' : 'Acabada'
+          item.open ? 'En curs' : 'Acabada',
+          isGh(item) ? 'Sí' : 'No'
         ];
         csvContent += row.join(",") + "\n";
       });
