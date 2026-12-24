@@ -6457,7 +6457,7 @@
         return `<div class="rc"><div class="rc-top">
           <div class="rc-pl"><span class="rc-av" aria-hidden="true"><span>${escHtml(emojis[c.name])}</span>${ghBadge(inGh[c.name])}</span>
           <div class="rc-t"><span class="rc-n">${escHtml(c.name)}</span>
-            <span class="rc-s">${plantingDatesLabel(dates[c.name] ? [...dates[c.name]].sort() : [])}</span>${inGh[c.name] ? inGh[c.name] < c.qty ? `<span class="rc-s rc-gh">${inGh[c.name]} de ${c.qty} ${GH_TXT}</span>` : ghSr(true) : ''}</div></div>
+            <span class="rc-s">${plantingDatesLabel(dates[c.name] ? [...dates[c.name]].sort() : [])}</span>${inGh[c.name] ? inGh[c.name] < c.qty ? `<span class="rc-s rc-gh">${inGh[c.name]} ${GH_TXT}</span>` : ghSr(true) : ''}</div></div>
           <div class="rc-q"><span class="rc-num">${c.qty}</span><span class="rc-u">${c.qty === 1 ? 'unitat' : 'unitats'}</span></div></div>
           ${rcHarvest(nc)}</div>`;
       };
